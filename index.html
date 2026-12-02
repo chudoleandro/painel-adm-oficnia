@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Nexus Oficina — SaaS Admin Console</title>
+  <title>Nexus Automações — SaaS Admin Console (Oficina + PDV)</title>
   <link rel="manifest" href="manifest.json" />
   <meta name="theme-color" content="#10b981" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -53,7 +53,6 @@
       line-height: 1.45;
     }
 
-    /* Sidebar */
     .sidebar {
       width: 260px;
       background: var(--sidebar);
@@ -177,7 +176,7 @@
       color: var(--text-soft);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
     .conn-badge {
@@ -190,6 +189,7 @@
       border: 1px solid var(--border);
       color: var(--accent-bright);
       font-weight: 600;
+      margin-bottom: 4px;
     }
 
     .dot-live {
@@ -207,7 +207,6 @@
       background: #6b7280;
     }
 
-    /* Main Content */
     .main {
       flex: 1;
       margin-left: 260px;
@@ -241,7 +240,6 @@
       flex-wrap: wrap;
     }
 
-    /* KPIs */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
@@ -292,7 +290,6 @@
       color: var(--text-muted);
     }
 
-    /* Panels & Cards */
     .tab-panel {
       display: none;
     }
@@ -346,7 +343,6 @@
       font-size: 0.78rem;
     }
 
-    /* Form */
     .form-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
@@ -423,7 +419,6 @@
       cursor: pointer;
     }
 
-    /* Buttons */
     .btn {
       display: inline-flex;
       align-items: center;
@@ -500,7 +495,6 @@
       filter: brightness(1.14);
     }
 
-    /* Filters & Table */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -637,7 +631,6 @@
       display: block;
     }
 
-    /* Toast / Alert */
     .toast {
       position: fixed;
       bottom: 22px;
@@ -666,7 +659,6 @@
       color: #fecaca;
     }
 
-    /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -749,15 +741,20 @@
           <span class="nav-left">Oficinas (Tenants)</span>
           <span class="nav-pill" id="navCountOficinas">0</span>
         </button>
+        <button type="button" class="nav-btn" data-tab="pdv">
+          <span class="nav-left">PDV Mensal</span>
+          <span class="nav-pill" id="navCountPdv">0</span>
+        </button>
       </nav>
     </div>
 
     <div class="sidebar-footer">
       <div class="conn-badge">
         <span class="dot-live"></span>
-        <span>Firebase Sincronizado</span>
+        <span>Firebase Dual Sincronizado</span>
       </div>
-      <div>Projeto: <strong>oficina-sistema-18376</strong></div>
+      <div>Oficina: <strong>oficina-sistema-18376</strong></div>
+      <div>PDV: <strong>erp-mercado-70be6</strong></div>
     </div>
   </aside>
 
@@ -801,7 +798,6 @@
       </div>
     </section>
 
-    <!-- ABA: CLIENTES -->
     <section id="panel-clientes" class="tab-panel active">
       <div class="card">
         <div class="card-header">
@@ -848,7 +844,6 @@
       </div>
     </section>
 
-    <!-- ABA: CADASTRO -->
     <section id="panel-cadastro" class="tab-panel">
       <div class="card">
         <div class="card-header">
@@ -948,7 +943,6 @@
       </div>
     </section>
 
-    <!-- ABA: VENCIMENTOS -->
     <section id="panel-vencimentos" class="tab-panel">
       <div class="card">
         <div class="card-header">
@@ -987,7 +981,6 @@
       </div>
     </section>
 
-    <!-- ABA: FINANCEIRO -->
     <section id="panel-financeiro" class="tab-panel">
       <div class="card">
         <div class="card-header">
@@ -1079,7 +1072,6 @@
       </div>
     </section>
 
-    <!-- ABA: OFICINAS -->
     <section id="panel-oficinas" class="tab-panel">
       <div class="card">
         <div class="card-header">
@@ -1107,9 +1099,111 @@
         </div>
       </div>
     </section>
+
+    <section id="panel-pdv" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>Nova Assinatura / Licença PDV Mensal</h3>
+            <small>Salva no projeto Firebase <code>erp-mercado-70be6</code> em <code>licencas_pdv/{idLicenca}</code></small>
+          </div>
+        </div>
+
+        <form id="pdvForm" class="form-grid">
+          <div class="field">
+            <label for="pdvClienteNome">Cliente / Responsável</label>
+            <input type="text" id="pdvClienteNome" required placeholder="Ex.: João Silva" />
+          </div>
+
+          <div class="field">
+            <label for="pdvTelefone">Telefone / WhatsApp</label>
+            <input type="tel" id="pdvTelefone" required placeholder="Ex.: 19999999999" />
+          </div>
+
+          <div class="field">
+            <label for="pdvLojaNome">Nome da Loja / Estabelecimento</label>
+            <input type="text" id="pdvLojaNome" required placeholder="Ex.: Mercearia Central" />
+          </div>
+
+          <div class="field">
+            <label for="pdvIdLicenca">ID da Licença / Loja (idLicenca)</label>
+            <div class="inline-group">
+              <input type="text" id="pdvIdLicenca" required placeholder="Ex.: pdv_loja_001" />
+              <button type="button" class="btn btn-secondary" id="btnGerarIdPdv">Gerar ID</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="pdvValorMensal">Mensalidade (R$)</label>
+            <input type="number" id="pdvValorMensal" step="0.01" min="0" value="79.90" required />
+          </div>
+
+          <div class="field">
+            <label for="pdvDataAtivacao">Data de Ativação</label>
+            <input type="date" id="pdvDataAtivacao" required />
+          </div>
+
+          <div class="field">
+            <label for="pdvVencimentoPreview">Próximo Vencimento (+1 mês)</label>
+            <input type="text" id="pdvVencimentoPreview" readonly />
+          </div>
+
+          <div class="field">
+            <label>Status Inicial</label>
+            <div class="toggle-card">
+              <input type="checkbox" id="pdvAtivo" checked />
+              <label for="pdvAtivo" id="pdvAtivoLabel" style="color: var(--accent-bright); cursor: pointer;">
+                Ativo (ativo / ativa: true)
+              </label>
+            </div>
+          </div>
+
+          <div class="field full" style="margin-top: 4px;">
+            <button type="submit" class="btn btn-primary" id="btnCadastrarPdv">
+              Salvar Assinatura PDV
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>Assinaturas &amp; Licenças do PDV</h3>
+            <small>Controle de mensalidade, vencimento, bloqueio e presença no banco <code>erp-mercado-70be6</code></small>
+          </div>
+          <div class="toolbar">
+            <select id="filtroStatusPdv">
+              <option value="">Todos os status</option>
+              <option value="ativo">Ativos</option>
+              <option value="inativo">Bloqueados</option>
+            </select>
+            <input type="text" id="buscaPdv" placeholder="Buscar loja, cliente ou ID..." />
+          </div>
+        </div>
+
+        <div class="table-box">
+          <table>
+            <thead>
+              <tr>
+                <th>Loja / Licença</th>
+                <th>Cliente &amp; Contato</th>
+                <th>Presença</th>
+                <th>Mensalidade</th>
+                <th>Vencimento</th>
+                <th>Status</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="pdvTbody">
+              <tr><td colspan="7" style="color: var(--text-soft);">Carregando assinaturas do PDV...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- MODAL EDIÇÃO -->
   <div class="modal-backdrop" id="editModalBackdrop">
     <div class="modal">
       <div class="modal-head">
@@ -1192,8 +1286,22 @@
       appId: "1:278020430040:web:d519a009dc55168fcfdfad"
     };
 
+    const firebasePdvConfig = {
+      apiKey: "AIzaSyAbLrdJc4Fr64Gc0Eheci3g672jfSSs9NY",
+      authDomain: "erp-mercado-70be6.firebaseapp.com",
+      projectId: "erp-mercado-70be6",
+      storageBucket: "erp-mercado-70be6.firebasestorage.app",
+      messagingSenderId: "240786036509",
+      appId: "1:240786036509:web:795bf2c02ecba04d7973f4"
+    };
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
+
+    const pdvApp = getApps().some(a => a.name === "ProjetoPDV")
+      ? getApp("ProjetoPDV")
+      : initializeApp(firebasePdvConfig, "ProjetoPDV");
+    const dbPdv = getFirestore(pdvApp);
 
     const secondaryApp = getApps().some(a => a.name === "SecondaryAuth")
       ? getApp("SecondaryAuth")
@@ -1205,7 +1313,8 @@
       cadastro: ["Novo Cadastro", "Crie o acesso no Firebase Authentication e vincule a um idOficina exclusivo."],
       vencimentos: ["Controle de Vencimentos", "Acompanhe prazos, envie cobrança no WhatsApp e renove assinaturas."],
       financeiro: ["Financeiro SaaS", "Acompanhe MRR, pendências, registre pagamentos e renove ciclos."],
-      oficinas: ["Oficinas (Tenants)", "Visão consolidada de cada oficina isolada no banco de dados."]
+      oficinas: ["Oficinas (Tenants)", "Visão consolidada de cada oficina isolada no banco de dados."],
+      pdv: ["PDV Mensal", "Gerencie assinaturas mensais, vencimentos e bloqueio no projeto erp-mercado-70be6."]
     };
 
     window.mudarAba = (nomeAba) => {
@@ -1680,12 +1789,11 @@
       }
       const foneBR = fone.startsWith("55") ? fone : `55${fone}`;
       const texto = encodeURIComponent(
-        `Olá ${nome}, tudo bem? Passando para lembrar sobre a assinatura do sistema *Nexus Oficina* (${nomeOficina}), com vencimento em *${dataVencStr}*. Qualquer dúvida estou à disposição!`
+        `Olá ${nome}, tudo bem? Passando para lembrar sobre a assinatura do sistema (${nomeOficina}), com vencimento em *${dataVencStr}*. Qualquer dúvida estou à disposição!`
       );
       window.open(`https://wa.me/${foneBR}?text=${texto}`, "_blank");
     };
 
-    // Modal Edição
     const editModalBackdrop = document.getElementById("editModalBackdrop");
     const editForm = document.getElementById("editForm");
 
@@ -2110,10 +2218,10 @@
     filtroVencimentoSelect.addEventListener("change", aplicarFiltros);
     buscaVencimentoInput.addEventListener("input", aplicarFiltros);
 
-    // Reavalia presença online/offline a cada 20s mesmo sem eventos do Firestore
     setInterval(() => {
       atualizarResumo(cacheClientes);
       aplicarFiltros();
+      renderLicencasPdv();
     }, 20000);
 
     onSnapshot(collection(db, "usuarios"), (snapshot) => {
@@ -2131,6 +2239,230 @@
       cachePagamentos = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
       renderPagamentos(cachePagamentos);
     }, () => {});
+
+    // ==================== PDV MENSAL (erp-mercado-70be6) ====================
+    const pdvForm = document.getElementById("pdvForm");
+    const btnCadastrarPdv = document.getElementById("btnCadastrarPdv");
+    const btnGerarIdPdv = document.getElementById("btnGerarIdPdv");
+    const pdvClienteNomeInput = document.getElementById("pdvClienteNome");
+    const pdvTelefoneInput = document.getElementById("pdvTelefone");
+    const pdvLojaNomeInput = document.getElementById("pdvLojaNome");
+    const pdvIdLicencaInput = document.getElementById("pdvIdLicenca");
+    const pdvValorMensalInput = document.getElementById("pdvValorMensal");
+    const pdvDataAtivacaoInput = document.getElementById("pdvDataAtivacao");
+    const pdvVencimentoPreview = document.getElementById("pdvVencimentoPreview");
+    const pdvAtivoCheckbox = document.getElementById("pdvAtivo");
+    const pdvAtivoLabel = document.getElementById("pdvAtivoLabel");
+    const pdvTbody = document.getElementById("pdvTbody");
+    const filtroStatusPdvSelect = document.getElementById("filtroStatusPdv");
+    const buscaPdvInput = document.getElementById("buscaPdv");
+    const navCountPdv = document.getElementById("navCountPdv");
+
+    let cacheLicencasPdv = [];
+
+    function gerarIdPdvUnico() {
+      const base = (pdvLojaNomeInput.value || "pdv_loja")
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_+|_+$/g, "")
+        .slice(0, 16) || "pdv_loja";
+      const sufixo = Math.random().toString(36).slice(2, 6);
+      return `${base}_${sufixo}`;
+    }
+
+    function atualizarPreviewVencimentoPdv() {
+      if (!pdvDataAtivacaoInput.value) {
+        pdvVencimentoPreview.value = "";
+        return;
+      }
+      const ativacao = parseDateInput(pdvDataAtivacaoInput.value);
+      const vencimento = adicionarMeses(ativacao, 1);
+      pdvVencimentoPreview.value = `${formatDateBR(vencimento)} (Dia ${vencimento.getDate()})`;
+    }
+
+    function atualizarVisualStatusPdv() {
+      if (pdvAtivoCheckbox.checked) {
+        pdvAtivoLabel.textContent = "Ativo (ativo / ativa: true)";
+        pdvAtivoLabel.style.color = "var(--accent-bright)";
+      } else {
+        pdvAtivoLabel.textContent = "Bloqueado (ativo / ativa: false)";
+        pdvAtivoLabel.style.color = "#fca5a5";
+      }
+    }
+
+    pdvDataAtivacaoInput.value = formatDateInput(new Date());
+    atualizarPreviewVencimentoPdv();
+    atualizarVisualStatusPdv();
+
+    btnGerarIdPdv.addEventListener("click", () => {
+      pdvIdLicencaInput.value = gerarIdPdvUnico();
+    });
+    pdvDataAtivacaoInput.addEventListener("change", atualizarPreviewVencimentoPdv);
+    pdvAtivoCheckbox.addEventListener("change", atualizarVisualStatusPdv);
+
+    pdvForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      btnCadastrarPdv.disabled = true;
+      btnCadastrarPdv.textContent = "Salvando...";
+
+      const clienteNome = pdvClienteNomeInput.value.trim();
+      const telefone = pdvTelefoneInput.value.trim();
+      const lojaNome = pdvLojaNomeInput.value.trim();
+      const idLicenca = pdvIdLicencaInput.value.trim() || gerarIdPdvUnico();
+      const valorMensal = Number(pdvValorMensalInput.value || 0);
+      const dataAtivacaoDate = parseDateInput(pdvDataAtivacaoInput.value);
+      const dataVencimentoDate = adicionarMeses(dataAtivacaoDate, 1);
+      const ativo = pdvAtivoCheckbox.checked;
+
+      try {
+        await setDoc(doc(dbPdv, "licencas_pdv", idLicenca), {
+          idLicenca,
+          lojaNome,
+          clienteNome,
+          telefone,
+          plano: "mensal",
+          valorMensal,
+          ativo,
+          ativa: ativo,
+          online: false,
+          diaVencimento: dataVencimentoDate.getDate(),
+          dataAtivacao: Timestamp.fromDate(dataAtivacaoDate),
+          dataVencimento: Timestamp.fromDate(dataVencimentoDate),
+          criadoEm: serverTimestamp(),
+          atualizadoEm: serverTimestamp()
+        }, { merge: true });
+
+        pdvForm.reset();
+        pdvIdLicencaInput.value = idLicenca;
+        pdvLojaNomeInput.value = lojaNome;
+        pdvValorMensalInput.value = Number(valorMensal || 79.9).toFixed(2);
+        pdvDataAtivacaoInput.value = formatDateInput(new Date());
+        pdvAtivoCheckbox.checked = true;
+        atualizarVisualStatusPdv();
+        atualizarPreviewVencimentoPdv();
+
+        notificar("ok", `Assinatura PDV de "${lojaNome}" (${idLicenca}) salva!`);
+      } catch (err) {
+        notificar("err", `Erro ao salvar assinatura PDV: ${err.message}`);
+      } finally {
+        btnCadastrarPdv.disabled = false;
+        btnCadastrarPdv.textContent = "Salvar Assinatura PDV";
+      }
+    });
+
+    window.alternarStatusPdv = async (idLicenca, novoStatus) => {
+      try {
+        await updateDoc(doc(dbPdv, "licencas_pdv", idLicenca), {
+          ativo: novoStatus,
+          ativa: novoStatus,
+          atualizadoEm: serverTimestamp()
+        });
+        notificar("ok", `PDV ${novoStatus ? "liberado" : "bloqueado"} com sucesso.`);
+      } catch (err) {
+        notificar("err", `Erro ao alterar status do PDV: ${err.message}`);
+      }
+    };
+
+    window.renovarPdvMensal = async (idLicenca, vencAtualMs) => {
+      try {
+        const baseDate = vencAtualMs ? new Date(vencAtualMs) : new Date();
+        if (baseDate < new Date()) baseDate.setTime(new Date().getTime());
+        const novoVenc = adicionarMeses(baseDate, 1);
+        await updateDoc(doc(dbPdv, "licencas_pdv", idLicenca), {
+          ativo: true,
+          ativa: true,
+          diaVencimento: novoVenc.getDate(),
+          dataVencimento: Timestamp.fromDate(novoVenc),
+          atualizadoEm: serverTimestamp()
+        });
+        notificar("ok", `Mensalidade do PDV renovada até ${formatDateBR(novoVenc)}.`);
+      } catch (err) {
+        notificar("err", `Erro ao renovar PDV: ${err.message}`);
+      }
+    };
+
+    function renderLicencasPdv() {
+      if (navCountPdv) navCountPdv.textContent = String(cacheLicencasPdv.length);
+
+      const stSel = filtroStatusPdvSelect.value;
+      const termo = buscaPdvInput.value.trim().toLowerCase();
+
+      const filtradas = cacheLicencasPdv.filter((lic) => {
+        const isAtivo = Boolean(lic.ativo ?? lic.ativa);
+        if (stSel === "ativo" && !isAtivo) return false;
+        if (stSel === "inativo" && isAtivo) return false;
+        if (!termo) return true;
+        return (
+          (lic.lojaNome || "").toLowerCase().includes(termo) ||
+          (lic.clienteNome || "").toLowerCase().includes(termo) ||
+          (lic.idLicenca || lic.id || "").toLowerCase().includes(termo)
+        );
+      });
+
+      if (!filtradas.length) {
+        pdvTbody.innerHTML = `<tr><td colspan="7" style="color: var(--text-soft);">Nenhuma assinatura PDV cadastrada ainda.</td></tr>`;
+        return;
+      }
+
+      pdvTbody.innerHTML = filtradas.map((lic) => {
+        const idLic = lic.idLicenca || lic.id;
+        const isAtivo = Boolean(lic.ativo ?? lic.ativa);
+        const dtVenc = lic.dataVencimento?.toDate ? lic.dataVencimento.toDate() : null;
+        const vencMs = dtVenc ? dtVenc.getTime() : 0;
+        const dtVencStr = formatDateBR(dtVenc);
+        const infoVenc = classificarVencimento(dtVenc);
+        const pres = avaliarPresenca(lic);
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight: 700;">${escapeHtml(lic.lojaNome || idLic)}</div>
+              <span class="mono-chip" onclick="copiarTexto('${escapeHtml(idLic)}')">${escapeHtml(idLic)}</span>
+            </td>
+            <td>
+              <div style="font-weight: 600;">${escapeHtml(lic.clienteNome || "-")}</div>
+              <div style="font-size: 0.78rem; color: var(--text-soft);">${escapeHtml(lic.telefone || "-")}</div>
+            </td>
+            <td>
+              <span class="badge ${pres.online ? "ok" : "offline"}">
+                <span class="${pres.online ? "dot-live" : "dot-offline"}"></span>
+                ${escapeHtml(pres.texto)}
+              </span>
+              <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 3px;">${escapeHtml(pres.detalhe)}</div>
+            </td>
+            <td style="font-weight: 700; color: var(--accent-bright);">${formatBRL(lic.valorMensal || 0)}</td>
+            <td>
+              <div style="font-weight: 700;">${dtVencStr}</div>
+              <span class="badge ${infoVenc.badgeClass}" style="margin-top:4px;">${escapeHtml(infoVenc.label)}</span>
+            </td>
+            <td>
+              <span class="badge ${isAtivo ? "ok" : "err"}">${isAtivo ? "● Ativo" : "● Bloqueado"}</span>
+            </td>
+            <td>
+              <div class="actions-row">
+                <button class="btn-xs btn-xs-neutral" onclick="cobrarWhatsApp('${escapeHtml(lic.clienteNome || "")}', '${escapeHtml(lic.telefone || "")}', '${escapeHtml(lic.lojaNome || idLic)}', '${escapeHtml(dtVencStr)}')">WhatsApp</button>
+                <button class="btn-xs btn-xs-green" onclick="renovarPdvMensal('${escapeHtml(idLic)}', ${vencMs})">+1 mês</button>
+                <button class="btn-xs ${isAtivo ? "btn-xs-red" : "btn-xs-green"}" onclick="alternarStatusPdv('${escapeHtml(idLic)}', ${!isAtivo})">
+                  ${isAtivo ? "Bloquear" : "Ativar"}
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    filtroStatusPdvSelect.addEventListener("change", renderLicencasPdv);
+    buscaPdvInput.addEventListener("input", renderLicencasPdv);
+
+    onSnapshot(collection(dbPdv, "licencas_pdv"), (snapshot) => {
+      cacheLicencasPdv = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderLicencasPdv();
+    }, (err) => {
+      notificar("err", `Erro ao sincronizar PDV (erp-mercado-70be6): ${err.message}`);
+    });
   </script>
 </body>
 </html>

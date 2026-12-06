@@ -5,36 +5,39 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nexus Automações — SaaS Admin Console</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#10b981" />
+  <meta name="theme-color" content="#3b82f6" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-0: #030604;
-      --bg-1: #070d0a;
-      --surface: #0b140f;
-      --surface-2: #0f1c15;
-      --surface-hover: #14261c;
-      --border: rgba(52, 211, 153, 0.16);
-      --border-strong: rgba(16, 185, 129, 0.45);
-      --text: #f0fdf4;
-      --text-soft: #9ca3af;
-      --text-muted: #6b7280;
-      --accent: #10b981;
-      --accent-dark: #059669;
-      --accent-bright: #34d399;
-      --accent-glow: rgba(16, 185, 129, 0.24);
-      --ok: #10b981;
-      --ok-bg: rgba(16, 185, 129, 0.14);
+      --bg-0: #040812;
+      --bg-1: #080f21;
+      --surface: rgba(12, 22, 46, 0.88);
+      --surface-2: rgba(18, 32, 66, 0.92);
+      --surface-hover: rgba(25, 44, 88, 0.98);
+      --border: rgba(96, 165, 250, 0.20);
+      --border-strong: rgba(59, 130, 246, 0.56);
+      --text: #f3f7ff;
+      --text-soft: #a4b8d6;
+      --text-muted: #6c80a1;
+      --accent: #3b82f6;
+      --accent-dark: #1d4ed8;
+      --accent-bright: #60a5fa;
+      --accent-glow: rgba(59, 130, 246, 0.30);
+      --ok: #3b82f6;
+      --ok-bg: rgba(59, 130, 246, 0.16);
       --warn: #f59e0b;
-      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-bg: rgba(245, 158, 11, 0.16);
       --err: #ef4444;
-      --err-bg: rgba(239, 68, 68, 0.14);
+      --err-bg: rgba(239, 68, 68, 0.16);
+      --sidebar-w: 280px;
+      --radius-xl: 20px;
       --radius-lg: 16px;
       --radius-md: 12px;
-      --radius-sm: 8px;
-      --shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      --radius-sm: 10px;
+      --shadow: 0 22px 54px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+      --shadow-sm: 0 10px 24px rgba(0, 0, 0, 0.40), 0 1px 0 rgba(255, 255, 255, 0.05) inset;
     }
 
     * {
@@ -46,27 +49,272 @@
 
     body {
       min-height: 100vh;
-      background: var(--bg-0);
+      background-color: var(--bg-0);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 65% -10%, var(--accent-glow), transparent 68%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 100% 100%, 42px 42px, 42px 42px;
       color: var(--text);
-      line-height: 1.45;
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
     }
 
-    .container {
-      max-width: 1380px;
+    /* SHELL PRINCIPAL COM SIDEBAR LATERAL */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: var(--sidebar-w);
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: linear-gradient(180deg, var(--bg-1) 0%, var(--bg-0) 100%);
+      border-right: 1px solid var(--border);
+      padding: 20px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      z-index: 50;
+      transition: transform 0.22s ease;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .sidebar-logo-box {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      background: linear-gradient(145deg, var(--accent-bright), var(--accent-dark));
+      color: #030917;
+      font-weight: 800;
+      font-size: 1rem;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .sidebar-logo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: none;
+    }
+
+    .sidebar-brand-info {
+      min-width: 0;
+    }
+
+    .sidebar-brand-info strong {
+      display: block;
+      font-size: 0.94rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .sidebar-brand-info span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--accent-bright);
+      font-weight: 600;
+    }
+
+    .sidebar-section-label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text-muted);
+      padding: 0 8px;
+      margin-bottom: 6px;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-soft);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+
+    .nav-btn:hover {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .nav-btn.active {
+      background: linear-gradient(135deg, var(--accent-bright), var(--accent-dark));
+      color: #030917;
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow: 0 10px 24px var(--accent-glow);
+    }
+
+    .nav-btn.active .nav-pill {
+      background: rgba(3, 9, 23, 0.22);
+      color: #030917;
+      border-color: transparent;
+    }
+
+    .nav-pill {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      font-family: "JetBrains Mono", monospace;
+      background: var(--ok-bg);
+      color: var(--accent-bright);
+      border: 1px solid var(--border);
+    }
+
+    .nav-pill.warn {
+      background: var(--warn-bg);
+      color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .theme-swatches {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .swatch-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 2px solid rgba(255, 255, 255, 0.28);
+      cursor: pointer;
+      transition: transform 0.14s ease;
+    }
+
+    .swatch-btn:hover {
+      transform: scale(1.18);
+    }
+
+    .conn-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      border: 1px solid var(--border-strong);
+      color: var(--accent-bright);
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .dot-live {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+      box-shadow: 0 0 10px var(--accent-bright);
+    }
+
+    .dot-offline {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6b7280;
+    }
+
+    /* ÁREA PRINCIPAL À DIREITA */
+    .main-stage {
+      flex: 1;
+      min-width: 0;
+      padding: 24px 28px 72px;
+      max-width: 1440px;
       margin: 0 auto;
-      padding: 20px 24px 64px;
     }
 
-    /* CAPA COM LOGO CENTRALIZADA */
+    .mobile-drawer-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 45;
+    }
+
+    .mobile-drawer-backdrop.open {
+      display: block;
+    }
+
+    .btn-mobile-menu {
+      display: none;
+    }
+
+    /* PÁGINA INICIAL DO SISTEMA */
+    .home-page {
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .home-page.hidden-page {
+      display: none;
+    }
+
     .hero-cover {
       position: relative;
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-xl);
       border: 1px solid var(--border-strong);
       background:
-        radial-gradient(circle at 50% 20%, var(--accent-glow), transparent 62%),
-        linear-gradient(135deg, #07130d 0%, #0b1c14 55%, #050c08 100%);
-      padding: 46px 24px;
-      min-height: 360px;
+        radial-gradient(circle at 50% 15%, var(--accent-glow), transparent 64%),
+        linear-gradient(155deg, var(--bg-1) 0%, var(--surface-2) 55%, var(--bg-0) 100%);
+      padding: 40px 28px;
+      min-height: 290px;
       overflow: hidden;
       box-shadow: var(--shadow);
       display: flex;
@@ -74,22 +322,29 @@
       align-items: center;
       justify-content: center;
       text-align: center;
+      transition: all 0.22s ease;
     }
 
     .hero-cover.compact {
-      padding: 22px 20px;
-      min-height: 185px;
+      padding: 18px 24px;
+      min-height: 120px;
+      margin-bottom: 18px;
     }
 
     .hero-cover.compact .hero-center-logo {
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      font-size: 1.35rem;
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      font-size: 1.1rem;
     }
 
     .hero-cover.compact .hero-title {
-      font-size: 1.3rem;
+      font-size: 1.25rem;
+    }
+
+    .hero-cover.compact .hero-subtitle,
+    .hero-cover.compact .hero-cta-row {
+      display: none;
     }
 
     .hero-cover.hidden-cover {
@@ -101,7 +356,7 @@
       inset: 0;
       background-size: cover;
       background-position: center;
-      opacity: 0.28;
+      opacity: 0.26;
       pointer-events: none;
       display: none;
     }
@@ -109,7 +364,7 @@
     .hero-cover-overlay {
       position: absolute;
       inset: 0;
-      background: linear-gradient(180deg, rgba(3, 6, 4, 0.42) 0%, rgba(3, 6, 4, 0.86) 100%);
+      background: linear-gradient(180deg, rgba(4, 8, 18, 0.35) 0%, rgba(4, 8, 18, 0.88) 100%);
       pointer-events: none;
     }
 
@@ -120,38 +375,37 @@
       flex-direction: column;
       align-items: center;
       gap: 12px;
-      max-width: 760px;
+      max-width: 780px;
     }
 
     .hero-tag {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 12px;
+      gap: 7px;
+      padding: 5px 14px;
       border-radius: 999px;
       font-size: 0.72rem;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       background: var(--ok-bg);
       color: var(--accent-bright);
       border: 1px solid var(--border-strong);
     }
 
     .hero-center-logo {
-      width: 108px;
-      height: 108px;
-      border-radius: 26px;
-      background: linear-gradient(135deg, var(--accent-bright), var(--accent-dark));
-      color: #021008;
+      width: 92px;
+      height: 92px;
+      border-radius: 24px;
+      background: linear-gradient(145deg, var(--accent-bright), var(--accent-dark));
+      color: #030917;
       font-weight: 800;
-      font-size: 2.2rem;
+      font-size: 1.95rem;
       display: grid;
       place-items: center;
-      border: 2px solid rgba(255, 255, 255, 0.25);
-      box-shadow: 0 0 40px var(--accent-glow);
+      border: 2px solid rgba(255, 255, 255, 0.32);
+      box-shadow: 0 0 46px var(--accent-glow), 0 12px 26px rgba(0, 0, 0, 0.5);
       overflow: hidden;
-      transition: all 0.2s ease;
     }
 
     .hero-center-logo img {
@@ -164,150 +418,124 @@
     .hero-title {
       font-size: 1.9rem;
       font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text);
-      transition: font-size 0.2s ease;
+      letter-spacing: -0.03em;
     }
 
     .hero-subtitle {
-      font-size: 0.94rem;
+      font-size: 0.95rem;
       color: var(--text-soft);
+      max-width: 620px;
     }
 
     .hero-meta {
       font-size: 0.8rem;
       color: var(--accent-bright);
-      font-weight: 600;
+      font-weight: 700;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
     }
 
-    /* BARRA DE NAVEGAÇÃO EM DUAS FILEIRAS GRANDES ABAIXO DA CAPA */
-    .nav-below-cover {
-      margin-top: 16px;
+    .hero-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .modules-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+    }
+
+    .module-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 16px;
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      box-shadow: var(--shadow);
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease;
     }
 
-    .nav-rows-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      width: 100%;
+    .module-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+      background: var(--surface-2);
     }
 
-    .nav-row-top {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(160px, 1fr));
-      gap: 10px;
-    }
-
-    .nav-row-bottom {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(180px, 1fr));
-      gap: 10px;
-    }
-
-    .nav-btn {
+    .module-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      min-height: 52px;
-      padding: 13px 18px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 0.96rem;
-      font-weight: 800;
-      cursor: pointer;
-      transition: all 0.15s ease;
     }
 
-    .nav-btn:hover {
-      background: var(--surface-hover);
-      border-color: var(--border-strong);
-      transform: translateY(-1px);
-    }
-
-    .nav-btn.active {
-      background: linear-gradient(135deg, var(--accent-bright), var(--accent-dark));
-      border-color: transparent;
-      color: #021008;
-      box-shadow: 0 8px 20px var(--accent-glow);
-    }
-
-    .nav-btn.active .nav-pill {
-      background: rgba(2, 16, 8, 0.24);
-      color: #021008;
-    }
-
-    .nav-pill {
-      padding: 3px 10px;
+    .module-badge {
+      padding: 4px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.72rem;
       font-weight: 800;
+      font-family: "JetBrains Mono", monospace;
       background: var(--ok-bg);
       color: var(--accent-bright);
+      border: 1px solid var(--border);
     }
 
-    .nav-pill.warn {
+    .module-badge.warn {
       background: var(--warn-bg);
       color: #fbbf24;
+      border-color: rgba(245, 158, 11, 0.35);
     }
 
-    .nav-right-status {
+    .module-card h3 {
+      font-size: 1.04rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .module-card p {
+      font-size: 0.84rem;
+      color: var(--text-soft);
+    }
+
+    .home-bottom-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 18px;
+    }
+
+    .status-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .status-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding-top: 4px;
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .conn-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
-      border-radius: var(--radius-sm);
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
       background: var(--surface-2);
       border: 1px solid var(--border);
-      color: var(--accent-bright);
-      font-size: 0.82rem;
-      font-weight: 700;
     }
 
-    .dot-live {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-bright);
-      box-shadow: 0 0 8px var(--accent-bright);
-    }
-
-    .dot-offline {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #6b7280;
-    }
-
-    /* CONTEÚDO INTERNO DAS ABAS (OCULTO NA TELA INÍCIO) */
+    /* CONTEÚDO INTERNO DAS ABAS */
     .workspace-shell {
       display: none;
-      margin-top: 22px;
     }
 
     .workspace-shell.open {
       display: block;
-      animation: fadeIn 0.18s ease;
+      animation: fadeIn 0.2s ease;
     }
 
     .topbar {
@@ -316,18 +544,30 @@
       justify-content: space-between;
       align-items: center;
       gap: 14px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+      padding: 16px 20px;
+      border-radius: var(--radius-lg);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
 
     .page-title h2 {
-      font-size: 1.42rem;
+      font-size: 1.35rem;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
 
     .page-title p {
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--text-soft);
+      margin-top: 2px;
     }
 
     .topbar-actions {
@@ -347,32 +587,32 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-lg);
-      padding: 16px 18px;
+      padding: 18px 20px;
       position: relative;
       overflow: hidden;
+      box-shadow: var(--shadow-sm);
     }
 
-    .kpi::after {
+    .kpi::before {
       content: "";
       position: absolute;
       top: 0;
       left: 0;
       right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--accent-bright), transparent);
-      opacity: 0.75;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent-bright), var(--accent-dark));
     }
 
     .kpi-top {
       color: var(--text-soft);
-      font-size: 0.74rem;
-      font-weight: 700;
+      font-size: 0.72rem;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.08em;
     }
 
     .kpi-num {
-      font-size: 1.7rem;
+      font-size: 1.75rem;
       font-weight: 800;
       margin: 6px 0 4px;
       letter-spacing: -0.03em;
@@ -389,19 +629,19 @@
 
     .tab-panel.active {
       display: block;
-      animation: fadeIn 0.18s ease;
+      animation: fadeIn 0.2s ease;
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
+      from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 22px;
+      border-radius: var(--radius-xl);
+      padding: 24px;
       box-shadow: var(--shadow);
       margin-bottom: 22px;
     }
@@ -411,34 +651,37 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       padding-bottom: 16px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
       border-bottom: 1px solid var(--border);
     }
 
     .card-header h3 {
-      font-size: 1.06rem;
-      font-weight: 700;
+      font-size: 1.1rem;
+      font-weight: 800;
     }
 
     .card-header small {
       color: var(--text-soft);
       font-size: 0.82rem;
+      display: block;
+      margin-top: 2px;
     }
 
     code {
       color: var(--accent-bright);
       background: var(--ok-bg);
-      padding: 2px 6px;
-      border-radius: 5px;
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      border-radius: 6px;
       font-family: "JetBrains Mono", monospace;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
     }
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(225px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 16px;
     }
 
@@ -462,7 +705,7 @@
 
     label {
       font-size: 0.8rem;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text);
     }
 
@@ -472,20 +715,26 @@
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 10px 13px;
+      padding: 11px 13px;
       font-size: 0.9rem;
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     input[type="color"] {
-      height: 44px;
+      height: 45px;
       padding: 4px 8px;
       cursor: pointer;
     }
 
+    input[type="file"] {
+      padding: 8px 11px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
     textarea {
-      min-height: 86px;
+      min-height: 90px;
       resize: vertical;
     }
 
@@ -497,7 +746,7 @@
     input[readonly] {
       color: var(--accent-bright);
       background: var(--bg-1);
-      font-weight: 600;
+      font-weight: 700;
     }
 
     .inline-group {
@@ -512,13 +761,13 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 9px 13px;
-      min-height: 41px;
+      padding: 10px 14px;
+      min-height: 43px;
     }
 
     .toggle-card input[type="checkbox"] {
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       accent-color: var(--accent-bright);
       cursor: pointer;
     }
@@ -526,18 +775,18 @@
     .preview-media-box {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 16px;
       flex-wrap: wrap;
-      background: var(--surface-2);
+      background: linear-gradient(180deg, var(--surface-2) 0%, var(--bg-1) 100%);
       border: 1px dashed var(--border-strong);
       border-radius: var(--radius-md);
-      padding: 14px;
+      padding: 16px;
     }
 
     .preview-thumb {
-      width: 68px;
-      height: 68px;
-      border-radius: 14px;
+      width: 70px;
+      height: 70px;
+      border-radius: 15px;
       object-fit: cover;
       border: 1px solid var(--border-strong);
       background: var(--bg-1);
@@ -545,9 +794,9 @@
     }
 
     .preview-banner-thumb {
-      width: 132px;
-      height: 68px;
-      border-radius: 10px;
+      width: 136px;
+      height: 70px;
+      border-radius: 12px;
       object-fit: cover;
       border: 1px solid var(--border-strong);
       background: var(--bg-1);
@@ -559,9 +808,9 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 10px 16px;
+      padding: 11px 18px;
       border-radius: var(--radius-sm);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       cursor: pointer;
       border: 1px solid transparent;
@@ -571,12 +820,12 @@
 
     .btn-primary {
       background: linear-gradient(135deg, var(--accent-bright), var(--accent-dark));
-      color: #021008;
+      color: #030917;
       box-shadow: 0 8px 22px var(--accent-glow);
     }
 
     .btn-primary:hover:not(:disabled) {
-      filter: brightness(1.06);
+      filter: brightness(1.08);
       transform: translateY(-1px);
     }
 
@@ -597,15 +846,16 @@
     }
 
     .btn-xs {
-      padding: 5px 9px;
+      padding: 6px 11px;
       font-size: 0.76rem;
-      border-radius: 6px;
-      font-weight: 600;
+      border-radius: 8px;
+      font-weight: 700;
       cursor: pointer;
       border: 1px solid transparent;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 5px;
+      transition: all 0.14s ease;
     }
 
     .btn-xs-green {
@@ -621,13 +871,14 @@
     }
 
     .btn-xs-neutral {
-      background: rgba(255, 255, 255, 0.05);
+      background: rgba(255, 255, 255, 0.06);
       color: var(--text);
       border-color: var(--border);
     }
 
     .btn-xs:hover {
-      filter: brightness(1.14);
+      filter: brightness(1.15);
+      transform: translateY(-1px);
     }
 
     .toolbar {
@@ -639,13 +890,15 @@
 
     .toolbar input, .toolbar select {
       width: auto;
-      min-width: 185px;
+      min-width: 180px;
+      padding: 9px 12px;
+      font-size: 0.84rem;
     }
 
     .table-box {
       overflow-x: auto;
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-lg);
       background: var(--bg-1);
     }
 
@@ -657,23 +910,24 @@
 
     th {
       text-align: left;
-      padding: 12px 14px;
-      font-size: 0.72rem;
+      padding: 13px 16px;
+      font-size: 0.7rem;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.08em;
       color: var(--accent-bright);
       background: var(--surface-2);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-strong);
     }
 
     td {
-      padding: 13px 14px;
+      padding: 14px 16px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.05);
       vertical-align: middle;
     }
 
     tbody tr:hover {
-      background: rgba(255, 255, 255, 0.025);
+      background: rgba(255, 255, 255, 0.03);
     }
 
     tbody tr:last-child td {
@@ -684,9 +938,9 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      margin-top: 4px;
-      padding: 2px 8px;
-      border-radius: 5px;
+      margin-top: 5px;
+      padding: 3px 9px;
+      border-radius: 7px;
       font-family: "JetBrains Mono", monospace;
       font-size: 0.74rem;
       background: var(--ok-bg);
@@ -698,10 +952,10 @@
     .badge {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
+      gap: 6px;
+      padding: 4px 11px;
       border-radius: 999px;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
     }
 
@@ -731,62 +985,63 @@
 
     .actions-row {
       display: flex;
-      gap: 6px;
+      gap: 7px;
       flex-wrap: wrap;
     }
 
     .fin-summary-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(205px, 1fr));
       gap: 14px;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     .fin-box {
-      background: var(--surface-2);
+      background: linear-gradient(180deg, var(--surface-2) 0%, var(--bg-1) 100%);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 14px 16px;
+      padding: 16px 18px;
     }
 
     .fin-box small {
       color: var(--text-soft);
-      font-size: 0.76rem;
+      font-size: 0.75rem;
+      font-weight: 600;
       display: block;
     }
 
     .fin-box strong {
-      font-size: 1.25rem;
+      font-size: 1.3rem;
       font-weight: 800;
-      margin-top: 4px;
+      margin-top: 5px;
       display: block;
     }
 
     .charts-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
       gap: 18px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     .chart-box {
-      background: var(--surface-2);
+      background: linear-gradient(180deg, var(--surface-2) 0%, var(--bg-1) 100%);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 16px;
+      padding: 18px;
     }
 
     .chart-box h4 {
-      font-size: 0.92rem;
-      font-weight: 700;
+      font-size: 0.96rem;
+      font-weight: 800;
       margin-bottom: 4px;
     }
 
     .chart-box small {
       color: var(--text-soft);
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       display: block;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     canvas.chart-canvas {
@@ -797,13 +1052,13 @@
 
     .toast {
       position: fixed;
-      bottom: 22px;
-      right: 22px;
+      bottom: 24px;
+      right: 24px;
       max-width: 420px;
-      padding: 13px 16px;
+      padding: 14px 18px;
       border-radius: var(--radius-md);
       font-size: 0.86rem;
-      font-weight: 600;
+      font-weight: 700;
       box-shadow: var(--shadow);
       z-index: 90;
       display: none;
@@ -826,8 +1081,8 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.75);
-      backdrop-filter: blur(6px);
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
       display: none;
       place-items: center;
       padding: 20px;
@@ -840,10 +1095,10 @@
 
     .modal {
       width: 100%;
-      max-width: 560px;
+      max-width: 580px;
       background: var(--surface);
       border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
+      border-radius: var(--radius-xl);
       padding: 24px;
       box-shadow: var(--shadow);
     }
@@ -853,49 +1108,52 @@
       justify-content: space-between;
       align-items: center;
       padding-bottom: 14px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
       border-bottom: 1px solid var(--border);
     }
 
-    @media (max-width: 900px) {
-      .nav-row-top { grid-template-columns: repeat(2, minmax(140px, 1fr)); }
-      .nav-row-bottom { grid-template-columns: repeat(2, minmax(140px, 1fr)); }
-    }
-
-    @media (max-width: 640px) {
-      .container { padding: 14px 12px 54px; }
-      .nav-row-top, .nav-row-bottom { grid-template-columns: 1fr; }
-      .nav-btn { min-height: 54px; font-size: 1rem; }
+    @media (max-width: 960px) {
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+      }
+      .sidebar.open {
+        transform: translateX(0);
+      }
+      .btn-mobile-menu {
+        display: inline-flex;
+      }
+      .main-stage {
+        padding: 16px 14px 64px;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <!-- TELA INÍCIO: APENAS LOGO CENTRALIZADA E CAPA -->
-    <section class="hero-cover" id="heroCover">
-      <div class="hero-cover-bg" id="heroCoverBg"></div>
-      <div class="hero-cover-overlay"></div>
-      <div class="hero-cover-content">
-        <div class="hero-tag" id="heroTag">● SaaS Control Center</div>
-        <div class="hero-center-logo" id="heroCenterLogo">
-          <img id="heroLogoImg" alt="Logo Central" />
-          <span id="heroLogoMonogram">NO</span>
-        </div>
-        <h1 class="hero-title" id="heroTitle">Nexus Oficina &amp; PDV</h1>
-        <p class="hero-subtitle" id="heroSubtitle">
-          Selecione uma aba abaixo para abrir o painel desejado.
-        </p>
-        <div class="hero-meta" id="heroEmpresaInfo">Nexus Automações</div>
-      </div>
-    </section>
+  <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" onclick="fecharMenuMobile()"></div>
 
-    <!-- BARRA DE 7 ABAS EM DUAS FILEIRAS GRANDES ABAIXO DA CAPA -->
-    <nav class="nav-below-cover" aria-label="Navegação Principal">
-      <div class="nav-rows-stack">
-        <div class="nav-row-top">
+  <div class="app-shell">
+    <!-- SIDEBAR LATERAL -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="sidebar-logo-box" id="sidebarLogoBox">
+          <img id="sidebarLogoImg" alt="Logo" />
+          <span id="sidebarLogoMono">NO</span>
+        </div>
+        <div class="sidebar-brand-info">
+          <strong id="sidebarBrandTitle">Nexus Oficina &amp; PDV</strong>
+          <span id="sidebarBrandSub">Nexus Automações</span>
+        </div>
+      </div>
+
+      <div>
+        <div class="sidebar-section-label">Navegação</div>
+        <nav class="sidebar-nav" aria-label="Navegação Lateral">
           <button type="button" class="nav-btn active" data-tab="inicio">
             <span>Início</span>
-            <span class="nav-pill">Capa</span>
+            <span class="nav-pill">Home</span>
           </button>
           <button type="button" class="nav-btn" data-tab="clientes">
             <span>Clientes</span>
@@ -909,13 +1167,6 @@
             <span>Financeiro</span>
             <span class="nav-pill" id="navPillMrr">R$ 0</span>
           </button>
-        </div>
-
-        <div class="nav-row-bottom">
-          <button type="button" class="nav-btn" data-tab="configuracoes">
-            <span>Configurações</span>
-            <span class="nav-pill">⚙</span>
-          </button>
           <button type="button" class="nav-btn" data-tab="oficinas">
             <span>Oficinas</span>
             <span class="nav-pill" id="navCountOficinas">0</span>
@@ -924,588 +1175,759 @@
             <span>PDV Mensal</span>
             <span class="nav-pill" id="navCountPdv">0</span>
           </button>
-        </div>
+          <button type="button" class="nav-btn" data-tab="configuracoes">
+            <span>Configurações</span>
+            <span class="nav-pill">⚙</span>
+          </button>
+        </nav>
       </div>
 
-      <div class="nav-right-status">
+      <div class="sidebar-footer">
+        <div>
+          <div class="sidebar-section-label">Cor do Sistema</div>
+          <div class="theme-swatches" aria-label="Cores rápidas do sistema">
+            <button type="button" class="swatch-btn" style="background:#3b82f6" title="Azul Elétrico" onclick="trocarCorRapida('#3b82f6')"></button>
+            <button type="button" class="swatch-btn" style="background:#10b981" title="Esmeralda" onclick="trocarCorRapida('#10b981')"></button>
+            <button type="button" class="swatch-btn" style="background:#8b5cf6" title="Roxo Neon" onclick="trocarCorRapida('#8b5cf6')"></button>
+            <button type="button" class="swatch-btn" style="background:#f97316" title="Laranja" onclick="trocarCorRapida('#f97316')"></button>
+            <button type="button" class="swatch-btn" style="background:#ec4899" title="Rosa" onclick="trocarCorRapida('#ec4899')"></button>
+            <button type="button" class="swatch-btn" style="background:#06b6d4" title="Ciano" onclick="trocarCorRapida('#06b6d4')"></button>
+          </div>
+        </div>
         <div class="conn-badge">
           <span class="dot-live"></span>
           <span>Firebase Sincronizado</span>
         </div>
       </div>
-    </nav>
+    </aside>
 
-    <!-- ÁREA ABERTA APENAS AO ENTRAR EM UMA ABA -->
-    <div class="workspace-shell" id="workspaceShell">
+    <!-- ÁREA PRINCIPAL -->
+    <main class="main-stage">
       <div class="topbar">
-        <div class="page-title">
-          <h2 id="headerTitle">Clientes &amp; Novo Cadastro</h2>
-          <p id="headerSubtitle">Visualize todos os clientes cadastrados, presença online e cadastre novos clientes.</p>
+        <div class="topbar-left">
+          <button type="button" class="btn btn-secondary btn-mobile-menu" onclick="abrirMenuMobile()">☰ Menu</button>
+          <div class="page-title">
+            <h2 id="headerTitle">Página Inicial do Sistema</h2>
+            <p id="headerSubtitle">Central de acesso rápido aos módulos, status em tempo real e vencimentos.</p>
+          </div>
         </div>
         <div class="topbar-actions">
-          <button type="button" class="btn btn-secondary" onclick="mudarAba('inicio')">← Voltar ao Início</button>
+          <button type="button" class="btn btn-secondary" id="btnVoltarInicio" onclick="mudarAba('inicio')" style="display:none;">← Início</button>
           <button type="button" class="btn btn-secondary" id="btnExportarCsv">Exportar CSV</button>
         </div>
       </div>
 
-      <section class="kpi-grid">
-        <div class="kpi">
-          <div class="kpi-top"><span>Online Agora</span></div>
-          <div class="kpi-num" id="kpiOnline" style="color: var(--accent-bright);">0</div>
-          <div class="kpi-foot" id="kpiOnlineFoot">Sessões ativas nos últimos 75s</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-top"><span>Assinaturas Ativas</span></div>
-          <div class="kpi-num" id="kpiAtivos">0</div>
-          <div class="kpi-foot">De <span id="kpiTotal">0</span> clientes cadastrados</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-top"><span>Oficinas Isoladas</span></div>
-          <div class="kpi-num" id="kpiOficinas">0</div>
-          <div class="kpi-foot">Ambientes únicos (idOficina)</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-top"><span>MRR Estimado</span></div>
-          <div class="kpi-num" id="kpiMrr" style="color: var(--accent-bright);">R$ 0</div>
-          <div class="kpi-foot">Receita mensal recorrente</div>
-        </div>
-        <div class="kpi">
-          <div class="kpi-top"><span>Sistemas Vencendo</span></div>
-          <div class="kpi-num" id="kpiVenc" style="color: #fbbf24;">0</div>
-          <div class="kpi-foot" id="kpiVencFoot">Vencidos ou até 5 dias</div>
-        </div>
-      </section>
+      <!-- PÁGINA INICIAL (QUANDO NA ABA INÍCIO) -->
+      <div class="home-page" id="homePage">
+        <section class="hero-cover" id="heroCover">
+          <div class="hero-cover-bg" id="heroCoverBg"></div>
+          <div class="hero-cover-overlay"></div>
+          <div class="hero-cover-content">
+            <div class="hero-tag" id="heroTag">● SaaS Control Center</div>
+            <div class="hero-center-logo" id="heroCenterLogo">
+              <img id="heroLogoImg" alt="Logo Central" />
+              <span id="heroLogoMonogram">NO</span>
+            </div>
+            <h1 class="hero-title" id="heroTitle">Nexus Oficina &amp; PDV</h1>
+            <p class="hero-subtitle" id="heroSubtitle">
+              Gerencie clientes, oficinas isoladas, assinaturas do PDV mensal, cobranças via WhatsApp e financeiro em um único painel.
+            </p>
+            <div class="hero-meta" id="heroEmpresaInfo">Nexus Automações</div>
+            <div class="hero-cta-row">
+              <button type="button" class="btn btn-primary" onclick="mudarAba('clientes')">+ Cadastrar / Ver Clientes</button>
+              <button type="button" class="btn btn-secondary" onclick="mudarAba('vencimentos')">Ver Vencimentos</button>
+              <button type="button" class="btn btn-secondary" onclick="mudarAba('pdv')">Abrir PDV Mensal</button>
+            </div>
+          </div>
+        </section>
 
-      <!-- ABA CLIENTES -->
-      <section id="panel-clientes" class="tab-panel">
-        <div class="card">
-          <div class="card-header">
+        <!-- MÓDULOS DA PÁGINA INICIAL -->
+        <section class="modules-grid" aria-label="Módulos do Sistema">
+          <div class="module-card">
             <div>
-              <h3>Todos os Clientes Cadastrados</h3>
-              <small>Presença online baseada em <code>online</code> + <code>ultimoVisto</code> gravados pelo sistema</small>
+              <div class="module-top">
+                <span class="badge ok"><span class="dot-live"></span> Clientes</span>
+                <span class="module-badge" id="homeCountClientes">0</span>
+              </div>
+              <h3 style="margin-top:12px;">Clientes &amp; Acessos</h3>
+              <p>Cadastre novos clientes, libere ou bloqueie acessos, edite planos e acompanhe quem está online.</p>
             </div>
-            <div class="toolbar">
-              <select id="filtroPresenca">
-                <option value="">Online e Offline</option>
-                <option value="online">Apenas Online</option>
-                <option value="offline">Apenas Offline</option>
-              </select>
-              <select id="filtroOficina">
-                <option value="">Todas as oficinas</option>
-              </select>
-              <select id="filtroStatus">
-                <option value="">Todos os status</option>
-                <option value="ativo">Ativos</option>
-                <option value="inativo">Bloqueados</option>
-              </select>
-              <input type="text" id="buscaCliente" placeholder="Buscar nome, e-mail, oficina..." />
-            </div>
+            <button type="button" class="btn btn-secondary" onclick="mudarAba('clientes')">Acessar Clientes →</button>
           </div>
 
-          <div class="table-box">
-            <table>
-              <thead>
-                <tr>
-                  <th>Cliente</th>
-                  <th>Presença</th>
-                  <th>Contato &amp; Endereço</th>
-                  <th>Oficina / Plano</th>
-                  <th>Vencimento</th>
-                  <th>Status</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
-              <tbody id="clientesTbody">
-                <tr><td colspan="7" style="color: var(--text-soft);">Carregando clientes...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card" id="formNovoCliente">
-          <div class="card-header">
+          <div class="module-card">
             <div>
-              <h3>Cadastrar Novo Cliente</h3>
-              <small>Cria login no Auth, registra em <code>oficinas/{idOficina}</code> e vincula em <code>usuarios/{uid}</code></small>
+              <div class="module-top">
+                <span class="badge warn">● Vencimentos</span>
+                <span class="module-badge warn" id="homeCountVenc">0</span>
+              </div>
+              <h3 style="margin-top:12px;">Alertas &amp; Renovações</h3>
+              <p>Veja sistemas vencidos ou próximos do vencimento, renove +1 mês ou envie cobrança no WhatsApp.</p>
             </div>
+            <button type="button" class="btn btn-secondary" onclick="mudarAba('vencimentos')">Gerenciar Vencimentos →</button>
           </div>
 
-          <form id="clientForm" class="form-grid">
-            <div class="field">
-              <label for="nome">Nome Completo</label>
-              <input type="text" id="nome" required placeholder="Ex.: Tais Silva" />
+          <div class="module-card">
+            <div>
+              <div class="module-top">
+                <span class="badge ok">● Financeiro</span>
+                <span class="module-badge" id="homePillMrr">R$ 0</span>
+              </div>
+              <h3 style="margin-top:12px;">Receitas &amp; Gráficos</h3>
+              <p>Acompanhe MRR, pagamentos baixados, valores em atraso e gráficos de desempenho financeiro.</p>
             </div>
+            <button type="button" class="btn btn-secondary" onclick="mudarAba('financeiro')">Abrir Financeiro →</button>
+          </div>
 
-            <div class="field">
-              <label for="telefone">Telefone / WhatsApp</label>
-              <input type="tel" id="telefone" required placeholder="Ex.: 19999999999" />
+          <div class="module-card">
+            <div>
+              <div class="module-top">
+                <span class="badge ok">● Oficinas</span>
+                <span class="module-badge" id="homeCountOficinas">0</span>
+              </div>
+              <h3 style="margin-top:12px;">Ambientes Isolados</h3>
+              <p>Visualize cada <code>idOficina</code> ativo, quantidade de usuários vinculados e status operacional.</p>
             </div>
+            <button type="button" class="btn btn-secondary" onclick="mudarAba('oficinas')">Ver Oficinas →</button>
+          </div>
 
-            <div class="field">
-              <label for="email">E-mail de Login</label>
-              <input type="email" id="email" required placeholder="cliente@oficina.com" />
+          <div class="module-card">
+            <div>
+              <div class="module-top">
+                <span class="badge ok">● PDV Mensal</span>
+                <span class="module-badge" id="homeCountPdv">0</span>
+              </div>
+              <h3 style="margin-top:12px;">Licenças PDV (erp-mercado)</h3>
+              <p>Crie e controle licenças mensais de lojas no banco <code>erp-mercado-70be6</code> com renovação rápida.</p>
             </div>
+            <button type="button" class="btn btn-secondary" onclick="mudarAba('pdv')">Abrir PDV Mensal →</button>
+          </div>
 
-            <div class="field">
-              <label for="senha">Senha Inicial (mín. 6 caracteres)</label>
-              <input type="password" id="senha" minlength="6" required placeholder="••••••••" />
+          <div class="module-card">
+            <div>
+              <div class="module-top">
+                <span class="badge ok">● Personalização</span>
+                <span class="module-badge">Tema &amp; Capa</span>
+              </div>
+              <h3 style="margin-top:12px;">Configurações do Painel</h3>
+              <p>Altere cores, envie logo e capa local, configure dados da empresa e ajuste o modelo de WhatsApp.</p>
             </div>
+            <button type="button" class="btn btn-secondary" onclick="mudarAba('configuracoes')">Configurar Painel →</button>
+          </div>
+        </section>
 
-            <div class="field span-2">
-              <label for="endereco">Endereço Completo</label>
-              <input type="text" id="endereco" required placeholder="Rua, número, bairro, cidade - UF" />
-            </div>
-
-            <div class="field">
-              <label for="idOficina">ID Único da Oficina (idOficina)</label>
-              <div class="inline-group">
-                <input type="text" id="idOficina" required placeholder="Ex.: oficina_001" />
-                <button type="button" class="btn btn-secondary" id="btnGerarIdOficina">Gerar ID</button>
+        <!-- BLOCO INFERIOR DA PÁGINA INICIAL -->
+        <section class="home-bottom-grid">
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <h3>Status das Bases &amp; Operação</h3>
+                <small>Monitoramento em tempo real da estrutura conectada</small>
               </div>
             </div>
-
-            <div class="field">
-              <label for="nomeOficina">Nome da Oficina / Sistema</label>
-              <input type="text" id="nomeOficina" required placeholder="Ex.: Oficina Central" />
-            </div>
-
-            <div class="field">
-              <label for="plano">Plano</label>
-              <select id="plano">
-                <option value="mensal" selected>Mensal</option>
-                <option value="trimestral">Trimestral</option>
-                <option value="anual">Anual</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="valorMensal">Valor Base / Parcela (R$)</label>
-              <input type="number" id="valorMensal" step="0.01" min="0" value="99.90" required />
-            </div>
-
-            <div class="field">
-              <label for="role">Perfil (role)</label>
-              <select id="role">
-                <option value="cliente" selected>cliente</option>
-                <option value="gerente">gerente</option>
-              </select>
-            </div>
-
-            <div class="field">
-              <label for="dataAtivacao">Data de Ativação</label>
-              <input type="date" id="dataAtivacao" required />
-            </div>
-
-            <div class="field">
-              <label for="vencimentoPreview">Próximo Vencimento</label>
-              <input type="text" id="vencimentoPreview" readonly />
-            </div>
-
-            <div class="field">
-              <label>Acesso Imediato</label>
-              <div class="toggle-card">
-                <input type="checkbox" id="ativo" checked />
-                <label for="ativo" id="ativoLabel" style="color: var(--accent-bright); cursor: pointer;">
-                  Ativo (ativo / ativa: true)
-                </label>
-              </div>
-            </div>
-
-            <div class="field full" style="margin-top: 6px;">
-              <button type="submit" class="btn btn-primary" id="btnCadastrar">
-                Cadastrar Cliente e Liberar Acesso
-              </button>
-            </div>
-          </form>
-        </div>
-      </section>
-
-      <!-- ABA VENCIMENTOS -->
-      <section id="panel-vencimentos" class="tab-panel">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h3>Sistemas Vencendo &amp; Vencidos</h3>
-              <small>Renove mensalmente, exclua ou envie mensagem profissional no WhatsApp.</small>
-            </div>
-            <div class="toolbar">
-              <select id="filtroVencimento">
-                <option value="vencendo_e_vencidos" selected>Vencendo e Vencidos</option>
-                <option value="vencidos">Apenas Vencidos</option>
-                <option value="proximos">Apenas Próximos do Vencimento</option>
-                <option value="todos">Todos os Sistemas</option>
-                <option value="em_dia">Em dia</option>
-              </select>
-              <input type="text" id="buscaVencimento" placeholder="Filtrar cliente, sistema ou loja..." />
-            </div>
-          </div>
-
-          <div class="table-box">
-            <table>
-              <thead>
-                <tr>
-                  <th>Cliente / Responsável</th>
-                  <th>Sistema / Loja</th>
-                  <th>Vencimento</th>
-                  <th>Prazo</th>
-                  <th>Status</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
-              <tbody id="vencimentosTbody">
-                <tr><td colspan="6" style="color: var(--text-soft);">Carregando sistemas com vencimento...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ABA FINANCEIRO -->
-      <section id="panel-financeiro" class="tab-panel">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h3>Relatório Financeiro Completo</h3>
-              <small>Resumo de receitas, pendências, pagamentos e gráficos financeiros</small>
-            </div>
-            <div class="toolbar">
-              <label style="display:flex;align-items:center;gap:6px;">
-                Mensal R$
-                <input type="number" id="precoMensalPadrao" step="0.01" min="0" value="99.90" style="width:105px;min-width:unset;" />
-              </label>
-              <label style="display:flex;align-items:center;gap:6px;">
-                Trimestral R$
-                <input type="number" id="precoTrimestralPadrao" step="0.01" min="0" value="269.70" style="width:110px;min-width:unset;" />
-              </label>
-              <label style="display:flex;align-items:center;gap:6px;">
-                Anual R$
-                <input type="number" id="precoAnualPadrao" step="0.01" min="0" value="999.00" style="width:110px;min-width:unset;" />
-              </label>
-              <button type="button" class="btn btn-primary" id="btnSalvarValoresPlanos" style="padding:9px 14px;font-size:0.82rem;">
-                Salvar Valores
-              </button>
-            </div>
-          </div>
-
-          <div class="fin-summary-bar">
-            <div class="fin-box">
-              <small>MRR (Receita Mensal Recorrente)</small>
-              <strong id="finMrr" style="color: var(--accent-bright);">R$ 0,00</strong>
-            </div>
-            <div class="fin-box">
-              <small>Previsão Bruta (Oficinas Ativas)</small>
-              <strong id="finPrevisto">R$ 0,00</strong>
-            </div>
-            <div class="fin-box">
-              <small>Total Recebido (Pagamentos Baixados)</small>
-              <strong id="finRecebido" style="color: var(--accent-bright);">R$ 0,00</strong>
-            </div>
-            <div class="fin-box">
-              <small>Receita Mensal PDV (Ativos)</small>
-              <strong id="finPdvMensal">R$ 0,00</strong>
-            </div>
-            <div class="fin-box">
-              <small>Em Atraso / Vencido</small>
-              <strong id="finVencido" style="color: #fca5a5;">R$ 0,00</strong>
-            </div>
-            <div class="fin-box">
-              <small>Vencendo em Breve</small>
-              <strong id="finProximo" style="color: #fcd34d;">R$ 0,00</strong>
-            </div>
-          </div>
-
-          <div class="charts-grid">
-            <div class="chart-box">
-              <h4>Receita por Categoria &amp; Plano</h4>
-              <small>Comparativo entre MRR de oficina, PDV mensal ativo, recebido e em atraso</small>
-              <canvas id="chartReceitas" class="chart-canvas" width="520" height="230"></canvas>
-            </div>
-            <div class="chart-box">
-              <h4>Saúde das Assinaturas &amp; Vencimentos</h4>
-              <small>Distribuição entre Em Dia, Vencendo, Vencidos e Bloqueados</small>
-              <canvas id="chartVencimentos" class="chart-canvas" width="520" height="230"></canvas>
-            </div>
-          </div>
-
-          <div class="table-box">
-            <table>
-              <thead>
-                <tr>
-                  <th>Cliente / Oficina</th>
-                  <th>Plano</th>
-                  <th>Valor</th>
-                  <th>Vencimento</th>
-                  <th>Situação Financeira</th>
-                  <th>Ação</th>
-                </tr>
-              </thead>
-              <tbody id="financeiroTbody">
-                <tr><td colspan="6" style="color: var(--text-soft);">Carregando financeiro...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h3>Histórico de Pagamentos Registrados</h3>
-              <small>Baixas manuais lançadas pelo painel em <code>pagamentos_saas</code></small>
-            </div>
-          </div>
-          <div class="table-box">
-            <table>
-              <thead>
-                <tr>
-                  <th>Data</th>
-                  <th>Cliente</th>
-                  <th>Oficina (idOficina)</th>
-                  <th>Plano</th>
-                  <th>Valor Pago</th>
-                  <th>Novo Vencimento</th>
-                </tr>
-              </thead>
-              <tbody id="pagamentosTbody">
-                <tr><td colspan="6" style="color: var(--text-soft);">Nenhum pagamento registrado ainda.</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <!-- ABA CONFIGURAÇÕES -->
-      <section id="panel-configuracoes" class="tab-panel">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h3>Configurações Gerais do Painel &amp; Identidade</h3>
-              <small>Altere o layout, faça upload da logo e da capa sem usar link de imagem, edite os dados da empresa e mude a cor do sistema inteiro</small>
-            </div>
-          </div>
-
-          <form id="configForm" class="form-grid">
-            <div class="field">
-              <label for="cfgCorPrincipal">Cor Principal do Sistema (Altera Tudo)</label>
-              <input type="color" id="cfgCorPrincipal" value="#10b981" />
-            </div>
-
-            <div class="field">
-              <label for="cfgNomePainel">Nome do Painel / Título</label>
-              <input type="text" id="cfgNomePainel" required placeholder="Ex.: Nexus Oficina & PDV" />
-            </div>
-
-            <div class="field">
-              <label for="cfgSubtituloPainel">Selo / Subtítulo da Capa</label>
-              <input type="text" id="cfgSubtituloPainel" placeholder="Ex.: SaaS Control Center" />
-            </div>
-
-            <div class="field">
-              <label for="cfgMonograma">Monograma Central (sem imagem)</label>
-              <input type="text" id="cfgMonograma" maxlength="3" placeholder="Ex.: NO" />
-            </div>
-
-            <div class="field span-2">
-              <label for="cfgDescricaoCapa">Descrição da Capa</label>
-              <input type="text" id="cfgDescricaoCapa" placeholder="Descrição exibida na capa do painel" />
-            </div>
-
-            <div class="field">
-              <label for="cfgLogoUpload">Upload de Logo (Arquivo do Dispositivo)</label>
-              <input type="file" id="cfgLogoUpload" accept="image/*" />
-            </div>
-
-            <div class="field">
-              <label for="cfgCapaUpload">Upload de Capa (Arquivo do Dispositivo)</label>
-              <input type="file" id="cfgCapaUpload" accept="image/*" />
-            </div>
-
-            <div class="field full">
-              <div class="preview-media-box">
-                <img id="cfgLogoPreview" class="preview-thumb" alt="Prévia da Logo" />
-                <img id="cfgCapaPreview" class="preview-banner-thumb" alt="Prévia da Capa" />
-                <div style="flex:1; min-width:190px;">
-                  <div style="font-size:0.84rem; font-weight:700;">Prévia de Logo e Capa Enviadas</div>
-                  <div style="font-size:0.76rem; color:var(--text-soft);">Salvas diretamente via upload local e sincronizadas nas configurações.</div>
+            <div class="status-list">
+              <div class="status-item">
+                <div>
+                  <div style="font-weight:700;">Projeto Oficinas (<code>oficina-sistema-18376</code>)</div>
+                  <div style="font-size:0.78rem;color:var(--text-soft);">Clientes, oficinas isoladas e pagamentos_saas</div>
                 </div>
-                <button type="button" class="btn btn-secondary" id="btnLimparMidiaCapa">Remover Logo / Capa</button>
+                <span class="badge ok"><span class="dot-live"></span> Ativo</span>
+              </div>
+              <div class="status-item">
+                <div>
+                  <div style="font-weight:700;">Projeto PDV (<code>erp-mercado-70be6</code>)</div>
+                  <div style="font-size:0.78rem;color:var(--text-soft);">Coleção licencas_pdv e controle mensal</div>
+                </div>
+                <span class="badge ok"><span class="dot-live"></span> Ativo</span>
+              </div>
+              <div class="status-item">
+                <div>
+                  <div style="font-weight:700;">Usuários Online Agora</div>
+                  <div style="font-size:0.78rem;color:var(--text-soft);" id="homeOnlineDetalhe">Sessões ativas em tempo real</div>
+                </div>
+                <span class="badge ok" id="homeOnlineBadge">0 online</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:0;">
+            <div class="card-header">
+              <div>
+                <h3>Atenção nos Vencimentos</h3>
+                <small>Sistemas vencidos ou próximos do vencimento</small>
+              </div>
+              <button type="button" class="btn-xs btn-xs-green" onclick="mudarAba('vencimentos')">Ver todos</button>
+            </div>
+            <div class="status-list" id="homeVencimentosLista">
+              <div class="status-item">
+                <span style="color:var(--text-soft);font-size:0.86rem;">Carregando vencimentos...</span>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- ÁREA ABERTA AO ENTRAR EM UMA ABA -->
+      <div class="workspace-shell" id="workspaceShell">
+        <section class="kpi-grid">
+          <div class="kpi">
+            <div class="kpi-top"><span>Online Agora</span></div>
+            <div class="kpi-num" id="kpiOnline" style="color: var(--accent-bright);">0</div>
+            <div class="kpi-foot" id="kpiOnlineFoot">Sessões ativas nos últimos 75s</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span>Assinaturas Ativas</span></div>
+            <div class="kpi-num" id="kpiAtivos">0</div>
+            <div class="kpi-foot">De <span id="kpiTotal">0</span> clientes cadastrados</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span>Oficinas Isoladas</span></div>
+            <div class="kpi-num" id="kpiOficinas">0</div>
+            <div class="kpi-foot">Ambientes únicos (idOficina)</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span>MRR Estimado</span></div>
+            <div class="kpi-num" id="kpiMrr" style="color: var(--accent-bright);">R$ 0</div>
+            <div class="kpi-foot">Receita mensal recorrente</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-top"><span>Sistemas Vencendo</span></div>
+            <div class="kpi-num" id="kpiVenc" style="color: #fbbf24;">0</div>
+            <div class="kpi-foot" id="kpiVencFoot">Vencidos ou até 5 dias</div>
+          </div>
+        </section>
+
+        <!-- ABA CLIENTES -->
+        <section id="panel-clientes" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Todos os Clientes Cadastrados</h3>
+                <small>Presença online baseada em <code>online</code> + <code>ultimoVisto</code> gravados pelo sistema</small>
+              </div>
+              <div class="toolbar">
+                <select id="filtroPresenca">
+                  <option value="">Online e Offline</option>
+                  <option value="online">Apenas Online</option>
+                  <option value="offline">Apenas Offline</option>
+                </select>
+                <select id="filtroOficina">
+                  <option value="">Todas as oficinas</option>
+                </select>
+                <select id="filtroStatus">
+                  <option value="">Todos os status</option>
+                  <option value="ativo">Ativos</option>
+                  <option value="inativo">Bloqueados</option>
+                </select>
+                <input type="text" id="buscaCliente" placeholder="Buscar nome, e-mail, oficina..." />
               </div>
             </div>
 
-            <div class="field">
-              <label for="cfgEmpresaNome">Nome da Minha Empresa</label>
-              <input type="text" id="cfgEmpresaNome" placeholder="Ex.: Nexus Automações" />
+            <div class="table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cliente</th>
+                    <th>Presença</th>
+                    <th>Contato &amp; Endereço</th>
+                    <th>Oficina / Plano</th>
+                    <th>Vencimento</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="clientesTbody">
+                  <tr><td colspan="7" style="color: var(--text-soft);">Carregando clientes...</td></tr>
+                </tbody>
+              </table>
             </div>
+          </div>
 
-            <div class="field">
-              <label for="cfgEmpresaWhatsapp">WhatsApp da Empresa</label>
-              <input type="text" id="cfgEmpresaWhatsapp" placeholder="Ex.: 19990053317" />
-            </div>
-
-            <div class="field">
-              <label for="cfgEmpresaEmail">E-mail de Contato da Empresa</label>
-              <input type="email" id="cfgEmpresaEmail" placeholder="contato@empresa.com.br" />
-            </div>
-
-            <div class="field">
-              <label for="cfgEmpresaCidade">Cidade / UF da Empresa</label>
-              <input type="text" id="cfgEmpresaCidade" placeholder="Ex.: Limeira - SP" />
-            </div>
-
-            <div class="field">
-              <label for="cfgDiasAlerta">Dias de Alerta de Vencimento</label>
-              <input type="number" id="cfgDiasAlerta" min="1" max="60" value="5" required />
-            </div>
-
-            <div class="field">
-              <label for="cfgJanelaOnlineSeg">Janela de Presença Online (segundos)</label>
-              <input type="number" id="cfgJanelaOnlineSeg" min="15" max="900" value="75" required />
-            </div>
-
-            <div class="field">
-              <label>Exibição da Capa</label>
-              <div class="toggle-card">
-                <input type="checkbox" id="cfgMostrarCapa" checked />
-                <label for="cfgMostrarCapa" style="cursor:pointer;">Exibir capa com logo no centro</label>
+          <div class="card" id="formNovoCliente">
+            <div class="card-header">
+              <div>
+                <h3>Cadastrar Novo Cliente</h3>
+                <small>Cria login no Auth, registra em <code>oficinas/{idOficina}</code> e vincula em <code>usuarios/{uid}</code></small>
               </div>
             </div>
 
-            <div class="field full">
-              <label for="cfgMensagemWhatsapp">Mensagem Profissional de Cobrança (WhatsApp)</label>
-              <textarea id="cfgMensagemWhatsapp" placeholder="Use {nome}, {sistema}, {vencimento}, {valor} e {empresa}"></textarea>
-            </div>
+            <form id="clientForm" class="form-grid">
+              <div class="field">
+                <label for="nome">Nome Completo</label>
+                <input type="text" id="nome" required placeholder="Ex.: Tais Silva" />
+              </div>
 
-            <div class="field full" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
-              <button type="submit" class="btn btn-primary" id="btnSalvarConfigGeral">
-                Salvar Tudo do Painel
-              </button>
-              <button type="button" class="btn btn-secondary" id="btnRestaurarPadraoCfg">
-                Restaurar Padrão
-              </button>
-            </div>
-          </form>
-        </div>
-      </section>
+              <div class="field">
+                <label for="telefone">Telefone / WhatsApp</label>
+                <input type="tel" id="telefone" required placeholder="Ex.: 19999999999" />
+              </div>
 
-      <!-- ABA OFICINAS -->
-      <section id="panel-oficinas" class="tab-panel">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h3>Ambientes Isolados (Tenants / Oficinas)</h3>
-              <small>Resumo de cada <code>idOficina</code> ativo e presença online</small>
-            </div>
-          </div>
-          <div class="table-box">
-            <table>
-              <thead>
-                <tr>
-                  <th>Nome da Oficina</th>
-                  <th>Identificador (idOficina)</th>
-                  <th>Usuários</th>
-                  <th>Online Agora</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody id="oficinasTbody">
-                <tr><td colspan="5" style="color: var(--text-soft);">Carregando oficinas...</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
+              <div class="field">
+                <label for="email">E-mail de Login</label>
+                <input type="email" id="email" required placeholder="cliente@oficina.com" />
+              </div>
 
-      <!-- ABA PDV MENSAL -->
-      <section id="panel-pdv" class="tab-panel">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h3>Nova Assinatura / Licença PDV Mensal</h3>
-              <small>Salva em <code>erp-mercado-70be6</code> na coleção <code>licencas_pdv/{idLicenca}</code></small>
-            </div>
+              <div class="field">
+                <label for="senha">Senha Inicial (mín. 6 caracteres)</label>
+                <input type="password" id="senha" minlength="6" required placeholder="••••••••" />
+              </div>
+
+              <div class="field span-2">
+                <label for="endereco">Endereço Completo</label>
+                <input type="text" id="endereco" required placeholder="Rua, número, bairro, cidade - UF" />
+              </div>
+
+              <div class="field">
+                <label for="idOficina">ID Único da Oficina (idOficina)</label>
+                <div class="inline-group">
+                  <input type="text" id="idOficina" required placeholder="Ex.: oficina_001" />
+                  <button type="button" class="btn btn-secondary" id="btnGerarIdOficina">Gerar ID</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="nomeOficina">Nome da Oficina / Sistema</label>
+                <input type="text" id="nomeOficina" required placeholder="Ex.: Oficina Central" />
+              </div>
+
+              <div class="field">
+                <label for="plano">Plano</label>
+                <select id="plano">
+                  <option value="mensal" selected>Mensal</option>
+                  <option value="trimestral">Trimestral</option>
+                  <option value="anual">Anual</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="valorMensal">Valor Base / Parcela (R$)</label>
+                <input type="number" id="valorMensal" step="0.01" min="0" value="99.90" required />
+              </div>
+
+              <div class="field">
+                <label for="role">Perfil (role)</label>
+                <select id="role">
+                  <option value="cliente" selected>cliente</option>
+                  <option value="gerente">gerente</option>
+                </select>
+              </div>
+
+              <div class="field">
+                <label for="dataAtivacao">Data de Ativação</label>
+                <input type="date" id="dataAtivacao" required />
+              </div>
+
+              <div class="field">
+                <label for="vencimentoPreview">Próximo Vencimento</label>
+                <input type="text" id="vencimentoPreview" readonly />
+              </div>
+
+              <div class="field">
+                <label>Acesso Imediato</label>
+                <div class="toggle-card">
+                  <input type="checkbox" id="ativo" checked />
+                  <label for="ativo" id="ativoLabel" style="color: var(--accent-bright); cursor: pointer;">
+                    Ativo (ativo / ativa: true)
+                  </label>
+                </div>
+              </div>
+
+              <div class="field full" style="margin-top: 6px;">
+                <button type="submit" class="btn btn-primary" id="btnCadastrar">
+                  Cadastrar Cliente e Liberar Acesso
+                </button>
+              </div>
+            </form>
           </div>
-          <form id="pdvForm" class="form-grid">
-            <div class="field">
-              <label for="pdvClienteNome">Cliente / Responsável</label>
-              <input type="text" id="pdvClienteNome" required placeholder="Ex.: João Silva" />
-            </div>
-            <div class="field">
-              <label for="pdvTelefone">Telefone / WhatsApp</label>
-              <input type="tel" id="pdvTelefone" required placeholder="Ex.: 19999999999" />
-            </div>
-            <div class="field">
-              <label for="pdvLojaNome">Nome da Loja / Estabelecimento</label>
-              <input type="text" id="pdvLojaNome" required placeholder="Ex.: Mercearia Central" />
-            </div>
-            <div class="field">
-              <label for="pdvIdLicenca">ID da Licença / Loja (idLicenca)</label>
-              <div class="inline-group">
-                <input type="text" id="pdvIdLicenca" required placeholder="Ex.: pdv_loja_001" />
-                <button type="button" class="btn btn-secondary" id="btnGerarIdPdv">Gerar ID</button>
+        </section>
+
+        <!-- ABA VENCIMENTOS -->
+        <section id="panel-vencimentos" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Sistemas Vencendo &amp; Vencidos</h3>
+                <small>Renove mensalmente, exclua ou envie mensagem profissional no WhatsApp.</small>
+              </div>
+              <div class="toolbar">
+                <select id="filtroVencimento">
+                  <option value="vencendo_e_vencidos" selected>Vencendo e Vencidos</option>
+                  <option value="vencidos">Apenas Vencidos</option>
+                  <option value="proximos">Apenas Próximos do Vencimento</option>
+                  <option value="todos">Todos os Sistemas</option>
+                  <option value="em_dia">Em dia</option>
+                </select>
+                <input type="text" id="buscaVencimento" placeholder="Filtrar cliente, sistema ou loja..." />
               </div>
             </div>
-            <div class="field">
-              <label for="pdvValorMensal">Mensalidade (R$)</label>
-              <input type="number" id="pdvValorMensal" step="0.01" min="0" value="79.90" required />
+
+            <div class="table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cliente / Responsável</th>
+                    <th>Sistema / Loja</th>
+                    <th>Vencimento</th>
+                    <th>Prazo</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="vencimentosTbody">
+                  <tr><td colspan="6" style="color: var(--text-soft);">Carregando sistemas com vencimento...</td></tr>
+                </tbody>
+              </table>
             </div>
-            <div class="field">
-              <label for="pdvDataAtivacao">Data de Ativação</label>
-              <input type="date" id="pdvDataAtivacao" required />
-            </div>
-            <div class="field">
-              <label for="pdvVencimentoPreview">Próximo Vencimento (+1 mês)</label>
-              <input type="text" id="pdvVencimentoPreview" readonly />
-            </div>
-            <div class="field">
-              <label>Status Inicial</label>
-              <div class="toggle-card">
-                <input type="checkbox" id="pdvAtivo" checked />
-                <label for="pdvAtivo" id="pdvAtivoLabel" style="color: var(--accent-bright); cursor: pointer;">
-                  Ativo (ativo / ativa: true)
+          </div>
+        </section>
+
+        <!-- ABA FINANCEIRO -->
+        <section id="panel-financeiro" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Relatório Financeiro Completo</h3>
+                <small>Resumo de receitas, pendências, pagamentos e gráficos financeiros</small>
+              </div>
+              <div class="toolbar">
+                <label style="display:flex;align-items:center;gap:6px;">
+                  Mensal R$
+                  <input type="number" id="precoMensalPadrao" step="0.01" min="0" value="99.90" style="width:105px;min-width:unset;" />
                 </label>
+                <label style="display:flex;align-items:center;gap:6px;">
+                  Trimestral R$
+                  <input type="number" id="precoTrimestralPadrao" step="0.01" min="0" value="269.70" style="width:110px;min-width:unset;" />
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;">
+                  Anual R$
+                  <input type="number" id="precoAnualPadrao" step="0.01" min="0" value="999.00" style="width:110px;min-width:unset;" />
+                </label>
+                <button type="button" class="btn btn-primary" id="btnSalvarValoresPlanos" style="padding:9px 14px;font-size:0.82rem;">
+                  Salvar Valores
+                </button>
               </div>
             </div>
-            <div class="field full" style="margin-top: 4px;">
-              <button type="submit" class="btn btn-primary" id="btnCadastrarPdv">Salvar Assinatura PDV</button>
-            </div>
-          </form>
-        </div>
 
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h3>Assinaturas &amp; Licenças do PDV</h3>
-              <small>Controle de mensalidade, vencimento e bloqueio no banco <code>erp-mercado-70be6</code></small>
+            <div class="fin-summary-bar">
+              <div class="fin-box">
+                <small>MRR (Receita Mensal Recorrente)</small>
+                <strong id="finMrr" style="color: var(--accent-bright);">R$ 0,00</strong>
+              </div>
+              <div class="fin-box">
+                <small>Previsão Bruta (Oficinas Ativas)</small>
+                <strong id="finPrevisto">R$ 0,00</strong>
+              </div>
+              <div class="fin-box">
+                <small>Total Recebido (Pagamentos Baixados)</small>
+                <strong id="finRecebido" style="color: var(--accent-bright);">R$ 0,00</strong>
+              </div>
+              <div class="fin-box">
+                <small>Receita Mensal PDV (Ativos)</small>
+                <strong id="finPdvMensal">R$ 0,00</strong>
+              </div>
+              <div class="fin-box">
+                <small>Em Atraso / Vencido</small>
+                <strong id="finVencido" style="color: #fca5a5;">R$ 0,00</strong>
+              </div>
+              <div class="fin-box">
+                <small>Vencendo em Breve</small>
+                <strong id="finProximo" style="color: #fcd34d;">R$ 0,00</strong>
+              </div>
             </div>
-            <div class="toolbar">
-              <select id="filtroStatusPdv">
-                <option value="">Todos os status</option>
-                <option value="ativo">Ativos</option>
-                <option value="inativo">Bloqueados</option>
-              </select>
-              <input type="text" id="buscaPdv" placeholder="Buscar loja, cliente ou ID..." />
+
+            <div class="charts-grid">
+              <div class="chart-box">
+                <h4>Receita por Categoria &amp; Plano</h4>
+                <small>Comparativo entre MRR de oficina, PDV mensal ativo, recebido e em atraso</small>
+                <canvas id="chartReceitas" class="chart-canvas" width="520" height="230"></canvas>
+              </div>
+              <div class="chart-box">
+                <h4>Saúde das Assinaturas &amp; Vencimentos</h4>
+                <small>Distribuição entre Em Dia, Vencendo, Vencidos e Bloqueados</small>
+                <canvas id="chartVencimentos" class="chart-canvas" width="520" height="230"></canvas>
+              </div>
+            </div>
+
+            <div class="table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Cliente / Oficina</th>
+                    <th>Plano</th>
+                    <th>Valor</th>
+                    <th>Vencimento</th>
+                    <th>Situação Financeira</th>
+                    <th>Ação</th>
+                  </tr>
+                </thead>
+                <tbody id="financeiroTbody">
+                  <tr><td colspan="6" style="color: var(--text-soft);">Carregando financeiro...</td></tr>
+                </tbody>
+              </table>
             </div>
           </div>
-          <div class="table-box">
-            <table>
-              <thead>
-                <tr>
-                  <th>Loja / Licença</th>
-                  <th>Cliente &amp; Contato</th>
-                  <th>Presença</th>
-                  <th>Mensalidade</th>
-                  <th>Vencimento</th>
-                  <th>Status</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
-              <tbody id="pdvTbody">
-                <tr><td colspan="7" style="color: var(--text-soft);">Carregando assinaturas do PDV...</td></tr>
-              </tbody>
-            </table>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Histórico de Pagamentos Registrados</h3>
+                <small>Baixas manuais lançadas pelo painel em <code>pagamentos_saas</code></small>
+              </div>
+            </div>
+            <div class="table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Data</th>
+                    <th>Cliente</th>
+                    <th>Oficina (idOficina)</th>
+                    <th>Plano</th>
+                    <th>Valor Pago</th>
+                    <th>Novo Vencimento</th>
+                  </tr>
+                </thead>
+                <tbody id="pagamentosTbody">
+                  <tr><td colspan="6" style="color: var(--text-soft);">Nenhum pagamento registrado ainda.</td></tr>
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      </section>
-    </div>
+        </section>
+
+        <!-- ABA CONFIGURAÇÕES -->
+        <section id="panel-configuracoes" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Configurações Gerais do Painel &amp; Identidade</h3>
+                <small>Altere o layout, faça upload da logo e da capa sem usar link de imagem, edite os dados da empresa e mude a cor do sistema inteiro</small>
+              </div>
+            </div>
+
+            <form id="configForm" class="form-grid">
+              <div class="field">
+                <label for="cfgCorPrincipal">Cor Principal do Sistema (Altera Tudo)</label>
+                <input type="color" id="cfgCorPrincipal" value="#3b82f6" />
+              </div>
+
+              <div class="field">
+                <label for="cfgNomePainel">Nome do Painel / Título</label>
+                <input type="text" id="cfgNomePainel" required placeholder="Ex.: Nexus Oficina & PDV" />
+              </div>
+
+              <div class="field">
+                <label for="cfgSubtituloPainel">Selo / Subtítulo da Capa</label>
+                <input type="text" id="cfgSubtituloPainel" placeholder="Ex.: SaaS Control Center" />
+              </div>
+
+              <div class="field">
+                <label for="cfgMonograma">Monograma Central (sem imagem)</label>
+                <input type="text" id="cfgMonograma" maxlength="3" placeholder="Ex.: NO" />
+              </div>
+
+              <div class="field span-2">
+                <label for="cfgDescricaoCapa">Descrição da Capa</label>
+                <input type="text" id="cfgDescricaoCapa" placeholder="Descrição exibida na capa do painel" />
+              </div>
+
+              <div class="field">
+                <label for="cfgLogoUpload">Upload de Logo (Arquivo do Dispositivo)</label>
+                <input type="file" id="cfgLogoUpload" accept="image/*" />
+              </div>
+
+              <div class="field">
+                <label for="cfgCapaUpload">Upload de Capa (Arquivo do Dispositivo)</label>
+                <input type="file" id="cfgCapaUpload" accept="image/*" />
+              </div>
+
+              <div class="field full">
+                <div class="preview-media-box">
+                  <img id="cfgLogoPreview" class="preview-thumb" alt="Prévia da Logo" />
+                  <img id="cfgCapaPreview" class="preview-banner-thumb" alt="Prévia da Capa" />
+                  <div style="flex:1; min-width:190px;">
+                    <div style="font-size:0.86rem; font-weight:700;">Prévia de Logo e Capa Enviadas</div>
+                    <div style="font-size:0.78rem; color:var(--text-soft);">Salvas diretamente via upload local e sincronizadas nas configurações.</div>
+                  </div>
+                  <button type="button" class="btn btn-secondary" id="btnLimparMidiaCapa">Remover Logo / Capa</button>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="cfgEmpresaNome">Nome da Minha Empresa</label>
+                <input type="text" id="cfgEmpresaNome" placeholder="Ex.: Nexus Automações" />
+              </div>
+
+              <div class="field">
+                <label for="cfgEmpresaWhatsapp">WhatsApp da Empresa</label>
+                <input type="text" id="cfgEmpresaWhatsapp" placeholder="Ex.: 19990053317" />
+              </div>
+
+              <div class="field">
+                <label for="cfgEmpresaEmail">E-mail de Contato da Empresa</label>
+                <input type="email" id="cfgEmpresaEmail" placeholder="contato@empresa.com.br" />
+              </div>
+
+              <div class="field">
+                <label for="cfgEmpresaCidade">Cidade / UF da Empresa</label>
+                <input type="text" id="cfgEmpresaCidade" placeholder="Ex.: Limeira - SP" />
+              </div>
+
+              <div class="field">
+                <label for="cfgDiasAlerta">Dias de Alerta de Vencimento</label>
+                <input type="number" id="cfgDiasAlerta" min="1" max="60" value="5" required />
+              </div>
+
+              <div class="field">
+                <label for="cfgJanelaOnlineSeg">Janela de Presença Online (segundos)</label>
+                <input type="number" id="cfgJanelaOnlineSeg" min="15" max="900" value="75" required />
+              </div>
+
+              <div class="field">
+                <label>Exibição da Capa</label>
+                <div class="toggle-card">
+                  <input type="checkbox" id="cfgMostrarCapa" checked />
+                  <label for="cfgMostrarCapa" style="cursor:pointer;">Exibir capa com logo no centro</label>
+                </div>
+              </div>
+
+              <div class="field full">
+                <label for="cfgMensagemWhatsapp">Mensagem Profissional de Cobrança (WhatsApp)</label>
+                <textarea id="cfgMensagemWhatsapp" placeholder="Use {nome}, {sistema}, {vencimento}, {valor} e {empresa}"></textarea>
+              </div>
+
+              <div class="field full" style="display:flex; gap:10px; flex-wrap:wrap; margin-top:4px;">
+                <button type="submit" class="btn btn-primary" id="btnSalvarConfigGeral">
+                  Salvar Tudo do Painel
+                </button>
+                <button type="button" class="btn btn-secondary" id="btnRestaurarPadraoCfg">
+                  Restaurar Padrão
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ABA OFICINAS -->
+        <section id="panel-oficinas" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Ambientes Isolados (Tenants / Oficinas)</h3>
+                <small>Resumo de cada <code>idOficina</code> ativo e presença online</small>
+              </div>
+            </div>
+            <div class="table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Nome da Oficina</th>
+                    <th>Identificador (idOficina)</th>
+                    <th>Usuários</th>
+                    <th>Online Agora</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="oficinasTbody">
+                  <tr><td colspan="5" style="color: var(--text-soft);">Carregando oficinas...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ABA PDV MENSAL -->
+        <section id="panel-pdv" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Nova Assinatura / Licença PDV Mensal</h3>
+                <small>Salva em <code>erp-mercado-70be6</code> na coleção <code>licencas_pdv/{idLicenca}</code></small>
+              </div>
+            </div>
+            <form id="pdvForm" class="form-grid">
+              <div class="field">
+                <label for="pdvClienteNome">Cliente / Responsável</label>
+                <input type="text" id="pdvClienteNome" required placeholder="Ex.: João Silva" />
+              </div>
+              <div class="field">
+                <label for="pdvTelefone">Telefone / WhatsApp</label>
+                <input type="tel" id="pdvTelefone" required placeholder="Ex.: 19999999999" />
+              </div>
+              <div class="field">
+                <label for="pdvLojaNome">Nome da Loja / Estabelecimento</label>
+                <input type="text" id="pdvLojaNome" required placeholder="Ex.: Mercearia Central" />
+              </div>
+              <div class="field">
+                <label for="pdvIdLicenca">ID da Licença / Loja (idLicenca)</label>
+                <div class="inline-group">
+                  <input type="text" id="pdvIdLicenca" required placeholder="Ex.: pdv_loja_001" />
+                  <button type="button" class="btn btn-secondary" id="btnGerarIdPdv">Gerar ID</button>
+                </div>
+              </div>
+              <div class="field">
+                <label for="pdvValorMensal">Mensalidade (R$)</label>
+                <input type="number" id="pdvValorMensal" step="0.01" min="0" value="79.90" required />
+              </div>
+              <div class="field">
+                <label for="pdvDataAtivacao">Data de Ativação</label>
+                <input type="date" id="pdvDataAtivacao" required />
+              </div>
+              <div class="field">
+                <label for="pdvVencimentoPreview">Próximo Vencimento (+1 mês)</label>
+                <input type="text" id="pdvVencimentoPreview" readonly />
+              </div>
+              <div class="field">
+                <label>Status Inicial</label>
+                <div class="toggle-card">
+                  <input type="checkbox" id="pdvAtivo" checked />
+                  <label for="pdvAtivo" id="pdvAtivoLabel" style="color: var(--accent-bright); cursor: pointer;">
+                    Ativo (ativo / ativa: true)
+                  </label>
+                </div>
+              </div>
+              <div class="field full" style="margin-top: 4px;">
+                <button type="submit" class="btn btn-primary" id="btnCadastrarPdv">Salvar Assinatura PDV</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Assinaturas &amp; Licenças do PDV</h3>
+                <small>Controle de mensalidade, vencimento e bloqueio no banco <code>erp-mercado-70be6</code></small>
+              </div>
+              <div class="toolbar">
+                <select id="filtroStatusPdv">
+                  <option value="">Todos os status</option>
+                  <option value="ativo">Ativos</option>
+                  <option value="inativo">Bloqueados</option>
+                </select>
+                <input type="text" id="buscaPdv" placeholder="Buscar loja, cliente ou ID..." />
+              </div>
+            </div>
+            <div class="table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Loja / Licença</th>
+                    <th>Cliente &amp; Contato</th>
+                    <th>Presença</th>
+                    <th>Mensalidade</th>
+                    <th>Vencimento</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="pdvTbody">
+                  <tr><td colspan="7" style="color: var(--text-soft);">Carregando assinaturas do PDV...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
   </div>
 
   <!-- MODAL EDITAR CLIENTE -->
@@ -1614,14 +2036,14 @@
       : initializeApp(firebaseConfig, "SecondaryAuth");
     const secondaryAuth = getAuth(secondaryApp);
 
-    const STORAGE_CFG_PAINEL_KEY = "nexus_painel_config_v4";
+    const STORAGE_CFG_PAINEL_KEY = "nexus_painel_config_v6";
     const configPainelRef = doc(db, "configuracoes", "painel_admin");
 
     const cfgPadrao = {
-      corPrincipal: "#10b981",
+      corPrincipal: "#3b82f6",
       nomePainel: "Nexus Oficina & PDV",
       subtituloPainel: "SaaS Control Center",
-      descricaoCapa: "Selecione uma aba abaixo para abrir o painel desejado.",
+      descricaoCapa: "Gerencie clientes, oficinas isoladas, assinaturas do PDV mensal, cobranças via WhatsApp e financeiro em um único painel.",
       monograma: "NO",
       logoBase64: "",
       capaBase64: "",
@@ -1641,8 +2063,18 @@
     let cachePagamentos = [];
     let cacheLicencasPdv = [];
 
+    window.abrirMenuMobile = () => {
+      document.getElementById("sidebar")?.classList.add("open");
+      document.getElementById("mobileDrawerBackdrop")?.classList.add("open");
+    };
+
+    window.fecharMenuMobile = () => {
+      document.getElementById("sidebar")?.classList.remove("open");
+      document.getElementById("mobileDrawerBackdrop")?.classList.remove("open");
+    };
+
     function hexToRgb(hex) {
-      const limpo = String(hex || "#10b981").replace("#", "");
+      const limpo = String(hex || "#3b82f6").replace("#", "");
       const full = limpo.length === 3
         ? limpo.split("").map((c) => c + c).join("")
         : limpo.padEnd(6, "0").slice(0, 6);
@@ -1654,37 +2086,87 @@
       };
     }
 
+    function rgbToHex(r, g, b) {
+      return `#${[r, g, b]
+        .map((x) => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, "0"))
+        .join("")}`;
+    }
+
     function ajustarHex(hex, fator) {
       const { r, g, b } = hexToRgb(hex);
-      const calc = (v) => Math.max(0, Math.min(255, Math.round(v + (255 - v) * fator)));
-      const esc = (v) => Math.max(0, Math.min(255, Math.round(v * (1 - fator))));
-      const r2 = fator >= 0 ? calc(r) : esc(r);
-      const g2 = fator >= 0 ? calc(g) : esc(g);
-      const b2 = fator >= 0 ? calc(b) : esc(b);
-      return `#${[r2, g2, b2].map((x) => x.toString(16).padStart(2, "0")).join("")}`;
+      if (fator >= 0) {
+        return rgbToHex(
+          r + (255 - r) * fator,
+          g + (255 - g) * fator,
+          b + (255 - b) * fator
+        );
+      }
+      return rgbToHex(r * (1 + fator), g * (1 + fator), b * (1 + fator));
+    }
+
+    function tingirFundo(hex, pesoCor, brilhoBase) {
+      const { r, g, b } = hexToRgb(hex);
+      return rgbToHex(
+        brilhoBase + r * pesoCor,
+        brilhoBase + g * pesoCor,
+        brilhoBase + b * pesoCor
+      );
     }
 
     function aplicarCorSistema(hex) {
-      const corBase = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : "#10b981";
+      const corBase = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : "#3b82f6";
       const { r, g, b } = hexToRgb(corBase);
-      const bright = ajustarHex(corBase, 0.35);
-      const dark = ajustarHex(corBase, -0.25);
+      const bright = ajustarHex(corBase, 0.34);
+      const dark = ajustarHex(corBase, -0.28);
+
+      const bg0 = tingirFundo(corBase, 0.035, 3);
+      const bg1 = tingirFundo(corBase, 0.065, 6);
+      const surfR = Math.min(255, Math.round(10 + r * 0.11));
+      const surfG = Math.min(255, Math.round(12 + g * 0.11));
+      const surfB = Math.min(255, Math.round(16 + b * 0.11));
+
+      const surf2R = Math.min(255, Math.round(15 + r * 0.16));
+      const surf2G = Math.min(255, Math.round(18 + g * 0.16));
+      const surf2B = Math.min(255, Math.round(24 + b * 0.16));
 
       const root = document.documentElement.style;
+      root.setProperty("--bg-0", bg0);
+      root.setProperty("--bg-1", bg1);
+      root.setProperty("--surface", `rgba(${surfR}, ${surfG}, ${surfB}, 0.88)`);
+      root.setProperty("--surface-2", `rgba(${surf2R}, ${surf2G}, ${surf2B}, 0.92)`);
+      root.setProperty("--surface-hover", `rgba(${Math.min(255, surf2R + 10)}, ${Math.min(255, surf2G + 10)}, ${Math.min(255, surf2B + 14)}, 0.98)`);
       root.setProperty("--accent", corBase);
       root.setProperty("--accent-bright", bright);
       root.setProperty("--accent-dark", dark);
-      root.setProperty("--accent-glow", `rgba(${r}, ${g}, ${b}, 0.25)`);
+      root.setProperty("--accent-glow", `rgba(${r}, ${g}, ${b}, 0.30)`);
       root.setProperty("--ok", corBase);
-      root.setProperty("--ok-bg", `rgba(${r}, ${g}, ${b}, 0.14)`);
-      root.setProperty("--border", `rgba(${r}, ${g}, ${b}, 0.18)`);
-      root.setProperty("--border-strong", `rgba(${r}, ${g}, ${b}, 0.48)`);
+      root.setProperty("--ok-bg", `rgba(${r}, ${g}, ${b}, 0.16)`);
+      root.setProperty("--border", `rgba(${r}, ${g}, ${b}, 0.22)`);
+      root.setProperty("--border-strong", `rgba(${r}, ${g}, ${b}, 0.56)`);
 
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute("content", corBase);
     }
 
+    window.trocarCorRapida = async (novaCor) => {
+      cfgPainel.corPrincipal = novaCor;
+      cfgCorPrincipalInput.value = novaCor;
+      aplicarCorSistema(novaCor);
+      desenharGraficosFinanceiros();
+      try {
+        localStorage.setItem(STORAGE_CFG_PAINEL_KEY, JSON.stringify(cfgPainel));
+      } catch {}
+      try {
+        await setDoc(configPainelRef, {
+          corPrincipal: novaCor,
+          atualizadoEm: serverTimestamp()
+        }, { merge: true });
+      } catch {}
+      notificar("ok", `Cor do sistema alterada para ${novaCor.toUpperCase()}!`);
+    };
+
     const titulosAbas = {
+      inicio: ["Página Inicial do Sistema", "Central de acesso rápido aos módulos, status em tempo real e vencimentos."],
       clientes: ["Clientes & Novo Cadastro", "Visualize todos os clientes cadastrados, presença online e cadastre novos clientes."],
       vencimentos: ["Vencimentos & Cobrança", "Sistemas vencendo ou vencidos: renove mensalmente, exclua ou chame no WhatsApp."],
       financeiro: ["Relatório Financeiro & Gráficos", "Acompanhe receitas, pendências, pagamentos e gráficos financeiros completos."],
@@ -1696,23 +2178,31 @@
     window.mudarAba = (nomeAba) => {
       abaAtual = nomeAba;
       document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === nomeAba));
+      window.fecharMenuMobile();
 
+      const homePage = document.getElementById("homePage");
       const shell = document.getElementById("workspaceShell");
       const hero = document.getElementById("heroCover");
-
-      if (nomeAba === "inicio") {
-        shell.classList.remove("open");
-        hero.classList.remove("compact");
-        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
-        return;
-      }
-
-      hero.classList.add("compact");
-      shell.classList.add("open");
-      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${nomeAba}`));
+      const btnVoltar = document.getElementById("btnVoltarInicio");
       const [t, s] = titulosAbas[nomeAba] || ["Painel", ""];
       document.getElementById("headerTitle").textContent = t;
       document.getElementById("headerSubtitle").textContent = s;
+
+      if (nomeAba === "inicio") {
+        shell.classList.remove("open");
+        homePage.classList.remove("hidden-page");
+        hero.classList.remove("compact");
+        btnVoltar.style.display = "none";
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        renderHomeVencimentos();
+        return;
+      }
+
+      homePage.classList.add("hidden-page");
+      hero.classList.add("compact");
+      shell.classList.add("open");
+      btnVoltar.style.display = "inline-flex";
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `panel-${nomeAba}`));
 
       if (nomeAba === "financeiro") {
         desenharGraficosFinanceiros();
@@ -1767,17 +2257,22 @@
       const nome = cfgPainel.nomePainel || cfgPadrao.nomePainel;
       const sub = cfgPainel.subtituloPainel || cfgPadrao.subtituloPainel;
       const desc = cfgPainel.descricaoCapa || cfgPadrao.descricaoCapa;
+      const empresa = cfgPainel.empresaNome || cfgPadrao.empresaNome;
       const diasAlerta = Math.max(1, Number(cfgPainel.diasAlerta || 5));
       const janelaSeg = Math.max(15, Number(cfgPainel.janelaOnlineSeg || 75));
 
-      document.title = `${nome} — ${cfgPainel.empresaNome || "SaaS Admin"}`;
+      document.title = `${nome} — ${empresa}`;
       document.getElementById("heroTitle").textContent = nome;
       document.getElementById("heroTag").textContent = `● ${sub}`;
       document.getElementById("heroSubtitle").textContent = desc;
       document.getElementById("heroLogoMonogram").textContent = mono;
 
+      document.getElementById("sidebarBrandTitle").textContent = nome;
+      document.getElementById("sidebarBrandSub").textContent = empresa;
+      document.getElementById("sidebarLogoMono").textContent = mono;
+
       const partesEmpresa = [
-        cfgPainel.empresaNome || cfgPadrao.empresaNome,
+        empresa,
         cfgPainel.empresaCidade || "",
         cfgPainel.empresaWhatsapp ? `WhatsApp: ${cfgPainel.empresaWhatsapp}` : ""
       ].filter(Boolean);
@@ -1787,18 +2282,26 @@
 
       const heroImg = document.getElementById("heroLogoImg");
       const heroMono = document.getElementById("heroLogoMonogram");
+      const sideImg = document.getElementById("sidebarLogoImg");
+      const sideMono = document.getElementById("sidebarLogoMono");
       const logoPrev = document.getElementById("cfgLogoPreview");
 
       if (cfgPainel.logoBase64) {
         heroImg.src = cfgPainel.logoBase64;
         heroImg.style.display = "block";
         heroMono.style.display = "none";
+        sideImg.src = cfgPainel.logoBase64;
+        sideImg.style.display = "block";
+        sideMono.style.display = "none";
         logoPrev.src = cfgPainel.logoBase64;
         logoPrev.style.display = "block";
       } else {
         heroImg.src = "";
         heroImg.style.display = "none";
         heroMono.style.display = "block";
+        sideImg.src = "";
+        sideImg.style.display = "none";
+        sideMono.style.display = "block";
         logoPrev.src = "";
         logoPrev.style.display = "none";
       }
@@ -1818,6 +2321,7 @@
       }
 
       document.getElementById("kpiOnlineFoot").textContent = `Sessões ativas nos últimos ${janelaSeg}s`;
+      document.getElementById("homeOnlineDetalhe").textContent = `Sessões ativas nos últimos ${janelaSeg}s`;
       document.getElementById("kpiVencFoot").textContent = `Vencidos ou até ${diasAlerta} dias`;
     }
 
@@ -2332,8 +2836,8 @@
       }
     };
 
-    window.excluirRegistroSistema = async (tipo, idDoc, nomeExibicao) => {
-      const ok = window.confirm(`Tem certeza que deseja excluir "${nomeExibicao}"? Essa ação remove o registro do banco de dados.`);
+    window.excluirRegistroSistema = async (tipo, idDoc, nomeExibicao, idOficinaRelacionada = "") => {
+      const ok = window.confirm(`Tem certeza que deseja excluir "${nomeExibicao}" do banco de dados? Essa ação não pode ser desfeita.`);
       if (!ok) return;
 
       try {
@@ -2341,10 +2845,18 @@
           await deleteDoc(doc(dbPdv, "licencas_pdv", idDoc));
         } else {
           await deleteDoc(doc(db, "usuarios", idDoc));
+          if (idOficinaRelacionada) {
+            const outrosComMesmaOficina = cacheClientes.some(
+              (c) => (c.uid || c.id) !== idDoc && c.idOficina === idOficinaRelacionada
+            );
+            if (!outrosComMesmaOficina) {
+              await deleteDoc(doc(db, "oficinas", idOficinaRelacionada)).catch(() => {});
+            }
+          }
         }
-        notificar("ok", `"${nomeExibicao}" excluído com sucesso.`);
+        notificar("ok", `"${nomeExibicao}" excluído do banco de dados.`);
       } catch (err) {
-        notificar("err", `Erro ao excluir: ${err.message}`);
+        notificar("err", `Erro ao excluir do banco: ${err.message}`);
       }
     };
 
@@ -2498,6 +3010,7 @@
         return {
           tipo: "oficina",
           idDoc: c.uid || c.id,
+          idOficina: c.idOficina || "",
           nomeCliente: c.nome || "-",
           contato: [c.telefone, c.email].filter(Boolean).join(" • ") || "-",
           telefone: c.telefone || "",
@@ -2516,6 +3029,7 @@
         return {
           tipo: "pdv",
           idDoc: lic.idLicenca || lic.id,
+          idOficina: "",
           nomeCliente: lic.clienteNome || "-",
           contato: lic.telefone || "-",
           telefone: lic.telefone || "",
@@ -2530,6 +3044,35 @@
       });
 
       return [...itensOficina, ...itensPdv];
+    }
+
+    function renderHomeVencimentos() {
+      const listaEl = document.getElementById("homeVencimentosLista");
+      if (!listaEl) return;
+
+      const alertas = obterTodosSistemasComVencimento()
+        .filter((s) => s.infoVenc.categoria === "vencidos" || s.infoVenc.categoria === "proximos")
+        .sort((a, b) => {
+          const da = a.dtVenc ? a.dtVenc.getTime() : Number.MAX_SAFE_INTEGER;
+          const dbTime = b.dtVenc ? b.dtVenc.getTime() : Number.MAX_SAFE_INTEGER;
+          return da - dbTime;
+        })
+        .slice(0, 4);
+
+      if (!alertas.length) {
+        listaEl.innerHTML = `<div class="status-item"><span style="color:var(--text-soft);font-size:0.86rem;">Nenhum sistema vencido ou próximo do vencimento no momento.</span><span class="badge ok">● Tudo em dia</span></div>`;
+        return;
+      }
+
+      listaEl.innerHTML = alertas.map((item) => `
+        <div class="status-item">
+          <div>
+            <div style="font-weight:700;">${escapeHtml(item.nomeSistema)} <span style="color:var(--text-soft);font-weight:500;">• ${escapeHtml(item.nomeCliente)}</span></div>
+            <div style="font-size:0.78rem;color:var(--text-soft);">Vencimento: ${formatDateBR(item.dtVenc)} • ${formatBRL(item.valor)}</div>
+          </div>
+          <span class="badge ${item.infoVenc.badgeClass}">${escapeHtml(item.infoVenc.label)}</span>
+        </div>
+      `).join("");
     }
 
     function atualizarResumo(lista) {
@@ -2594,12 +3137,20 @@
       document.getElementById("navCountOficinas").textContent = String(oficinasMap.size);
       document.getElementById("navPillMrr").textContent = formatBRL(mrr);
 
+      document.getElementById("homeCountClientes").textContent = String(total);
+      document.getElementById("homeCountVenc").textContent = String(vencendoCount);
+      document.getElementById("homeCountOficinas").textContent = String(oficinasMap.size);
+      document.getElementById("homePillMrr").textContent = formatBRL(mrr);
+      document.getElementById("homeOnlineBadge").textContent = `${onlineList.length} online`;
+
       document.getElementById("finMrr").textContent = formatBRL(mrr);
       document.getElementById("finPrevisto").textContent = formatBRL(previsto);
       document.getElementById("finRecebido").textContent = formatBRL(totalRecebido);
       document.getElementById("finPdvMensal").textContent = formatBRL(pdvAtivosValor);
       document.getElementById("finVencido").textContent = formatBRL(totalVencido);
       document.getElementById("finProximo").textContent = formatBRL(totalProximo);
+
+      renderHomeVencimentos();
 
       const atual = filtroOficinaSelect.value;
       const opts = [`<option value="">Todas as oficinas (${oficinasMap.size})</option>`];
@@ -2686,6 +3237,7 @@
                 <button class="btn-xs ${isAtivo ? "btn-xs-red" : "btn-xs-green"}" onclick="alternarStatusCliente('${escapeHtml(uidDoc)}', '${escapeHtml(idOf)}', ${!isAtivo})">
                   ${isAtivo ? "Bloquear" : "Ativar"}
                 </button>
+                <button class="btn-xs btn-xs-red" onclick="excluirRegistroSistema('oficina', '${escapeHtml(uidDoc)}', '${escapeHtml(cli.nome || cli.nomeOficina || uidDoc)}', '${escapeHtml(idOf)}')">Excluir</button>
               </div>
             </td>
           </tr>
@@ -2748,7 +3300,7 @@
               <div class="actions-row">
                 <button class="btn-xs btn-xs-green" onclick="renovarMensalRegistro('${escapeHtml(item.tipo)}', '${escapeHtml(item.idDoc)}', ${vencMs})">Renovar Mensal</button>
                 <button class="btn-xs btn-xs-neutral" onclick="cobrarWhatsApp('${escapeHtml(item.nomeCliente)}', '${escapeHtml(item.telefone)}', '${escapeHtml(item.nomeSistema)}', '${escapeHtml(dtVencStr)}', '${escapeHtml(valorFmt)}')">WhatsApp</button>
-                <button class="btn-xs btn-xs-red" onclick="excluirRegistroSistema('${escapeHtml(item.tipo)}', '${escapeHtml(item.idDoc)}', '${escapeHtml(item.nomeSistema)}')">Excluir Cliente</button>
+                <button class="btn-xs btn-xs-red" onclick="excluirRegistroSistema('${escapeHtml(item.tipo)}', '${escapeHtml(item.idDoc)}', '${escapeHtml(item.nomeCliente)} - ${escapeHtml(item.nomeSistema)}', '${escapeHtml(item.idOficina || "")}')">Excluir</button>
               </div>
             </td>
           </tr>
@@ -2830,12 +3382,12 @@
       const maxVal = Math.max(1, ...barras.map((b) => b.valor));
       const padLeft = 24;
       const padRight = 24;
-      const padTop = 26;
+      const padTop = 28;
       const padBottom = 42;
       const plotW = w - padLeft - padRight;
       const plotH = h - padTop - padBottom;
 
-      ctx.strokeStyle = "rgba(255,255,255,0.1)";
+      ctx.strokeStyle = "rgba(255,255,255,0.09)";
       ctx.lineWidth = 1;
       for (let i = 0; i <= 3; i++) {
         const y = padTop + (plotH / 3) * i;
@@ -2845,26 +3397,26 @@
         ctx.stroke();
       }
 
-      const gap = 18;
-      const barW = Math.max(26, (plotW - gap * (barras.length - 1)) / Math.max(1, barras.length));
+      const gap = 20;
+      const barW = Math.max(28, (plotW - gap * (barras.length - 1)) / Math.max(1, barras.length));
 
       barras.forEach((b, idx) => {
         const ratio = Math.max(0, b.valor / maxVal);
-        const barH = Math.max(4, ratio * plotH);
+        const barH = Math.max(5, ratio * plotH);
         const x = padLeft + idx * (barW + gap);
         const y = padTop + (plotH - barH);
 
         ctx.fillStyle = b.cor;
         ctx.beginPath();
-        ctx.roundRect(x, y, barW, barH, [8, 8, 2, 2]);
+        ctx.roundRect(x, y, barW, barH, [9, 9, 3, 3]);
         ctx.fill();
 
-        ctx.fillStyle = "#f0fdf4";
-        ctx.font = "600 11px Inter, sans-serif";
+        ctx.fillStyle = "#f3f7ff";
+        ctx.font = "700 11px Inter, sans-serif";
         ctx.textAlign = "center";
-        ctx.fillText(b.labelValor, x + barW / 2, y - 7);
+        ctx.fillText(b.labelValor, x + barW / 2, y - 8);
 
-        ctx.fillStyle = "#9ca3af";
+        ctx.fillStyle = "#a4b8d6";
         ctx.font = "600 11px Inter, sans-serif";
         ctx.fillText(b.rotulo, x + barW / 2, h - 14);
       });
@@ -2872,8 +3424,8 @@
 
     function desenharGraficosFinanceiros() {
       if (abaAtual !== "financeiro") return;
-      const corSistema = cfgPainel.corPrincipal || "#10b981";
-      const corClara = ajustarHex(corSistema, 0.35);
+      const corSistema = cfgPainel.corPrincipal || "#3b82f6";
+      const corClara = ajustarHex(corSistema, 0.34);
 
       const mrr = cacheClientes
         .filter((c) => Boolean(c.ativo ?? c.ativa))
@@ -3141,6 +3693,8 @@
 
     function renderLicencasPdv() {
       if (navCountPdv) navCountPdv.textContent = String(cacheLicencasPdv.length);
+      const homeCountPdv = document.getElementById("homeCountPdv");
+      if (homeCountPdv) homeCountPdv.textContent = String(cacheLicencasPdv.length);
 
       const stSel = filtroStatusPdvSelect.value;
       const termo = buscaPdvInput.value.trim().toLowerCase();
@@ -3204,6 +3758,7 @@
                 <button class="btn-xs ${isAtivo ? "btn-xs-red" : "btn-xs-green"}" onclick="alternarStatusPdv('${escapeHtml(idLic)}', ${!isAtivo})">
                   ${isAtivo ? "Bloquear" : "Ativar"}
                 </button>
+                <button class="btn-xs btn-xs-red" onclick="excluirRegistroSistema('pdv', '${escapeHtml(idLic)}', '${escapeHtml(lic.lojaNome || idLic)}')">Excluir</button>
               </div>
             </td>
           </tr>

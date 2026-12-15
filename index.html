@@ -2991,18 +2991,58 @@
       }
     };
 
+    // URL do seu endpoint backend / Cloud Function (ex.: https://us-central1-SEU-PROJETO.cloudfunctions.net/excluirUsuarioAuth)
+    // Se deixar vazio "", ele remove tudo do Firestore e avisa no toast que a exclusão do Auth depende do endpoint configurado.
+    const ENDPOINT_EXCLUIR_AUTH = "";
+
+    async function excluirNoFirebaseAuthBackend(projeto, uid, email = "") {
+      if (!ENDPOINT_EXCLUIR_AUTH || !uid) {
+        return { ok: false, motivo: "endpoint_nao_configurado" };
+      }
+      const resp = await fetch(ENDPOINT_EXCLUIR_AUTH, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ projeto, uid, email })
+      });
+      if (!resp.ok) {
+        const textoErro = await resp.text().catch(() => "");
+        throw new Error(textoErro || `Falha HTTP ${resp.status} ao excluir no Auth.`);
+      }
+      return { ok: true };
+    }
+
     window.excluirRegistroSistema = async (tipo, idDoc, nomeExibicao, idOficinaRelacionada = "") => {
-      const ok = window.confirm(`Tem certeza que deseja excluir "${nomeExibicao}" do banco de dados? Essa ação não pode ser desfeita.`);
+      const ok = window.confirm(
+        `Tem certeza que deseja excluir "${nomeExibicao}" por completo (Firestore + Authentication)? Essa ação não pode ser desfeita.`
+      );
       if (!ok) return;
 
       try {
+        let uidAlvo = idDoc;
+        let emailAlvo = "";
+        let projetoAuth = "";
+
         if (tipo === "pdv") {
           await deleteDoc(doc(dbPdv, "licencas_pdv", idDoc));
-        } else if (tipo === "sucataflow") {
-          await deleteDoc(doc(dbSucata, "users", idDoc));
-          await deleteDoc(doc(dbSucata, "tenants", idDoc)).catch(() => {});
+          notificar("ok", `"${nomeExibicao}" excluído do PDV (Firestore).`);
+          return;
+        }
+
+        if (tipo === "sucataflow") {
+          const cliSucata = cacheUsuariosSucata.find((u) => (u.uid || u.id) === idDoc);
+          uidAlvo = cliSucata?.uid || idDoc;
+          emailAlvo = cliSucata?.email || "";
+          projetoAuth = "sucataflow-saas";
+
+          await deleteDoc(doc(dbSucata, "users", uidAlvo));
+          await deleteDoc(doc(dbSucata, "tenants", uidAlvo)).catch(() => {});
         } else {
-          await deleteDoc(doc(db, "usuarios", idDoc));
+          const cliOficina = cacheClientes.find((c) => (c.uid || c.id) === idDoc);
+          uidAlvo = cliOficina?.uid || idDoc;
+          emailAlvo = cliOficina?.email || "";
+          projetoAuth = "oficina-sistema-18376";
+
+          await deleteDoc(doc(db, "usuarios", uidAlvo));
           if (idOficinaRelacionada) {
             const outrosComMesmaOficina = cacheClientes.some(
               (c) => (c.uid || c.id) !== idDoc && c.idOficina === idOficinaRelacionada
@@ -3012,9 +3052,18 @@
             }
           }
         }
-        notificar("ok", `"${nomeExibicao}" excluído do banco de dados.`);
+
+        const resAuth = await excluirNoFirebaseAuthBackend(projetoAuth, uidAlvo, emailAlvo);
+        if (resAuth.ok) {
+          notificar("ok", `"${nomeExibicao}" excluído do Firestore e do Firebase Authentication!`);
+        } else {
+          notificar(
+            "ok",
+            `"${nomeExibicao}" removido do Firestore. Configure ENDPOINT_EXCLUIR_AUTH para apagar também no Authentication.`
+          );
+        }
       } catch (err) {
-        notificar("err", `Erro ao excluir do banco: ${err.message}`);
+        notificar("err", `Erro ao excluir por completo: ${err.message}`);
       }
     };
 

@@ -1175,6 +1175,10 @@
             <span>PDV Mensal</span>
             <span class="nav-pill" id="navCountPdv">0</span>
           </button>
+          <button type="button" class="nav-btn" data-tab="sucataflow">
+            <span>SucataFlow</span>
+            <span class="nav-pill" id="navCountSucata">0</span>
+          </button>
           <button type="button" class="nav-btn" data-tab="configuracoes">
             <span>Configurações</span>
             <span class="nav-pill">⚙</span>
@@ -1230,13 +1234,14 @@
             </div>
             <h1 class="hero-title" id="heroTitle">Nexus Oficina &amp; PDV</h1>
             <p class="hero-subtitle" id="heroSubtitle">
-              Gerencie clientes, oficinas isoladas, assinaturas do PDV mensal, cobranças via WhatsApp e financeiro em um único painel.
+              Gerencie clientes, oficinas isoladas, assinaturas do PDV mensal, SucataFlow, cobranças via WhatsApp e financeiro em um único painel.
             </p>
             <div class="hero-meta" id="heroEmpresaInfo">Nexus Automações</div>
             <div class="hero-cta-row">
               <button type="button" class="btn btn-primary" onclick="mudarAba('clientes')">+ Cadastrar / Ver Clientes</button>
               <button type="button" class="btn btn-secondary" onclick="mudarAba('vencimentos')">Ver Vencimentos</button>
               <button type="button" class="btn btn-secondary" onclick="mudarAba('pdv')">Abrir PDV Mensal</button>
+              <button type="button" class="btn btn-secondary" onclick="mudarAba('sucataflow')">Abrir SucataFlow</button>
             </div>
           </div>
         </section>
@@ -1306,6 +1311,18 @@
           <div class="module-card">
             <div>
               <div class="module-top">
+                <span class="badge ok">● SucataFlow</span>
+                <span class="module-badge" id="homeCountSucata">0</span>
+              </div>
+              <h3 style="margin-top:12px;">Clientes SucataFlow (sucataflow-saas)</h3>
+              <p>Crie login no Auth, salve em <code>users/{uid}</code> com <code>tenantId</code> e controle mensalidade.</p>
+            </div>
+            <button type="button" class="btn btn-secondary" onclick="mudarAba('sucataflow')">Abrir SucataFlow →</button>
+          </div>
+
+          <div class="module-card">
+            <div>
+              <div class="module-top">
                 <span class="badge ok">● Personalização</span>
                 <span class="module-badge">Tema &amp; Capa</span>
               </div>
@@ -1337,6 +1354,13 @@
                 <div>
                   <div style="font-weight:700;">Projeto PDV (<code>erp-mercado-70be6</code>)</div>
                   <div style="font-size:0.78rem;color:var(--text-soft);">Coleção licencas_pdv e controle mensal</div>
+                </div>
+                <span class="badge ok"><span class="dot-live"></span> Ativo</span>
+              </div>
+              <div class="status-item">
+                <div>
+                  <div style="font-weight:700;">Projeto SucataFlow (<code>sucataflow-saas</code>)</div>
+                  <div style="font-size:0.78rem;color:var(--text-soft);">Auth + coleção users/{uid} (role: owner, tenantId)</div>
                 </div>
                 <span class="badge ok"><span class="dot-live"></span> Ativo</span>
               </div>
@@ -1626,6 +1650,10 @@
                 <strong id="finPdvMensal">R$ 0,00</strong>
               </div>
               <div class="fin-box">
+                <small>Receita Mensal SucataFlow (Ativos)</small>
+                <strong id="finSucataMensal" style="color: var(--accent-bright);">R$ 0,00</strong>
+              </div>
+              <div class="fin-box">
                 <small>Em Atraso / Vencido</small>
                 <strong id="finVencido" style="color: #fca5a5;">R$ 0,00</strong>
               </div>
@@ -1638,7 +1666,7 @@
             <div class="charts-grid">
               <div class="chart-box">
                 <h4>Receita por Categoria &amp; Plano</h4>
-                <small>Comparativo entre MRR de oficina, PDV mensal ativo, recebido e em atraso</small>
+                <small>Comparativo entre MRR de oficina, PDV mensal, SucataFlow, recebido e em atraso</small>
                 <canvas id="chartReceitas" class="chart-canvas" width="520" height="230"></canvas>
               </div>
               <div class="chart-box">
@@ -1926,6 +1954,101 @@
             </div>
           </div>
         </section>
+
+        <!-- ABA SUCATAFLOW -->
+        <section id="panel-sucataflow" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Cadastrar Novo Cliente SucataFlow</h3>
+                <small>Cria login no Auth do <code>sucataflow-saas</code> e salva em <code>users/{uid}</code> com <code>tenantId: uid</code> e <code>role: "owner"</code></small>
+              </div>
+            </div>
+            <form id="sucataForm" class="form-grid">
+              <div class="field">
+                <label for="sucataClienteNome">Nome do Proprietário / Cliente</label>
+                <input type="text" id="sucataClienteNome" required placeholder="Ex.: Carlos Eduardo" />
+              </div>
+              <div class="field">
+                <label for="sucataTelefone">Telefone / WhatsApp</label>
+                <input type="tel" id="sucataTelefone" required placeholder="Ex.: 19999999999" />
+              </div>
+              <div class="field">
+                <label for="sucataEmail">E-mail de Login</label>
+                <input type="email" id="sucataEmail" required placeholder="cliente@sucata.com" />
+              </div>
+              <div class="field">
+                <label for="sucataSenha">Senha Inicial (mín. 6 caracteres)</label>
+                <input type="password" id="sucataSenha" minlength="6" required placeholder="••••••••" />
+              </div>
+              <div class="field">
+                <label for="sucataNomeEmpresa">Nome da Sucata</label>
+                <input type="text" id="sucataNomeEmpresa" required placeholder="Ex.: Sucata Central" />
+              </div>
+              <div class="field">
+                <label for="sucataValorMensal">Mensalidade (R$)</label>
+                <input type="number" id="sucataValorMensal" step="0.01" min="0" value="99.90" required />
+              </div>
+              <div class="field">
+                <label for="sucataDataAtivacao">Data de Ativação</label>
+                <input type="date" id="sucataDataAtivacao" required />
+              </div>
+              <div class="field">
+                <label for="sucataVencimentoPreview">Próximo Vencimento (+1 mês)</label>
+                <input type="text" id="sucataVencimentoPreview" readonly />
+              </div>
+              <div class="field">
+                <label>Status Inicial</label>
+                <div class="toggle-card">
+                  <input type="checkbox" id="sucataAtivo" checked />
+                  <label for="sucataAtivo" id="sucataAtivoLabel" style="color: var(--accent-bright); cursor: pointer;">
+                    Ativo (ativo / ativa: true)
+                  </label>
+                </div>
+              </div>
+              <div class="field full" style="margin-top: 4px;">
+                <button type="submit" class="btn btn-primary" id="btnCadastrarSucata">
+                  Cadastrar Cliente SucataFlow
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>Clientes &amp; Mensalidades SucataFlow</h3>
+                <small>Gerencia coleção <code>users/{uid}</code> e <code>tenants/{tenantId}</code> em <code>sucataflow-saas</code></small>
+              </div>
+              <div class="toolbar">
+                <select id="filtroStatusSucata">
+                  <option value="">Todos os status</option>
+                  <option value="ativo">Ativos</option>
+                  <option value="inativo">Bloqueados</option>
+                </select>
+                <input type="text" id="buscaSucata" placeholder="Buscar sucata, cliente, e-mail ou UID..." />
+              </div>
+            </div>
+            <div class="table-box">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Sucata / UID / tenantId</th>
+                    <th>Cliente &amp; Contato</th>
+                    <th>Presença</th>
+                    <th>Mensalidade</th>
+                    <th>Vencimento</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="sucataTbody">
+                  <tr><td colspan="7" style="color: var(--text-soft);">Carregando clientes do SucataFlow...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   </div>
@@ -2023,6 +2146,15 @@
       appId: "1:240786036509:web:795bf2c02ecba04d7973f4"
     };
 
+    const firebaseSucataConfig = {
+      apiKey: "AIzaSyApTWcJTRKTalxM8Zc75kn2VL19Sbl-FJk",
+      authDomain: "sucataflow-saas.firebaseapp.com",
+      projectId: "sucataflow-saas",
+      storageBucket: "sucataflow-saas.firebasestorage.app",
+      messagingSenderId: "350528851408",
+      appId: "1:350528851408:web:0a0692491f7d82cea2bdd5"
+    };
+
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
@@ -2031,10 +2163,20 @@
       : initializeApp(firebasePdvConfig, "ProjetoPDV");
     const dbPdv = getFirestore(pdvApp);
 
+    const sucataApp = getApps().some(a => a.name === "ProjetoSucataFlow")
+      ? getApp("ProjetoSucataFlow")
+      : initializeApp(firebaseSucataConfig, "ProjetoSucataFlow");
+    const dbSucata = getFirestore(sucataApp);
+
     const secondaryApp = getApps().some(a => a.name === "SecondaryAuth")
       ? getApp("SecondaryAuth")
       : initializeApp(firebaseConfig, "SecondaryAuth");
     const secondaryAuth = getAuth(secondaryApp);
+
+    const secondarySucataApp = getApps().some(a => a.name === "SecondarySucataAuth")
+      ? getApp("SecondarySucataAuth")
+      : initializeApp(firebaseSucataConfig, "SecondarySucataAuth");
+    const secondarySucataAuth = getAuth(secondarySucataApp);
 
     const STORAGE_CFG_PAINEL_KEY = "nexus_painel_config_v6";
     const configPainelRef = doc(db, "configuracoes", "painel_admin");
@@ -2043,7 +2185,7 @@
       corPrincipal: "#3b82f6",
       nomePainel: "Nexus Oficina & PDV",
       subtituloPainel: "SaaS Control Center",
-      descricaoCapa: "Gerencie clientes, oficinas isoladas, assinaturas do PDV mensal, cobranças via WhatsApp e financeiro em um único painel.",
+      descricaoCapa: "Gerencie clientes, oficinas isoladas, assinaturas do PDV mensal, SucataFlow, cobranças via WhatsApp e financeiro em um único painel.",
       monograma: "NO",
       logoBase64: "",
       capaBase64: "",
@@ -2062,6 +2204,7 @@
     let cacheClientes = [];
     let cachePagamentos = [];
     let cacheLicencasPdv = [];
+    let cacheUsuariosSucata = [];
 
     window.abrirMenuMobile = () => {
       document.getElementById("sidebar")?.classList.add("open");
@@ -2172,7 +2315,8 @@
       financeiro: ["Relatório Financeiro & Gráficos", "Acompanhe receitas, pendências, pagamentos e gráficos financeiros completos."],
       configuracoes: ["Configurações do Painel", "Configure nome, logo, capa, cor do sistema, dados da empresa e cobranças."],
       oficinas: ["Oficinas (Tenants)", "Visão consolidada de cada oficina isolada no banco de dados."],
-      pdv: ["PDV Mensal", "Gerencie assinaturas mensais, vencimentos e bloqueio no projeto erp-mercado-70be6."]
+      pdv: ["PDV Mensal", "Gerencie assinaturas mensais, vencimentos e bloqueio no projeto erp-mercado-70be6."],
+      sucataflow: ["SucataFlow", "Cadastre clientes no Auth e gerencie mensalidades em users/{uid} no projeto sucataflow-saas."]
     };
 
     window.mudarAba = (nomeAba) => {
@@ -2429,6 +2573,7 @@
       atualizarResumo(cacheClientes);
       aplicarFiltros();
       renderLicencasPdv();
+      renderUsuariosSucata();
       desenharGraficosFinanceiros();
 
       try {
@@ -2452,6 +2597,7 @@
       atualizarResumo(cacheClientes);
       aplicarFiltros();
       renderLicencasPdv();
+      renderUsuariosSucata();
       desenharGraficosFinanceiros();
     }, () => {});
 
@@ -2618,7 +2764,7 @@
       const baseNome = (nomeOficinaInput.value || "oficina")
         .toLowerCase()
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[̀-ͯ]/g, "")
         .replace(/[^a-z0-9]+/g, "_")
         .replace(/^_+|_+$/g, "")
         .slice(0, 16) || "oficina";
@@ -2821,6 +2967,15 @@
             dataVencimento: Timestamp.fromDate(novoVenc),
             atualizadoEm: serverTimestamp()
           });
+        } else if (tipo === "sucataflow") {
+          await setDoc(doc(dbSucata, "users", idDoc), {
+            ativo: true,
+            ativa: true,
+            diaVencimento: novoVenc.getDate(),
+            dataVencimento: Timestamp.fromDate(novoVenc),
+            updatedAt: new Date().toISOString(),
+            atualizadoEm: serverTimestamp()
+          }, { merge: true });
         } else {
           await updateDoc(doc(db, "usuarios", idDoc), {
             ativo: true,
@@ -2843,6 +2998,9 @@
       try {
         if (tipo === "pdv") {
           await deleteDoc(doc(dbPdv, "licencas_pdv", idDoc));
+        } else if (tipo === "sucataflow") {
+          await deleteDoc(doc(dbSucata, "users", idDoc));
+          await deleteDoc(doc(dbSucata, "tenants", idDoc)).catch(() => {});
         } else {
           await deleteDoc(doc(db, "usuarios", idDoc));
           if (idOficinaRelacionada) {
@@ -3043,7 +3201,29 @@
         };
       });
 
-      return [...itensOficina, ...itensPdv];
+      const itensSucata = cacheUsuariosSucata.map((u) => {
+        const dtVenc = u.dataVencimento?.toDate
+          ? u.dataVencimento.toDate()
+          : (u.dataVencimento ? new Date(u.dataVencimento) : null);
+        const uidDoc = u.uid || u.id;
+        return {
+          tipo: "sucataflow",
+          idDoc: uidDoc,
+          idOficina: "",
+          nomeCliente: u.nome || u.clienteNome || u.email || "-",
+          contato: [u.telefone, u.email].filter(Boolean).join(" • ") || "-",
+          telefone: u.telefone || "",
+          nomeSistema: u.nomeSucata || u.sucataNome || "SucataFlow",
+          codigo: u.tenantId || uidDoc,
+          subinfo: "SucataFlow Mensal",
+          valor: Number(u.valorMensal || 0),
+          dtVenc,
+          isAtivo: u.ativo === undefined && u.ativa === undefined ? true : Boolean(u.ativo ?? u.ativa),
+          infoVenc: classificarVencimento(dtVenc)
+        };
+      });
+
+      return [...itensOficina, ...itensPdv, ...itensSucata];
     }
 
     function renderHomeVencimentos() {
@@ -3125,6 +3305,10 @@
         .filter((l) => Boolean(l.ativo ?? l.ativa))
         .reduce((acc, l) => acc + Number(l.valorMensal || 0), 0);
 
+      const sucataAtivosValor = cacheUsuariosSucata
+        .filter((u) => u.ativo === undefined && u.ativa === undefined ? true : Boolean(u.ativo ?? u.ativa))
+        .reduce((acc, u) => acc + Number(u.valorMensal || 0), 0);
+
       document.getElementById("kpiOnline").textContent = String(onlineList.length);
       document.getElementById("kpiAtivos").textContent = String(ativosList.length);
       document.getElementById("kpiTotal").textContent = String(total);
@@ -3147,6 +3331,8 @@
       document.getElementById("finPrevisto").textContent = formatBRL(previsto);
       document.getElementById("finRecebido").textContent = formatBRL(totalRecebido);
       document.getElementById("finPdvMensal").textContent = formatBRL(pdvAtivosValor);
+      const finSucataEl = document.getElementById("finSucataMensal");
+      if (finSucataEl) finSucataEl.textContent = formatBRL(sucataAtivosValor);
       document.getElementById("finVencido").textContent = formatBRL(totalVencido);
       document.getElementById("finProximo").textContent = formatBRL(totalProximo);
 
@@ -3397,8 +3583,8 @@
         ctx.stroke();
       }
 
-      const gap = 20;
-      const barW = Math.max(28, (plotW - gap * (barras.length - 1)) / Math.max(1, barras.length));
+      const gap = 16;
+      const barW = Math.max(24, (plotW - gap * (barras.length - 1)) / Math.max(1, barras.length));
 
       barras.forEach((b, idx) => {
         const ratio = Math.max(0, b.valor / maxVal);
@@ -3436,6 +3622,10 @@
         .filter((l) => Boolean(l.ativo ?? l.ativa))
         .reduce((acc, l) => acc + Number(l.valorMensal || 0), 0);
 
+      const sucataAtivo = cacheUsuariosSucata
+        .filter((u) => u.ativo === undefined && u.ativa === undefined ? true : Boolean(u.ativo ?? u.ativa))
+        .reduce((acc, u) => acc + Number(u.valorMensal || 0), 0);
+
       const emAtraso = cacheClientes
         .filter((c) => classificarVencimento(c.dataVencimento?.toDate ? c.dataVencimento.toDate() : null).categoria === "vencidos")
         .reduce((acc, c) => acc + obterValorPlano(c), 0);
@@ -3443,6 +3633,7 @@
       desenharGraficoBarras("chartReceitas", [
         { rotulo: "MRR Oficina", valor: mrr, labelValor: formatBRL(mrr), cor: corSistema },
         { rotulo: "PDV Mensal", valor: pdvAtivo, labelValor: formatBRL(pdvAtivo), cor: corClara },
+        { rotulo: "SucataFlow", valor: sucataAtivo, labelValor: formatBRL(sucataAtivo), cor: "#10b981" },
         { rotulo: "Recebido", valor: recebido, labelValor: formatBRL(recebido), cor: "#38bdf8" },
         { rotulo: "Em Atraso", valor: emAtraso, labelValor: formatBRL(emAtraso), cor: "#ef4444" }
       ]);
@@ -3527,7 +3718,7 @@
           pres
         ].map((v) => `"${String(v).replaceAll('"', '""')}"`).join(";"));
       });
-      const blob = new Blob(["\uFEFF" + linhas.join("\n")], { type: "text/csv;charset=utf-8;" });
+      const blob = new Blob(["﻿" + linhas.join("")], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
@@ -3548,6 +3739,7 @@
       atualizarResumo(cacheClientes);
       aplicarFiltros();
       renderLicencasPdv();
+      renderUsuariosSucata();
     }, 20000);
 
     onSnapshot(collection(db, "usuarios"), (snapshot) => {
@@ -3590,7 +3782,7 @@
       const base = (pdvLojaNomeInput.value || "pdv_loja")
         .toLowerCase()
         .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[̀-ͯ]/g, "")
         .replace(/[^a-z0-9]+/g, "_")
         .replace(/^_+|_+$/g, "")
         .slice(0, 16) || "pdv_loja";
@@ -3778,6 +3970,313 @@
     }, (err) => {
       notificar("err", `Erro ao sincronizar PDV (erp-mercado-70be6): ${err.message}`);
     });
+
+    // ==================== SUCATAFLOW (sucataflow-saas -> users/{uid}) ====================
+    const sucataForm = document.getElementById("sucataForm");
+    const btnCadastrarSucata = document.getElementById("btnCadastrarSucata");
+    const sucataClienteNomeInput = document.getElementById("sucataClienteNome");
+    const sucataTelefoneInput = document.getElementById("sucataTelefone");
+    const sucataEmailInput = document.getElementById("sucataEmail");
+    const sucataSenhaInput = document.getElementById("sucataSenha");
+    const sucataNomeEmpresaInput = document.getElementById("sucataNomeEmpresa");
+    const sucataValorMensalInput = document.getElementById("sucataValorMensal");
+    const sucataDataAtivacaoInput = document.getElementById("sucataDataAtivacao");
+    const sucataVencimentoPreview = document.getElementById("sucataVencimentoPreview");
+    const sucataAtivoCheckbox = document.getElementById("sucataAtivo");
+    const sucataAtivoLabel = document.getElementById("sucataAtivoLabel");
+    const sucataTbody = document.getElementById("sucataTbody");
+    const filtroStatusSucataSelect = document.getElementById("filtroStatusSucata");
+    const buscaSucataInput = document.getElementById("buscaSucata");
+    const navCountSucata = document.getElementById("navCountSucata");
+
+    function atualizarPreviewVencimentoSucata() {
+      if (!sucataDataAtivacaoInput.value) {
+        sucataVencimentoPreview.value = "";
+        return;
+      }
+      const ativacao = parseDateInput(sucataDataAtivacaoInput.value);
+      const vencimento = adicionarMeses(ativacao, 1);
+      sucataVencimentoPreview.value = `${formatDateBR(vencimento)} (Dia ${vencimento.getDate()})`;
+    }
+
+    function atualizarVisualStatusSucata() {
+      if (sucataAtivoCheckbox.checked) {
+        sucataAtivoLabel.textContent = "Ativo (ativo / ativa: true)";
+        sucataAtivoLabel.style.color = "var(--accent-bright)";
+      } else {
+        sucataAtivoLabel.textContent = "Bloqueado (ativo / ativa: false)";
+        sucataAtivoLabel.style.color = "#fca5a5";
+      }
+    }
+
+    sucataDataAtivacaoInput.value = formatDateInput(new Date());
+    atualizarPreviewVencimentoSucata();
+    atualizarVisualStatusSucata();
+
+    sucataDataAtivacaoInput.addEventListener("change", atualizarPreviewVencimentoSucata);
+    sucataAtivoCheckbox.addEventListener("change", atualizarVisualStatusSucata);
+
+    sucataForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      btnCadastrarSucata.disabled = true;
+      btnCadastrarSucata.textContent = "Cadastrando...";
+
+      const nome = sucataClienteNomeInput.value.trim();
+      const telefone = sucataTelefoneInput.value.trim();
+      const email = sucataEmailInput.value.trim().toLowerCase();
+      const senha = sucataSenhaInput.value;
+      const nomeSucata = sucataNomeEmpresaInput.value.trim();
+      const valorMensal = Number(sucataValorMensalInput.value || 0);
+      const dataAtivacaoDate = parseDateInput(sucataDataAtivacaoInput.value);
+      const dataVencimentoDate = adicionarMeses(dataAtivacaoDate, 1);
+      const ativo = sucataAtivoCheckbox.checked;
+      const agoraIso = new Date().toISOString();
+
+      try {
+        const cred = await createUserWithEmailAndPassword(secondarySucataAuth, email, senha);
+        const uid = cred.user.uid;
+        await signOut(secondarySucataAuth);
+
+        await setDoc(doc(dbSucata, "tenants", uid), {
+          tenantId: uid,
+          ownerUid: uid,
+          nomeSucata,
+          nome,
+          telefone,
+          email,
+          ativo,
+          ativa: ativo,
+          bloqueado: !ativo,
+          blocked: !ativo,
+          status: ativo ? "ativo" : "bloqueado",
+          valorMensal,
+          updatedAt: agoraIso,
+          atualizadoEm: serverTimestamp()
+        }, { merge: true });
+
+        await setDoc(doc(dbSucata, "users", uid), {
+          uid,
+          email,
+          role: "owner",
+          tenantId: uid,
+          nome,
+          telefone,
+          nomeSucata,
+          plano: "mensal",
+          valorMensal,
+          ativo,
+          ativa: ativo,
+          bloqueado: !ativo,
+          blocked: !ativo,
+          status: ativo ? "ativo" : "bloqueado",
+          online: false,
+          diaAtivacao: dataAtivacaoDate.getDate(),
+          diaVencimento: dataVencimentoDate.getDate(),
+          dataAtivacao: Timestamp.fromDate(dataAtivacaoDate),
+          dataVencimento: Timestamp.fromDate(dataVencimentoDate),
+          updatedAt: agoraIso,
+          criadoEm: serverTimestamp(),
+          atualizadoEm: serverTimestamp()
+        }, { merge: true });
+
+        sucataForm.reset();
+        sucataValorMensalInput.value = "99.90";
+        sucataDataAtivacaoInput.value = formatDateInput(new Date());
+        sucataAtivoCheckbox.checked = true;
+        atualizarVisualStatusSucata();
+        atualizarPreviewVencimentoSucata();
+
+        notificar("ok", `Cliente SucataFlow "${nome}" cadastrado com sucesso!`);
+      } catch (err) {
+        notificar("err", `Erro ao cadastrar no SucataFlow: ${err.message}`);
+      } finally {
+        btnCadastrarSucata.disabled = false;
+        btnCadastrarSucata.textContent = "Cadastrar Cliente SucataFlow";
+      }
+    });
+
+    window.alternarStatusSucata = async (uid, novoStatus) => {
+      try {
+        const agoraIso = new Date().toISOString();
+        const bloqueado = !novoStatus;
+        await setDoc(doc(dbSucata, "users", uid), {
+          ativo: novoStatus,
+          ativa: novoStatus,
+          bloqueado: bloqueado,
+          blocked: bloqueado,
+          status: novoStatus ? "ativo" : "bloqueado",
+          bloqueadoEm: bloqueado ? agoraIso : null,
+          updatedAt: agoraIso,
+          atualizadoEm: serverTimestamp()
+        }, { merge: true });
+
+        await setDoc(doc(dbSucata, "tenants", uid), {
+          ativo: novoStatus,
+          ativa: novoStatus,
+          bloqueado: bloqueado,
+          blocked: bloqueado,
+          status: novoStatus ? "ativo" : "bloqueado",
+          bloqueadoEm: bloqueado ? agoraIso : null,
+          updatedAt: agoraIso,
+          atualizadoEm: serverTimestamp()
+        }, { merge: true }).catch(() => {});
+
+        notificar("ok", `SucataFlow ${novoStatus ? "liberado" : "bloqueado"} na hora!`);
+      } catch (err) {
+        notificar("err", `Erro ao alterar status no SucataFlow: ${err.message}`);
+      }
+    };
+
+    function renderUsuariosSucata() {
+      if (navCountSucata) navCountSucata.textContent = String(cacheUsuariosSucata.length);
+      const homeCountSucata = document.getElementById("homeCountSucata");
+      if (homeCountSucata) homeCountSucata.textContent = String(cacheUsuariosSucata.length);
+
+      const stSel = filtroStatusSucataSelect.value;
+      const termo = buscaSucataInput.value.trim().toLowerCase();
+
+      const filtrados = cacheUsuariosSucata.filter((u) => {
+        const isAtivo = u.ativo === undefined && u.ativa === undefined ? true : Boolean(u.ativo ?? u.ativa);
+        if (stSel === "ativo" && !isAtivo) return false;
+        if (stSel === "inativo" && isAtivo) return false;
+        if (!termo) return true;
+        const uidDoc = u.uid || u.id || "";
+        return (
+          (u.nomeSucata || u.sucataNome || "").toLowerCase().includes(termo) ||
+          (u.nome || "").toLowerCase().includes(termo) ||
+          (u.email || "").toLowerCase().includes(termo) ||
+          (u.tenantId || "").toLowerCase().includes(termo) ||
+          uidDoc.toLowerCase().includes(termo)
+        );
+      });
+
+      if (!filtrados.length) {
+        sucataTbody.innerHTML = `<tr><td colspan="7" style="color: var(--text-soft);">Nenhum cliente do SucataFlow encontrado.</td></tr>`;
+        return;
+      }
+
+      sucataTbody.innerHTML = filtrados.map((u) => {
+        const uidDoc = u.uid || u.id;
+        const tenantId = u.tenantId || uidDoc;
+        const isAtivo = u.ativo === undefined && u.ativa === undefined ? true : Boolean(u.ativo ?? u.ativa);
+        const dtVenc = u.dataVencimento?.toDate
+          ? u.dataVencimento.toDate()
+          : (u.dataVencimento ? new Date(u.dataVencimento) : null);
+        const vencMs = dtVenc && !Number.isNaN(dtVenc.getTime()) ? dtVenc.getTime() : 0;
+        const dtVencStr = formatDateBR(dtVenc);
+        const infoVenc = classificarVencimento(dtVenc);
+        const pres = avaliarPresenca(u);
+        const valorFmt = formatBRL(u.valorMensal || 0);
+        const nomeExib = u.nome || u.email || uidDoc;
+        const nomeSuc = u.nomeSucata || u.sucataNome || "SucataFlow";
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight: 700;">${escapeHtml(nomeSuc)}</div>
+              <div style="font-size: 0.74rem; color: var(--text-soft);">role: <code>${escapeHtml(u.role || "owner")}</code></div>
+              <span class="mono-chip" onclick="copiarTexto('${escapeHtml(tenantId)}')">tenant: ${escapeHtml(tenantId)}</span>
+            </td>
+            <td>
+              <div style="font-weight: 600;">${escapeHtml(nomeExib)}</div>
+              <div style="font-size: 0.78rem; color: var(--text-soft);">${escapeHtml(u.email || "-")}</div>
+              <div style="font-size: 0.76rem; color: var(--text-muted);">${escapeHtml(u.telefone || "-")}</div>
+            </td>
+            <td>
+              <span class="badge ${pres.online ? "ok" : "offline"}">
+                <span class="${pres.online ? "dot-live" : "dot-offline"}"></span>
+                ${escapeHtml(pres.texto)}
+              </span>
+              <div style="font-size: 0.74rem; color: var(--text-muted); margin-top: 3px;">${escapeHtml(pres.detalhe)}</div>
+            </td>
+            <td style="font-weight: 700; color: var(--accent-bright);">${valorFmt}</td>
+            <td>
+              <div style="font-weight: 700;">${dtVencStr}</div>
+              ${dtVenc ? `<span class="badge ${infoVenc.badgeClass}" style="margin-top:4px;">${escapeHtml(infoVenc.label)}</span>` : `<div style="font-size:0.75rem;color:var(--text-muted);">Sem vencimento</div>`}
+            </td>
+            <td>
+              <span class="badge ${isAtivo ? "ok" : "err"}">${isAtivo ? "● Ativo" : "● Bloqueado"}</span>
+            </td>
+            <td>
+              <div class="actions-row">
+                <button class="btn-xs btn-xs-neutral" onclick="cobrarWhatsApp('${escapeHtml(nomeExib)}', '${escapeHtml(u.telefone || "")}', '${escapeHtml(nomeSuc)}', '${escapeHtml(dtVencStr)}', '${escapeHtml(valorFmt)}')">WhatsApp</button>
+                <button class="btn-xs btn-xs-green" onclick="renovarMensalRegistro('sucataflow', '${escapeHtml(uidDoc)}', ${vencMs})">+1 mês</button>
+                <button class="btn-xs ${isAtivo ? "btn-xs-red" : "btn-xs-green"}" onclick="alternarStatusSucata('${escapeHtml(uidDoc)}', ${!isAtivo})">
+                  ${isAtivo ? "Bloquear" : "Ativar"}
+                </button>
+                <button class="btn-xs btn-xs-red" onclick="excluirRegistroSistema('sucataflow', '${escapeHtml(uidDoc)}', '${escapeHtml(nomeExib)} - ${escapeHtml(nomeSuc)}')">Excluir</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    filtroStatusSucataSelect.addEventListener("change", renderUsuariosSucata);
+    buscaSucataInput.addEventListener("input", renderUsuariosSucata);
+
+    onSnapshot(collection(dbSucata, "users"), (snapshot) => {
+      cacheUsuariosSucata = snapshot.docs.map((d) => ({ id: d.id, uid: d.data().uid || d.id, ...d.data() }));
+      renderUsuariosSucata();
+      renderVencimentos();
+      atualizarResumo(cacheClientes);
+      desenharGraficosFinanceiros();
+    }, (err) => {
+      notificar("err", `Erro ao sincronizar SucataFlow (sucataflow-saas): ${err.message}`);
+    });
+
+    // ==================== BLOQUEIO IMEDIATO NO SISTEMA DO CLIENTE ====================
+    // Garante que, ao ficar inativo/bloqueado no Firestore, uma tela de bloqueio cobrindo
+    // 100% da tela apareça na hora e impeça qualquer clique ou interação do usuário.
+    function aplicarBloqueioTelaImediato(bloqueado, motivo = "Acesso bloqueado pela administração.") {
+      let overlay = document.getElementById("nexus-instant-lock-overlay");
+      if (!bloqueado) {
+        if (overlay) overlay.remove();
+        document.documentElement.style.overflow = "";
+        document.body.style.overflow = "";
+        return;
+      }
+      if (!overlay) {
+        overlay = document.createElement("div");
+        overlay.id = "nexus-instant-lock-overlay";
+        overlay.setAttribute("aria-modal", "true");
+        overlay.setAttribute("role", "dialog");
+        overlay.style.cssText = [
+          "position:fixed",
+          "inset:0",
+          "z-index:2147483647",
+          "background:rgba(4, 8, 18, 0.96)",
+          "backdrop-filter:blur(10px)",
+          "display:flex",
+          "align-items:center",
+          "justify-content:center",
+          "padding:24px",
+          "pointer-events:auto",
+          "user-select:none"
+        ].join(";");
+        overlay.innerHTML = `
+          <div style="max-width:440px;width:100%;background:rgba(15,24,45,0.98);border:1px solid rgba(239,68,68,0.55);border-radius:18px;padding:28px;text-align:center;color:#f3f7ff;box-shadow:0 24px 60px rgba(0,0,0,0.75);">
+            <div style="width:52px;height:52px;border-radius:14px;background:rgba(239,68,68,0.18);color:#fca5a5;display:grid;place-items:center;font-size:1.5rem;font-weight:800;margin:0 auto 14px;">!</div>
+            <h2 style="font-size:1.25rem;font-weight:800;margin-bottom:8px;">Sistema Bloqueado</h2>
+            <p id="nexus-lock-reason" style="font-size:0.9rem;color:#a4b8d6;line-height:1.5;"></p>
+          </div>
+        `;
+        const travarEvento = (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+        };
+        ["keydown", "keyup", "keypress", "wheel", "contextmenu"].forEach((evtName) => {
+          window.addEventListener(evtName, travarEvento, { capture: true });
+        });
+        document.body.appendChild(overlay);
+      }
+      const motivoEl = document.getElementById("nexus-lock-reason");
+      if (motivoEl) motivoEl.textContent = motivo;
+      document.documentElement.style.overflow = "hidden";
+      document.body.style.overflow = "hidden";
+    }
+    window.aplicarBloqueioTelaImediato = aplicarBloqueioTelaImediato;
+
   </script>
 </body>
 </html>

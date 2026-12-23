@@ -1129,6 +1129,912 @@
         padding: 16px 14px 64px;
       }
     }
+  
+    /* ============================================================
+       NEXUS PREMIUM (22/12/2026) — camada visual aditiva
+       Escuro premium azul→verde, vidro e circuitos.
+       Não altera estrutura, IDs nem funções existentes.
+       ============================================================ */
+    :root {
+      --nx-blue: #2f7bff;
+      --nx-cyan: #22d3ee;
+      --nx-green: #22e58a;
+      --nx-grad: linear-gradient(120deg, var(--nx-blue), var(--nx-cyan) 48%, var(--nx-green));
+      --nx-glass: linear-gradient(160deg, rgba(20, 38, 78, 0.72), rgba(8, 18, 40, 0.66));
+      --nx-glass-border: rgba(94, 190, 255, 0.22);
+    }
+    html, body { overflow-x: hidden; }
+    body {
+      background-color: #030712;
+      background-image:
+        radial-gradient(ellipse 70% 42% at 72% -8%, rgba(47, 123, 255, 0.28), transparent 68%),
+        radial-gradient(ellipse 55% 38% at 8% 108%, rgba(34, 229, 138, 0.14), transparent 70%),
+        linear-gradient(to right, rgba(120, 200, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(120, 200, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 42px 42px, 42px 42px;
+      background-attachment: fixed;
+    }
+    .app-shell { position: relative; z-index: 1; }
+    #nxCircuits {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      opacity: 0.55; overflow: hidden;
+    }
+    #nxCircuits svg { width: 100%; height: 100%; display: block; }
+    #nxCircuits .nx-wire { fill: none; stroke: rgba(56, 150, 255, 0.16); stroke-width: 1.2; }
+    #nxCircuits .nx-pulse {
+      fill: none; stroke: url(#nxCircuitGrad); stroke-width: 2; stroke-linecap: round;
+      stroke-dasharray: 46 620; opacity: 0.85;
+      animation: nxPulseTravel 9s linear infinite;
+    }
+    #nxCircuits .nx-pulse.p2 { animation-duration: 13s; animation-delay: -4s; }
+    #nxCircuits .nx-pulse.p3 { animation-duration: 17s; animation-delay: -9s; }
+    #nxCircuits .nx-node { fill: rgba(34, 211, 238, 0.5); }
+    @keyframes nxPulseTravel { from { stroke-dashoffset: 666; } to { stroke-dashoffset: 0; } }
+
+    .sidebar {
+      background: linear-gradient(180deg, rgba(7, 16, 38, 0.92), rgba(3, 8, 20, 0.94));
+      backdrop-filter: blur(16px) saturate(1.25);
+      -webkit-backdrop-filter: blur(16px) saturate(1.25);
+      border-right: 1px solid var(--nx-glass-border);
+    }
+    .sidebar-brand, .topbar, .card, .module-card, .kpi, .fin-box, .chart-box, .status-item {
+      background: var(--nx-glass);
+      border: 1px solid var(--nx-glass-border);
+      backdrop-filter: blur(14px) saturate(1.3);
+      -webkit-backdrop-filter: blur(14px) saturate(1.3);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+    .module-card:hover, .kpi:hover {
+      border-color: rgba(34, 229, 138, 0.45);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(34, 211, 238, 0.12), 0 10px 34px rgba(47, 123, 255, 0.18);
+    }
+    .kpi::before { background: var(--nx-grad); height: 3px; }
+    .sidebar-logo-box, .hero-center-logo {
+      background: linear-gradient(145deg, rgba(10, 26, 56, 0.95), rgba(5, 14, 32, 0.95));
+      border: 1px solid rgba(94, 190, 255, 0.4);
+      box-shadow: 0 0 34px rgba(47, 123, 255, 0.35), 0 0 18px rgba(34, 229, 138, 0.18);
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      background: var(--nx-grad);
+      color: #02131f;
+      box-shadow: 0 10px 28px rgba(34, 180, 220, 0.35);
+    }
+    .btn-primary {
+      background: var(--nx-grad);
+      color: #02131f;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      box-shadow: 0 10px 28px rgba(34, 180, 220, 0.3);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+    .hero-cover {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(47, 123, 255, 0.34), transparent 62%),
+        radial-gradient(circle at 88% 110%, rgba(34, 229, 138, 0.2), transparent 55%),
+        linear-gradient(155deg, rgba(8, 20, 48, 0.92), rgba(6, 16, 38, 0.88) 55%, rgba(3, 10, 24, 0.94));
+      border: 1px solid var(--nx-glass-border);
+      backdrop-filter: blur(14px) saturate(1.3);
+      -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    }
+    .hero-title {
+      background: linear-gradient(100deg, #ffffff, #bfe3ff 45%, #a7f3cf);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+    }
+    .chart-canvas { max-width: 100%; }
+    .nx-chart-anim { animation: nxChartGrow 0.9s cubic-bezier(0.22, 0.9, 0.3, 1) both; transform-origin: 50% 100%; }
+    @keyframes nxChartGrow {
+      from { clip-path: inset(100% 0 0 0); opacity: 0.35; }
+      to { clip-path: inset(0 0 0 0); opacity: 1; }
+    }
+
+    /* ---------- Saudação / atalhos / calendário (injetados) ---------- */
+    .nx-home-panel {
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      background: var(--nx-glass);
+      border: 1px solid var(--nx-glass-border);
+      backdrop-filter: blur(14px) saturate(1.3);
+      -webkit-backdrop-filter: blur(14px) saturate(1.3);
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      min-width: 0;
+    }
+    .nx-greet-row {
+      display: flex; flex-wrap: wrap; gap: 16px;
+      align-items: flex-start; justify-content: space-between;
+    }
+    .nx-greet h2 {
+      font-size: clamp(1.45rem, 3.4vw, 2.1rem); font-weight: 800; letter-spacing: -0.03em;
+      background: linear-gradient(100deg, #ffffff, #bfe3ff 45%, #a7f3cf);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+    }
+    .nx-greet p { color: var(--text-soft); font-size: 0.9rem; margin-top: 4px; text-transform: capitalize; }
+    .nx-clock {
+      font-family: "JetBrains Mono", monospace; font-weight: 700; font-size: 1.25rem;
+      padding: 8px 16px; border-radius: 999px; white-space: nowrap;
+      border: 1px solid var(--nx-glass-border);
+      background: rgba(3, 12, 28, 0.55); color: #c9f7df;
+      box-shadow: inset 0 0 18px rgba(34, 211, 238, 0.12);
+    }
+    .nx-next-due {
+      margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px;
+      align-items: center; justify-content: space-between;
+      padding: 14px 16px; border-radius: var(--radius-lg);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      background: linear-gradient(120deg, rgba(245, 158, 11, 0.14), rgba(47, 123, 255, 0.1));
+    }
+    .nx-next-due.ok { border-color: rgba(34, 229, 138, 0.4); background: linear-gradient(120deg, rgba(34, 229, 138, 0.12), rgba(47, 123, 255, 0.1)); }
+    .nx-next-due strong { display: block; font-size: 0.98rem; }
+    .nx-next-due span { color: var(--text-soft); font-size: 0.83rem; }
+    .nx-next-badge {
+      font-weight: 800; font-size: 0.8rem; padding: 6px 12px; border-radius: 999px;
+      background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.45);
+      white-space: nowrap;
+    }
+    .nx-next-due.ok .nx-next-badge { background: rgba(34, 229, 138, 0.16); color: #6ee7b7; border-color: rgba(34, 229, 138, 0.45); }
+    .nx-shortcuts { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .nx-shortcut {
+      flex: 1 1 170px; display: flex; align-items: center; gap: 10px;
+      padding: 13px 15px; border-radius: var(--radius-lg); cursor: pointer;
+      border: 1px solid var(--nx-glass-border);
+      background: linear-gradient(150deg, rgba(24, 48, 96, 0.65), rgba(8, 20, 44, 0.6));
+      color: var(--text); font-weight: 800; font-size: 0.88rem; text-align: left;
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .nx-shortcut:hover { transform: translateY(-2px); border-color: rgba(34, 229, 138, 0.5); box-shadow: 0 12px 30px rgba(34, 180, 220, 0.22); }
+    .nx-shortcut .nx-ico {
+      width: 36px; height: 36px; flex: 0 0 36px; display: grid; place-items: center;
+      border-radius: 11px; font-size: 1.05rem; background: var(--nx-grad); color: #02131f;
+    }
+    .nx-shortcut small { display: block; color: var(--text-soft); font-weight: 600; font-size: 0.74rem; margin-top: 1px; }
+
+    .nx-cal-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .nx-cal-head h3 { font-size: 1.05rem; font-weight: 800; }
+    .nx-cal-head small { color: var(--text-soft); display: block; font-size: 0.8rem; margin-top: 2px; }
+    .nx-cal-nav { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .nx-cal-nav strong { min-width: 150px; text-align: center; text-transform: capitalize; font-size: 0.95rem; }
+    .nx-cal-btn {
+      padding: 8px 13px; border-radius: 10px; cursor: pointer; font-weight: 800; font-size: 0.82rem;
+      border: 1px solid var(--nx-glass-border); background: rgba(10, 24, 52, 0.65); color: var(--text);
+    }
+    .nx-cal-btn:hover { border-color: rgba(34, 229, 138, 0.5); }
+    .nx-cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+    .nx-cal-dow { text-align: center; font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; color: var(--text-muted); text-transform: uppercase; padding: 4px 0; }
+    .nx-cal-day {
+      min-height: 58px; border-radius: 12px; padding: 7px 8px; min-width: 0;
+      border: 1px solid rgba(94, 190, 255, 0.12); background: rgba(6, 16, 36, 0.45);
+      font-size: 0.82rem; font-weight: 700; color: var(--text-soft); overflow: hidden;
+    }
+    .nx-cal-day.out { opacity: 0.32; }
+    .nx-cal-day.today { border-color: rgba(34, 229, 138, 0.65); color: #d1fae5; box-shadow: inset 0 0 16px rgba(34, 229, 138, 0.12); }
+    .nx-cal-dots { display: flex; gap: 4px; margin-top: 6px; flex-wrap: wrap; }
+    .nx-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--nx-cyan); box-shadow: 0 0 8px rgba(34, 211, 238, 0.8); }
+    .nx-dot.remind { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.8); }
+    .nx-dot.overdue { background: #ef4444; box-shadow: 0 0 8px rgba(239, 68, 68, 0.8); }
+    .nx-cal-events { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+    .nx-cal-event {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      padding: 11px 14px; border-radius: var(--radius-md);
+      border: 1px solid rgba(94, 190, 255, 0.16); background: rgba(8, 20, 44, 0.5);
+      font-size: 0.86rem; min-width: 0;
+    }
+    .nx-cal-event span { color: var(--text-soft); font-size: 0.8rem; }
+    .nx-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; color: var(--text-soft); font-size: 0.76rem; }
+    .nx-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+
+    /* ---------- Sininho + som (topbar) ---------- */
+    .nx-top-btn {
+      position: relative; width: 42px; height: 42px; border-radius: 12px; cursor: pointer;
+      display: grid; place-items: center; font-size: 1.05rem;
+      border: 1px solid var(--nx-glass-border);
+      background: linear-gradient(150deg, rgba(24, 48, 96, 0.65), rgba(8, 20, 44, 0.6));
+      color: var(--text); transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+    .nx-top-btn:hover { border-color: rgba(34, 229, 138, 0.55); transform: translateY(-1px); }
+    .nx-top-btn.off { opacity: 0.55; }
+    .nx-bell-badge {
+      position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px;
+      border-radius: 999px; display: grid; place-items: center;
+      background: linear-gradient(120deg, #f59e0b, #ef4444); color: #fff;
+      font-size: 0.68rem; font-weight: 900; border: 2px solid #071228;
+    }
+    .nx-bell-badge[hidden] { display: none; }
+    #nxBellPanel {
+      position: fixed; top: 84px; right: 18px; z-index: 900; width: min(380px, calc(100vw - 28px));
+      max-height: min(70vh, 560px); overflow: auto; border-radius: 18px; padding: 16px;
+      background: linear-gradient(165deg, rgba(16, 34, 72, 0.97), rgba(5, 13, 30, 0.97));
+      border: 1px solid var(--nx-glass-border);
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(16px) saturate(1.3); -webkit-backdrop-filter: blur(16px) saturate(1.3);
+    }
+    #nxBellPanel[hidden] { display: none; }
+    #nxBellPanel h3 { font-size: 0.98rem; font-weight: 800; margin-bottom: 4px; }
+    #nxBellPanel > p { color: var(--text-soft); font-size: 0.8rem; margin-bottom: 12px; }
+    .nx-notif {
+      display: flex; gap: 10px; align-items: flex-start; justify-content: space-between;
+      padding: 12px; border-radius: 14px; margin-bottom: 8px;
+      border: 1px solid rgba(94, 190, 255, 0.16); background: rgba(8, 20, 44, 0.55);
+    }
+    .nx-notif strong { display: block; font-size: 0.87rem; }
+    .nx-notif span { color: var(--text-soft); font-size: 0.78rem; display: block; margin-top: 2px; }
+    .nx-notif button {
+      flex: 0 0 auto; padding: 7px 11px; border-radius: 9px; cursor: pointer; font-weight: 800; font-size: 0.76rem;
+      border: 1px solid rgba(34, 229, 138, 0.45); background: rgba(34, 229, 138, 0.14); color: #a7f3cf;
+    }
+
+    /* ---------- Tela de abertura ---------- */
+    #nxSplash {
+      position: fixed; inset: 0; z-index: 9990; display: grid; place-items: center;
+      padding: 24px; cursor: pointer; overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(47, 123, 255, 0.3), transparent 58%),
+        radial-gradient(circle at 82% 92%, rgba(34, 229, 138, 0.16), transparent 52%),
+        linear-gradient(180deg, #040b1e, #020610 70%);
+      animation: nxSplashFailsafe 0.7s ease 7.2s forwards;
+    }
+    #nxSplash.nx-leaving { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.55s ease, visibility 0.55s; animation: none; }
+    @keyframes nxSplashFailsafe { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+    .nx-splash-inner { text-align: center; width: min(440px, 100%); position: relative; z-index: 2; }
+    .nx-splash-logo { width: min(250px, 68vw); margin: 0 auto; filter: drop-shadow(0 0 26px rgba(34, 180, 255, 0.55)) drop-shadow(0 0 42px rgba(34, 229, 138, 0.3)); animation: nxLogoIn 1.5s cubic-bezier(0.2, 0.9, 0.25, 1) both; }
+    .nx-splash-logo svg { width: 100%; height: auto; display: block; overflow: visible; }
+    .nx-inf-path {
+      fill: none; stroke: url(#nxInfGrad); stroke-width: 15; stroke-linecap: round;
+      stroke-dasharray: 640; stroke-dashoffset: 640;
+      animation: nxDrawInf 1.9s cubic-bezier(0.55, 0, 0.25, 1) 0.15s forwards;
+    }
+    .nx-inf-glow { fill: none; stroke: rgba(56, 190, 255, 0.35); stroke-width: 26; stroke-linecap: round; filter: blur(9px); opacity: 0; animation: nxGlowIn 1.4s ease 1.1s forwards; }
+    @keyframes nxDrawInf { to { stroke-dashoffset: 0; } }
+    @keyframes nxGlowIn { to { opacity: 1; } }
+    @keyframes nxLogoIn { from { transform: scale(0.82); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    #nxSplash.nx-ready .nx-splash-logo { animation: nxLogoReady 0.7s ease both; }
+    @keyframes nxLogoReady { 0% { transform: scale(1); } 45% { transform: scale(1.07); } 100% { transform: scale(1.03); } }
+    .nx-splash-name { margin-top: 8px; font-size: clamp(2rem, 8vw, 3rem); font-weight: 900; letter-spacing: 0.22em; text-indent: 0.22em; }
+    .nx-splash-name span {
+      display: inline-block; opacity: 0; transform: translateY(16px);
+      background: linear-gradient(100deg, #ffffff, #bfe3ff 50%, #a7f3cf);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: transparent;
+      animation: nxLetterIn 0.65s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+    }
+    .nx-splash-name span:nth-child(1) { animation-delay: 0.95s; }
+    .nx-splash-name span:nth-child(2) { animation-delay: 1.08s; }
+    .nx-splash-name span:nth-child(3) { animation-delay: 1.21s; }
+    .nx-splash-name span:nth-child(4) { animation-delay: 1.34s; }
+    .nx-splash-name span:nth-child(5) { animation-delay: 1.47s; }
+    @keyframes nxLetterIn { to { opacity: 1; transform: translateY(0); } }
+    .nx-splash-sub {
+      margin-top: 6px; color: #9fd8ff; font-weight: 800; font-size: 0.82rem;
+      letter-spacing: 0.18em; text-indent: 0.18em; text-transform: uppercase;
+      opacity: 0; animation: nxSubIn 1s ease 1.65s forwards;
+    }
+    @keyframes nxSubIn { from { opacity: 0; letter-spacing: 0.62em; } to { opacity: 1; letter-spacing: 0.34em; } }
+    .nx-splash-barwrap { margin: 30px auto 0; width: min(360px, 88vw); }
+    .nx-splash-track { height: 9px; border-radius: 999px; overflow: hidden; background: rgba(120, 190, 255, 0.14); border: 1px solid rgba(120, 190, 255, 0.22); }
+    .nx-splash-bar { height: 100%; width: 0%; border-radius: 999px; background: var(--nx-grad); box-shadow: 0 0 18px rgba(34, 211, 238, 0.75); transition: width 0.18s linear; }
+    .nx-splash-status { margin-top: 12px; display: flex; justify-content: space-between; gap: 12px; color: #b9d4f2; font-size: 0.86rem; font-weight: 700; }
+    .nx-splash-pct { font-family: "JetBrains Mono", monospace; color: #a7f3cf; }
+    .nx-sound-seal {
+      margin: 18px auto 0; display: inline-flex; align-items: center; gap: 9px;
+      padding: 8px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 800;
+      color: #c9f7df; border: 1px solid rgba(34, 229, 138, 0.4); background: rgba(34, 229, 138, 0.1);
+    }
+    .nx-sound-bars { display: inline-flex; align-items: flex-end; gap: 3px; height: 14px; }
+    .nx-sound-bars i { width: 3px; border-radius: 2px; background: var(--nx-green); height: 5px; }
+    .nx-sound-seal.speaking .nx-sound-bars i { animation: nxBarDance 0.55s ease-in-out infinite alternate; }
+    .nx-sound-seal.speaking .nx-sound-bars i:nth-child(2) { animation-delay: 0.14s; }
+    .nx-sound-seal.speaking .nx-sound-bars i:nth-child(3) { animation-delay: 0.28s; }
+    .nx-sound-seal.speaking .nx-sound-bars i:nth-child(4) { animation-delay: 0.42s; }
+    @keyframes nxBarDance { from { height: 4px; } to { height: 14px; } }
+    .nx-splash-hint { margin-top: 16px; color: rgba(185, 212, 242, 0.72); font-size: 0.78rem; font-weight: 600; }
+    .nx-particle {
+      position: absolute; border-radius: 50%; pointer-events: none; z-index: 1;
+      background: radial-gradient(circle, rgba(160, 240, 255, 0.95), rgba(34, 211, 238, 0) 68%);
+      animation: nxFloatUp linear infinite;
+    }
+    @keyframes nxFloatUp {
+      from { transform: translateY(24px) scale(0.7); opacity: 0; }
+      18% { opacity: 0.95; }
+      82% { opacity: 0.7; }
+      to { transform: translateY(-46vh) scale(1.25); opacity: 0; }
+    }
+
+    @media (max-width: 640px) {
+      .nx-home-panel { padding: 17px; }
+      .nx-cal-day { min-height: 46px; padding: 6px; font-size: 0.76rem; }
+      .nx-cal-nav strong { min-width: 118px; }
+      #nxBellPanel { top: 74px; right: 14px; }
+      .nx-clock { font-size: 1.05rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #nxCircuits .nx-pulse, .nx-particle, .nx-sound-seal.speaking .nx-sound-bars i { animation: none !important; }
+      .nx-splash-logo, .nx-splash-name span, .nx-splash-sub { animation-duration: 0.01s !important; animation-delay: 0s !important; }
+      .nx-inf-path { animation-duration: 0.01s !important; animation-delay: 0s !important; }
+      .nx-chart-anim { animation: none !important; }
+      .nx-shortcut, .module-card { transition: none !important; }
+    }
+
+  
+    /* ============================================================
+       NEXUS V2 — IGUAL AO PROTÓTIPO (23/12/2026)
+       Reestrutura visual completa sobre as funções reais:
+       sidebar com infinito, saudação grande, KPIs em vidro,
+       gráfico de composição, alerta/atalhos, calendário e
+       todas as telas no padrão escuro premium azul→verde.
+       IDs, handlers e lógica existentes são preservados.
+       ============================================================ */
+    :root {
+      --nx2-blue: #2f7bff;
+      --nx2-cyan: #22d3ee;
+      --nx2-green: #22e58a;
+      --nx2-grad: linear-gradient(115deg, #2f7bff 0%, #22d3ee 48%, #22e58a 100%);
+      --nx2-ink: #02131f;
+      --nx2-line: rgba(94, 190, 255, 0.20);
+      --nx2-glass-bg:
+        linear-gradient(160deg, rgba(22, 42, 86, 0.66), rgba(7, 17, 38, 0.72)) padding-box,
+        linear-gradient(135deg, rgba(47, 123, 255, 0.55), rgba(34, 211, 238, 0.22) 48%, rgba(34, 229, 138, 0.42)) border-box;
+      --nx2-shadow: 0 22px 54px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+    html { scroll-behavior: smooth; }
+    body.nx2 {
+      background-color: #020610;
+      background-image:
+        radial-gradient(ellipse 62% 40% at 78% -8%, rgba(47, 123, 255, 0.30), transparent 68%),
+        radial-gradient(ellipse 50% 36% at 4% 108%, rgba(34, 229, 138, 0.15), transparent 70%),
+        radial-gradient(ellipse 42% 30% at 48% 58%, rgba(34, 211, 238, 0.06), transparent 72%);
+      background-attachment: fixed;
+      color: #f3f8ff;
+    }
+    body.nx2 ::selection { background: rgba(34, 229, 138, 0.35); }
+    body.nx2 ::-webkit-scrollbar { width: 10px; height: 10px; }
+    body.nx2 ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, rgba(47,123,255,.65), rgba(34,229,138,.55));
+      border-radius: 999px; border: 2px solid #040b1c;
+    }
+    body.nx2 ::-webkit-scrollbar-track { background: rgba(8, 18, 40, 0.6); }
+
+    /* ---------- Sidebar igual ao protótipo ---------- */
+    body.nx2 .sidebar {
+      width: 270px;
+      padding: 24px 16px 18px;
+      gap: 22px;
+      background: linear-gradient(180deg, rgba(7, 17, 40, 0.94), rgba(2, 7, 18, 0.96));
+      border-right: 1px solid rgba(94, 190, 255, 0.18);
+      box-shadow: 24px 0 60px rgba(0, 0, 0, 0.35);
+    }
+    body.nx2 .sidebar-brand {
+      background: transparent; border: 0; box-shadow: none;
+      padding: 2px 8px 18px; gap: 13px;
+      border-bottom: 1px solid rgba(94, 190, 255, 0.14);
+      border-radius: 0; backdrop-filter: none; -webkit-backdrop-filter: none;
+    }
+    body.nx2 .sidebar-logo-box {
+      width: 58px; height: 44px; border-radius: 0;
+      background: transparent; border: 0; box-shadow: none; overflow: visible;
+    }
+    body.nx2 .sidebar-logo-box img,
+    body.nx2 .sidebar-logo-box #sidebarLogoMono { display: none !important; }
+    body.nx2 .nx2-logo { display: block; width: 58px; }
+    body.nx2 .nx2-logo svg {
+      width: 100%; height: auto; display: block; overflow: visible;
+      filter: drop-shadow(0 0 12px rgba(47,123,255,.65)) drop-shadow(0 0 16px rgba(34,229,138,.35));
+    }
+    body.nx2 .sidebar-brand-info strong {
+      font-size: 1.02rem; font-weight: 900; letter-spacing: 0.24em;
+      background: linear-gradient(100deg, #fff, #bfe3ff 52%, #a7f3cf);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+    }
+    body.nx2 .sidebar-brand-info span {
+      margin-top: 3px; font-size: 0.60rem; font-weight: 800;
+      letter-spacing: 0.34em; text-transform: uppercase; color: #5eead4;
+    }
+    body.nx2 .sidebar-section-label {
+      color: rgba(159, 184, 218, 0.62); letter-spacing: 0.16em; padding: 0 10px;
+    }
+    body.nx2 .sidebar-nav { gap: 7px; }
+    body.nx2 .nav-btn {
+      justify-content: flex-start; gap: 11px;
+      padding: 10px 11px; border-radius: 14px;
+      color: #b9cbe4; font-size: 0.92rem; font-weight: 700;
+      border: 1px solid transparent; background: transparent;
+    }
+    body.nx2 .nav-btn .nx2-nav-ico {
+      width: 34px; height: 34px; flex: 0 0 34px;
+      display: grid; place-items: center; border-radius: 11px;
+      font-size: 0.98rem; line-height: 1;
+      background: linear-gradient(150deg, rgba(35, 66, 128, 0.72), rgba(9, 24, 52, 0.72));
+      border: 1px solid rgba(94, 190, 255, 0.20);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
+    }
+    body.nx2 .nav-btn .nx2-nav-label { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.nx2 .nav-btn:hover {
+      background: linear-gradient(120deg, rgba(47,123,255,.14), rgba(34,229,138,.08));
+      border-color: rgba(94,190,255,.24); color: #fff; transform: translateX(2px);
+    }
+    body.nx2 .nav-btn.active {
+      background: var(--nx2-grad); color: var(--nx2-ink);
+      border-color: rgba(255,255,255,.35);
+      box-shadow: 0 12px 30px rgba(34, 190, 220, 0.34), inset 0 1px 0 rgba(255,255,255,.45);
+    }
+    body.nx2 .nav-btn.active .nx2-nav-ico {
+      background: rgba(2, 19, 31, 0.16); border-color: rgba(2,19,31,.14); color: var(--nx2-ink);
+    }
+    body.nx2 .nav-pill {
+      margin-left: auto; background: rgba(34, 211, 238, 0.12); color: #8be9ff;
+      border: 1px solid rgba(94,190,255,.22); padding: 3px 8px; font-size: 0.68rem;
+    }
+    body.nx2 .nav-btn.active .nav-pill { background: rgba(2,19,31,.18); color: var(--nx2-ink); border-color: transparent; }
+    body.nx2 .nav-pill.warn { background: rgba(245,158,11,.16); color: #fcd34d; border-color: rgba(245,158,11,.35); }
+    body.nx2 .sidebar-footer { margin-top: auto; gap: 12px; }
+    body.nx2 .sidebar-footer > div:first-child { display: none; }
+    body.nx2 .conn-badge {
+      justify-content: center; padding: 10px 12px; border-radius: 999px;
+      background: rgba(34, 229, 138, 0.09); border: 1px solid rgba(34,229,138,.28);
+      color: #a7f3cf; font-size: 0.78rem; font-weight: 800;
+    }
+
+    /* ---------- Topo limpo: relógio, som e sininho ---------- */
+    body.nx2 .main-stage {
+      flex: 1; min-width: 0; width: 100%;
+      max-width: 1520px; margin: 0 auto;
+      padding: 24px 30px 72px;
+    }
+    body.nx2 .topbar {
+      position: sticky; top: 14px; z-index: 60;
+      padding: 10px 14px; margin-bottom: 20px; border-radius: 18px;
+      background: var(--nx2-glass-bg); border: 1px solid transparent;
+      box-shadow: var(--nx2-shadow);
+      backdrop-filter: blur(16px) saturate(1.35); -webkit-backdrop-filter: blur(16px) saturate(1.35);
+    }
+    body.nx2.nx2-home .page-title { display: none; }
+    body.nx2 .page-title h2 { font-size: 1.08rem; letter-spacing: -0.02em; }
+    body.nx2 .page-title p { font-size: 0.80rem; color: #93a9c8; }
+    body.nx2 .topbar-actions { align-items: center; margin-left: auto; }
+    body.nx2 .btn-mobile-menu { display: none; }
+    body.nx2 .nx-greet p { text-transform: none; }
+    body.nx2 .nx-greet p::first-letter { text-transform: uppercase; }
+    body.nx2 .nx-cal-nav strong { text-transform: none; display: inline-block; }
+    body.nx2 .nx-cal-nav strong::first-letter { text-transform: uppercase; }
+    body.nx2 .nx-clock {
+      order: -1; font-size: 1.02rem; padding: 9px 15px;
+      background: rgba(2, 12, 28, 0.62); border-color: rgba(94,190,255,.24);
+    }
+    body.nx2 #btnExportarCsv { padding: 10px 14px; }
+
+    /* ---------- Home igual ao protótipo ---------- */
+    body.nx2 .home-page { gap: 20px; }
+    body.nx2 #heroCover { display: none !important; }
+    body.nx2 #nxHomePanel {
+      order: 1; background: transparent; border: 0; box-shadow: none;
+      backdrop-filter: none; -webkit-backdrop-filter: none;
+      padding: 16px 4px 2px; border-radius: 0;
+    }
+    body.nx2 .nx-greet h2 {
+      font-size: clamp(2.35rem, 5vw, 3.65rem); line-height: 1.04;
+      font-weight: 850; letter-spacing: -0.045em;
+    }
+    body.nx2 .nx2-tagline {
+      margin-top: 4px; font-size: clamp(1.65rem, 3.6vw, 2.55rem);
+      line-height: 1.1; font-weight: 850; letter-spacing: -0.04em; color: #eaf4ff;
+    }
+    body.nx2 .nx2-tagline em {
+      font-style: normal;
+      background: var(--nx2-grad);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+    }
+    body.nx2 .nx-greet p {
+      margin-top: 14px; font-size: 0.96rem; color: #9db4d4; font-weight: 600;
+    }
+    body.nx2 .nx-greet-row { align-items: flex-start; }
+    body.nx2 #nxHomePanel .nx-clock { display: none; }
+
+    body.nx2 .nx2-kpis {
+      order: 2; display: grid; gap: 16px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    body.nx2 .nx2-kpi {
+      position: relative; overflow: hidden; min-width: 0;
+      border-radius: 21px; padding: 22px;
+      background: var(--nx2-glass-bg); border: 1px solid transparent;
+      box-shadow: var(--nx2-shadow);
+      backdrop-filter: blur(15px) saturate(1.35); -webkit-backdrop-filter: blur(15px) saturate(1.35);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    body.nx2 .nx2-kpi:hover { transform: translateY(-3px); box-shadow: 0 26px 58px rgba(0,0,0,.55), 0 12px 36px rgba(34,190,220,.16); }
+    body.nx2 .nx2-kpi::before {
+      content: ""; position: absolute; inset: 0 0 auto; height: 3px; background: var(--nx2-grad);
+    }
+    body.nx2 .nx2-kpi::after {
+      content: ""; position: absolute; width: 150px; height: 150px; border-radius: 50%;
+      right: -62px; top: -72px; background: radial-gradient(circle, rgba(34,211,238,.24), transparent 68%);
+      pointer-events: none;
+    }
+    body.nx2 .nx2-kpi-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      color: #9db4d4; font-size: 0.72rem; font-weight: 850;
+      letter-spacing: 0.10em; text-transform: uppercase;
+    }
+    body.nx2 .nx2-kpi-ico {
+      width: 38px; height: 38px; flex: 0 0 38px; display: grid; place-items: center;
+      border-radius: 12px; background: var(--nx2-grad); color: var(--nx2-ink); font-size: 1.05rem;
+      box-shadow: 0 10px 24px rgba(34,190,220,.28);
+    }
+    body.nx2 .nx2-kpi-value {
+      margin-top: 15px; font-size: clamp(1.72rem, 2.7vw, 2.35rem);
+      line-height: 1; font-weight: 850; letter-spacing: -0.04em; white-space: nowrap;
+    }
+    body.nx2 .nx2-kpi-value.money {
+      background: linear-gradient(100deg, #fff, #bfe3ff 48%, #a7f3cf);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+    }
+    body.nx2 .nx2-kpi-sub { margin-top: 9px; color: #8fa6c6; font-size: 0.83rem; font-weight: 600; }
+
+    body.nx2 .nx2-overview {
+      order: 3; display: grid; gap: 18px; align-items: stretch;
+      grid-template-columns: minmax(0, 1.38fr) minmax(320px, 0.92fr);
+    }
+    body.nx2 .nx2-panel {
+      min-width: 0; border-radius: 22px; padding: 24px;
+      background: var(--nx2-glass-bg); border: 1px solid transparent;
+      box-shadow: var(--nx2-shadow);
+      backdrop-filter: blur(15px) saturate(1.35); -webkit-backdrop-filter: blur(15px) saturate(1.35);
+    }
+    body.nx2 .nx2-panel-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+      margin-bottom: 20px;
+    }
+    body.nx2 .nx2-panel-head h3 { font-size: 1.12rem; font-weight: 850; letter-spacing: -0.02em; }
+    body.nx2 .nx2-panel-head p { margin-top: 4px; color: #93a9c8; font-size: 0.84rem; }
+    body.nx2 .nx2-live-pill {
+      flex: 0 0 auto; padding: 6px 11px; border-radius: 999px;
+      color: #a7f3cf; background: rgba(34,229,138,.10);
+      border: 1px solid rgba(34,229,138,.30); font-size: .72rem; font-weight: 850;
+    }
+    body.nx2 .nx2-bars { display: flex; flex-direction: column; gap: 17px; }
+    body.nx2 .nx2-bar-row { min-width: 0; }
+    body.nx2 .nx2-bar-meta {
+      display: flex; justify-content: space-between; gap: 12px; margin-bottom: 8px;
+      font-size: .86rem; font-weight: 750; color: #c7d8ef;
+    }
+    body.nx2 .nx2-bar-meta strong { color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    body.nx2 .nx2-bar-track {
+      height: 13px; border-radius: 999px; overflow: hidden;
+      background: rgba(120,190,255,.11); border: 1px solid rgba(120,190,255,.14);
+    }
+    body.nx2 .nx2-bar-fill {
+      height: 100%; width: 0; border-radius: 999px; background: var(--nx2-grad);
+      box-shadow: 0 0 18px rgba(34,211,238,.55);
+      transition: width 1s cubic-bezier(.22,.9,.3,1);
+    }
+    body.nx2 .nx2-bar-fill.pdv { background: linear-gradient(90deg,#2f7bff,#22d3ee); }
+    body.nx2 .nx2-bar-fill.sucata { background: linear-gradient(90deg,#22d3ee,#22e58a); }
+    body.nx2 .nx2-bar-fill.recebido { background: linear-gradient(90deg,#10b981,#22e58a); }
+    body.nx2 .nx2-bar-fill.atraso { background: linear-gradient(90deg,#f59e0b,#ef4444); box-shadow: 0 0 18px rgba(239,68,68,.35); }
+    body.nx2 .nx2-due-card { margin: 0 !important; height: 100%; }
+    body.nx2 .nx2-due-card .card-header { margin-bottom: 16px; padding-bottom: 14px; }
+    body.nx2 .status-list { gap: 10px; }
+    body.nx2 .status-item {
+      border-radius: 15px; padding: 14px 15px;
+      background: linear-gradient(140deg, rgba(28,55,108,.55), rgba(7,18,40,.55));
+      border: 1px solid rgba(94,190,255,.16);
+    }
+
+    body.nx2 .nx2-actions { order: 4; display: flex; flex-direction: column; gap: 14px; }
+    body.nx2 .nx-next-due {
+      margin: 0; padding: 19px 21px; border-radius: 19px;
+      box-shadow: var(--nx2-shadow);
+    }
+    body.nx2 .nx-next-due strong { font-size: 1.04rem; }
+    body.nx2 .nx-shortcuts {
+      margin: 0; display: grid; gap: 14px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    body.nx2 .nx-shortcut {
+      min-height: 86px; padding: 17px; border-radius: 19px;
+      background: var(--nx2-glass-bg); border: 1px solid transparent;
+      box-shadow: var(--nx2-shadow); font-size: .94rem;
+    }
+    body.nx2 .nx-shortcut .nx-ico { width: 42px; height: 42px; flex-basis: 42px; border-radius: 13px; }
+    body.nx2 #nxCalendarPanel {
+      order: 5; border-radius: 22px; padding: 24px;
+      background: var(--nx2-glass-bg); border: 1px solid transparent; box-shadow: var(--nx2-shadow);
+    }
+    body.nx2 .nx2-systems-head { order: 6; padding: 8px 4px 0; }
+    body.nx2 .nx2-systems-head h3 { font-size: 1.25rem; font-weight: 850; letter-spacing: -0.025em; }
+    body.nx2 .nx2-systems-head p { color: #93a9c8; font-size: .88rem; margin-top: 4px; }
+    body.nx2 .modules-grid {
+      order: 7; display: grid; gap: 16px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    body.nx2 .module-card {
+      border-radius: 20px; padding: 21px; min-width: 0;
+      background: var(--nx2-glass-bg); border: 1px solid transparent; box-shadow: var(--nx2-shadow);
+    }
+    body.nx2 .module-card h3 { font-size: 1.02rem; }
+    body.nx2 .module-card p { color: #93a9c8; line-height: 1.55; }
+    body.nx2 .module-card .btn { width: 100%; }
+    body.nx2 .home-bottom-grid { display: none !important; }
+
+    /* ---------- Todas as telas no padrão do protótipo ---------- */
+    body.nx2 .kpi-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; margin-bottom: 20px;
+    }
+    body.nx2 .kpi {
+      border-radius: 20px; padding: 21px; min-width: 0;
+      background: var(--nx2-glass-bg); border: 1px solid transparent; box-shadow: var(--nx2-shadow);
+    }
+    body.nx2 .kpi::before { background: var(--nx2-grad); height: 3px; }
+    body.nx2 .kpi-num { font-size: clamp(1.55rem, 2.5vw, 2.05rem); font-weight: 850; }
+    body.nx2 .card {
+      border-radius: 22px; padding: 26px; margin-bottom: 20px; min-width: 0;
+      background: var(--nx2-glass-bg); border: 1px solid transparent; box-shadow: var(--nx2-shadow);
+      backdrop-filter: blur(15px) saturate(1.35); -webkit-backdrop-filter: blur(15px) saturate(1.35);
+    }
+    body.nx2 .card-header {
+      padding-bottom: 17px; margin-bottom: 21px;
+      border-bottom: 1px solid rgba(94,190,255,.16);
+    }
+    body.nx2 .card-header h3 { font-size: 1.18rem; font-weight: 850; letter-spacing: -0.025em; }
+    body.nx2 .card-header small { color: #93a9c8; }
+    body.nx2 .toolbar { max-width: 100%; }
+    body.nx2 .toolbar input, body.nx2 .toolbar select {
+      min-width: min(190px, 100%); flex: 1 1 170px;
+    }
+    body.nx2 label { color: #c7d8ef; font-size: .82rem; }
+    body.nx2 input, body.nx2 select, body.nx2 textarea {
+      background: rgba(2, 12, 28, 0.66); color: #f3f8ff;
+      border: 1px solid rgba(94,190,255,.24); border-radius: 12px;
+      padding: 12px 14px; box-shadow: inset 0 1px 0 rgba(255,255,255,.04);
+    }
+    body.nx2 input::placeholder, body.nx2 textarea::placeholder { color: #7188aa; }
+    body.nx2 input:focus, body.nx2 select:focus, body.nx2 textarea:focus {
+      border-color: rgba(34,229,138,.72);
+      box-shadow: 0 0 0 3px rgba(34,229,138,.16), 0 0 22px rgba(34,211,238,.12);
+    }
+    body.nx2 select option { background: #07162f; color: #f3f8ff; }
+    body.nx2 .toggle-card, body.nx2 .preview-media-box {
+      background: rgba(2,12,28,.55); border: 1px solid rgba(94,190,255,.20); border-radius: 13px;
+    }
+    body.nx2 .btn {
+      border-radius: 12px; padding: 11px 17px; font-weight: 800;
+      transition: transform .15s ease, filter .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+    body.nx2 .btn-primary {
+      background: var(--nx2-grad); color: var(--nx2-ink);
+      border: 1px solid rgba(255,255,255,.35);
+      box-shadow: 0 12px 28px rgba(34,190,220,.28);
+    }
+    body.nx2 .btn-secondary {
+      background: linear-gradient(150deg, rgba(35,66,128,.62), rgba(8,20,44,.62));
+      color: #eaf4ff; border: 1px solid rgba(94,190,255,.26);
+    }
+    body.nx2 .btn:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(1.08); }
+    body.nx2 .btn-xs { border-radius: 9px; padding: 7px 11px; font-weight: 800; }
+    body.nx2 .btn-xs-green { background: rgba(34,229,138,.13); color: #a7f3cf; border-color: rgba(34,229,138,.38); }
+    body.nx2 .btn-xs-neutral { background: rgba(94,190,255,.09); color: #c7d8ef; border-color: rgba(94,190,255,.24); }
+    body.nx2 .table-box {
+      border-radius: 17px; border: 1px solid rgba(94,190,255,.18);
+      background: rgba(2, 10, 24, 0.58); max-width: 100%;
+    }
+    body.nx2 table { font-size: .88rem; }
+    body.nx2 th {
+      padding: 14px 16px; color: #8be9ff; letter-spacing: .09em;
+      background: linear-gradient(90deg, rgba(47,123,255,.17), rgba(34,229,138,.10));
+      border-bottom: 1px solid rgba(94,190,255,.24);
+    }
+    body.nx2 td { padding: 15px 16px; border-bottom: 1px solid rgba(148,197,255,.08); }
+    body.nx2 tbody tr { transition: background .14s ease; }
+    body.nx2 tbody tr:hover { background: linear-gradient(90deg, rgba(47,123,255,.09), rgba(34,229,138,.05)); }
+    body.nx2 .badge { padding: 5px 11px; font-weight: 800; }
+    body.nx2 .badge.ok { background: rgba(34,229,138,.12); color: #a7f3cf; border-color: rgba(34,229,138,.34); }
+    body.nx2 code {
+      color: #8be9ff; background: rgba(34,211,238,.09);
+      border-color: rgba(94,190,255,.22); border-radius: 7px;
+    }
+    body.nx2 .fin-summary-bar { grid-template-columns: repeat(auto-fit, minmax(min(215px,100%), 1fr)); gap: 15px; }
+    body.nx2 .fin-box, body.nx2 .chart-box {
+      border-radius: 18px; padding: 19px;
+      background: linear-gradient(155deg, rgba(27,53,104,.58), rgba(5,15,34,.62));
+      border: 1px solid rgba(94,190,255,.19);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.06);
+    }
+    body.nx2 .fin-box strong { font-size: 1.42rem; font-weight: 850; letter-spacing: -0.03em; }
+    body.nx2 .charts-grid { grid-template-columns: repeat(auto-fit, minmax(min(340px,100%), 1fr)); }
+    body.nx2 .modal {
+      border-radius: 24px; padding: 27px;
+      background: var(--nx2-glass-bg); border: 1px solid transparent; box-shadow: 0 34px 90px rgba(0,0,0,.72);
+    }
+    body.nx2 .modal-head { border-bottom-color: rgba(94,190,255,.18); }
+    body.nx2 .toast { border-radius: 15px; box-shadow: var(--nx2-shadow); }
+    body.nx2 .form-grid { grid-template-columns: repeat(auto-fit, minmax(min(230px,100%), 1fr)); }
+
+    /* ---------- Celular sem rolagem lateral ---------- */
+    @media (max-width: 1180px) {
+      body.nx2 .nx2-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      body.nx2 .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      body.nx2 .modules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      body.nx2 .nx-shortcuts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 960px) {
+      body.nx2 .btn-mobile-menu { display: inline-flex; }
+      body.nx2 .sidebar { width: min(302px, 88vw); }
+      body.nx2 .main-stage { padding: 14px 14px 64px; }
+      body.nx2 .topbar { top: 10px; }
+      body.nx2 .nx2-overview { grid-template-columns: minmax(0, 1fr); }
+      body.nx2 .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      body.nx2 .main-stage { padding: 12px 12px 56px; }
+      body.nx2 .topbar { padding: 9px 10px; gap: 9px; }
+      body.nx2 .topbar-left { min-width: 0; }
+      body.nx2 .topbar-actions { gap: 8px; }
+      body.nx2 .nx-clock { font-size: .92rem; padding: 8px 11px; }
+      body.nx2 #btnExportarCsv { display: none; }
+      body.nx2 #nxHomePanel { padding-top: 10px; }
+      body.nx2 .nx-greet h2 { font-size: 2.15rem; }
+      body.nx2 .nx2-tagline { font-size: 1.55rem; }
+      body.nx2 .nx2-kpis { gap: 11px; }
+      body.nx2 .nx2-kpi { padding: 17px; border-radius: 18px; }
+      body.nx2 .nx2-kpi-value { font-size: 1.42rem; }
+      body.nx2 .nx2-kpi-ico { width: 32px; height: 32px; flex-basis: 32px; }
+      body.nx2 .nx2-panel, body.nx2 #nxCalendarPanel, body.nx2 .card { padding: 19px; border-radius: 19px; }
+      body.nx2 .modules-grid { grid-template-columns: minmax(0, 1fr); }
+      body.nx2 .nx-shortcut { min-height: 76px; padding: 14px; }
+      body.nx2 .toolbar input, body.nx2 .toolbar select { flex-basis: 100%; }
+      body.nx2 td, body.nx2 th { padding: 12px 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body.nx2 .nx2-bar-fill, body.nx2 .nx2-kpi, body.nx2 .nav-btn { transition: none !important; }
+      html { scroll-behavior: auto; }
+    }
+
+  </style>
+<style>
+    /* ============================================================
+       NEXUS V3 — CORREÇÕES (23/12/2026)
+       1) Menu lateral: a v2 colocou .app-shell com z-index:1,
+          criando um contexto que prendia a sidebar (z 50) atrás
+          do backdrop do menu (z 45, fora do shell). A sidebar
+          abria, mas embaixo do fundo escurecido/blur.
+       2) BR Sucatas (Lucas) como cliente externo recorrente:
+          sistema antigo/planilha, sem cadastro no Firebase.
+       ============================================================ */
+    body.nx2 .app-shell { z-index: auto; }
+    .mobile-drawer-backdrop { z-index: 990; }
+    body.nx3-menu-open { overflow: hidden; }
+    .nx3-menu-close {
+      display: none;
+      position: absolute; top: 14px; right: 14px;
+      width: 38px; height: 38px; border-radius: 12px;
+      place-items: center; cursor: pointer;
+      background: rgba(34, 211, 238, 0.10);
+      border: 1px solid rgba(94, 190, 255, 0.30);
+      color: #eaf4ff; font-size: 1rem; font-weight: 900; line-height: 1;
+      z-index: 5;
+    }
+    .nx3-menu-close:hover { background: rgba(34, 229, 138, 0.16); }
+    @media (min-width: 961px) {
+      body.nx2 .sidebar {
+        position: sticky; top: 0; height: 100vh;
+        transform: none; visibility: visible; z-index: 50;
+      }
+      .mobile-drawer-backdrop { display: none !important; }
+      body.nx2 .btn-mobile-menu { display: none !important; }
+    }
+    @media (max-width: 960px) {
+      body.nx2 .btn-mobile-menu { display: inline-flex !important; }
+      body.nx2 .sidebar {
+        position: fixed; left: 0; top: 0; bottom: 0;
+        height: 100dvh; width: min(302px, 88vw);
+        z-index: 1000;
+        transform: translateX(-105%);
+        visibility: hidden;
+        transition: transform 0.26s ease, visibility 0.26s ease;
+        box-shadow: 30px 0 70px rgba(0, 0, 0, 0.65);
+      }
+      body.nx2 .sidebar.open {
+        transform: translateX(0);
+        visibility: visible;
+      }
+      .nx3-menu-close { display: grid; }
+      .mobile-drawer-backdrop.open { display: block; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      body.nx2 .sidebar { transition: none !important; }
+    }
+
+    /* ---------- BR Sucatas: cliente externo ---------- */
+    .nx3-ext-tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 9px; border-radius: 999px; vertical-align: middle;
+      background: rgba(245, 158, 11, 0.14); color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      font-size: 0.68rem; font-weight: 850; letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+    .nx3-ext-card {
+      border-radius: 22px; padding: 22px 24px; margin-bottom: 20px;
+      background: var(--nx2-glass-bg); border: 1px solid transparent;
+      box-shadow: var(--nx2-shadow);
+      backdrop-filter: blur(15px) saturate(1.35);
+      -webkit-backdrop-filter: blur(15px) saturate(1.35);
+    }
+    .nx3-ext-head {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap;
+    }
+    .nx3-ext-head h3 { font-size: 1.12rem; font-weight: 850; letter-spacing: -0.02em; }
+    .nx3-ext-head p { margin-top: 5px; color: #93a9c8; font-size: 0.86rem; line-height: 1.55; }
+    .nx3-ext-meta {
+      display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px;
+    }
+    .nx3-ext-meta span {
+      padding: 8px 13px; border-radius: 999px; font-size: 0.82rem; font-weight: 750;
+      background: rgba(2, 12, 28, 0.58); border: 1px solid rgba(94, 190, 255, 0.20);
+      color: #c7d8ef; font-variant-numeric: tabular-nums;
+    }
+    .nx3-ext-meta strong { color: #fff; }
+    .nx3-ext-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 17px; }
+    .nx3-cobrar-btn {
+      flex: 0 0 auto; align-self: center;
+      padding: 8px 14px; border-radius: 10px; cursor: pointer;
+      background: linear-gradient(120deg, #2f7bff, #22d3ee 52%, #22e58a);
+      color: #02131f; border: 1px solid rgba(255,255,255,.35);
+      font-weight: 850; font-size: 0.82rem;
+      box-shadow: 0 10px 24px rgba(34,190,220,.28);
+    }
+    .nx3-cobrar-btn:hover { filter: brightness(1.09); }
+    .nx3-revenue-note {
+      margin-top: 17px; padding: 13px 15px; border-radius: 14px;
+      background: rgba(2, 12, 28, 0.58); border: 1px solid rgba(94, 190, 255, 0.18);
+      color: #9db4d4; font-size: 0.85rem; line-height: 1.6;
+    }
+    .nx3-revenue-note strong { color: #fff; }
+    .nx3-bar-ext { background: linear-gradient(90deg, #f59e0b, #22e58a) !important; }
+    .nx-next-due .nx3-ext-tag { margin-left: 8px; }
+
+    /* ---------- Modal de cobrança do cliente externo ---------- */
+    #nx3Modal {
+      position: fixed; inset: 0; z-index: 10050;
+      display: grid; place-items: center; padding: 18px;
+      background: rgba(1, 4, 12, 0.72);
+      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    }
+    #nx3Modal[hidden] { display: none !important; }
+    .nx3-modal-box {
+      width: min(560px, 100%); max-height: calc(100dvh - 36px); overflow-y: auto;
+      border-radius: 24px; padding: 26px;
+      background: var(--nx2-glass-bg); border: 1px solid transparent;
+      box-shadow: 0 34px 90px rgba(0,0,0,.75);
+      color: #f3f8ff;
+    }
+    .nx3-modal-head {
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+      padding-bottom: 15px; margin-bottom: 17px;
+      border-bottom: 1px solid rgba(94,190,255,.16);
+    }
+    .nx3-modal-head h3 { font-size: 1.18rem; font-weight: 850; }
+    .nx3-modal-head p { margin-top: 4px; color: #93a9c8; font-size: 0.86rem; line-height: 1.5; }
+    .nx3-modal-close {
+      flex: 0 0 38px; width: 38px; height: 38px; border-radius: 12px; cursor: pointer;
+      background: rgba(34,211,238,.10); border: 1px solid rgba(94,190,255,.30);
+      color: #eaf4ff; font-weight: 900;
+    }
+    .nx3-modal-box label { display: block; margin: 15px 0 7px; color: #c7d8ef; font-size: 0.82rem; font-weight: 750; }
+    .nx3-modal-box textarea, .nx3-modal-box input {
+      width: 100%; box-sizing: border-box;
+      background: rgba(2,12,28,.66); color: #f3f8ff;
+      border: 1px solid rgba(94,190,255,.24); border-radius: 12px;
+      padding: 12px 14px; font: inherit; font-size: 0.92rem; line-height: 1.55;
+    }
+    .nx3-modal-box textarea { min-height: 118px; resize: vertical; }
+    .nx3-modal-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+    .nx3-modal-actions .btn { flex: 1 1 160px; }
+    .nx3-modal-error { display: none; margin-top: 11px; color: #fca5a5; font-size: 0.85rem; font-weight: 700; }
+    .nx3-modal-ok { display: none; margin-top: 11px; color: #a7f3cf; font-size: 0.85rem; font-weight: 700; }
+
   </style>
 </head>
 <body>
@@ -4327,5 +5233,1648 @@
     window.aplicarBloqueioTelaImediato = aplicarBloqueioTelaImediato;
 
   </script>
+<script>
+    /* ============================================================
+       NEXUS PREMIUM (22/12/2026) — camada aditiva
+       Abertura com logo, voz de boas-vindas, saudação/relógio,
+       alerta + atalhos, calendário, sininho e contadores animados.
+       Lê apenas o que o painel já mostra na tela e usa as funções
+       existentes (mudarAba, cobrarWhatsApp via botões da tabela).
+       Nenhuma função, coleção ou dado existente é alterado.
+       Se algo aqui falhar, o painel continua acessível.
+       ============================================================ */
+    (function () {
+      "use strict";
+      var REDUCED = false;
+      try { REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { REDUCED = false; }
+      var bootAt = Date.now();
+      var soundOn = true;
+      try { soundOn = localStorage.getItem("nxSomBoasVindas") !== "off"; } catch (e) { soundOn = true; }
+      var voiceStarted = false;
+      var voicePendingAt = 0;
+      var events = [];
+      var eventsSig = "";
+      var calCursor = new Date(); calCursor.setDate(1);
+      var calUserNav = false;
+      var splashTimer = null;
+      var splashRaf = null;
+
+      function $(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+      }
+      function greetingWord(d) {
+        var h = (d || new Date()).getHours();
+        if (h >= 5 && h < 12) return "Bom dia";
+        if (h >= 12 && h < 18) return "Boa tarde";
+        return "Boa noite";
+      }
+      function startOfDay(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+      function diffDays(a, b) { return Math.round((startOfDay(a) - startOfDay(b)) / 86400000); }
+      function fmtBR(d) {
+        return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+      }
+
+      /* ---------------- Fundo de circuitos ---------------- */
+      function injectCircuits() {
+        if ($("nxCircuits")) return;
+        var div = document.createElement("div");
+        div.id = "nxCircuits";
+        div.setAttribute("aria-hidden", "true");
+        var wires = [
+          "M-20 120 H320 L400 200 H760 L840 120 H1460",
+          "M-20 760 H260 L340 680 H720 L800 760 H1460",
+          "M180 -20 V240 L260 320 V620 L180 700 V920",
+          "M1260 -20 V200 L1180 280 V560 L1260 640 V920",
+          "M-20 450 H420 L500 370 H940 L1020 450 H1460"
+        ];
+        var nodes = [[320,120],[760,200],[260,760],[720,680],[180,320],[1260,280],[420,450],[940,370]]
+          .map(function (p) { return '<circle class="nx-node" cx="' + p[0] + '" cy="' + p[1] + '" r="3.5"/>'; }).join("");
+        div.innerHTML =
+          '<svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">' +
+          '<defs><linearGradient id="nxCircuitGrad" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0" stop-color="#2f7bff"/><stop offset="0.5" stop-color="#22d3ee"/><stop offset="1" stop-color="#22e58a"/>' +
+          "</linearGradient></defs>" +
+          wires.map(function (d) { return '<path class="nx-wire" d="' + d + '"/>'; }).join("") +
+          wires.slice(0, 3).map(function (d, i) { return '<path class="nx-pulse p' + (i + 1) + '" d="' + d + '"/>'; }).join("") +
+          nodes + "</svg>";
+        document.body.insertBefore(div, document.body.firstChild);
+      }
+
+      /* ---------------- Voz de boas-vindas ---------------- */
+      function setSeal(state, text) {
+        var seal = $("nxSoundSeal");
+        if (!seal) return;
+        seal.className = "nx-sound-seal" + (state === "speaking" ? " speaking" : "");
+        var label = seal.querySelector(".nx-seal-text");
+        if (label) label.textContent = text;
+      }
+      function pickVoice() {
+        try {
+          var voices = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+          var pt = voices.filter(function (v) { return /^pt[-_]/i.test(v.lang || ""); });
+          var female = /(maria|francisca|luciana|camila|vit[óo]ria|fernanda|helena|joana|female|feminina)/i;
+          return pt.find(function (v) { return female.test(v.name); }) ||
+                 pt.find(function (v) { return /pt[-_]BR/i.test(v.lang); }) ||
+                 pt[0] || null;
+        } catch (e) { return null; }
+      }
+      function chime() {
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          var ctx = chime._ctx || (chime._ctx = new AC());
+          if (ctx.state === "suspended") { ctx.resume(); }
+          if (ctx.state !== "running") return;
+          [880, 1318].forEach(function (freq, i) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = "sine"; osc.frequency.value = freq;
+            var t = ctx.currentTime + i * 0.16;
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.exponentialRampToValueAtTime(0.055, t + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);
+            osc.connect(gain); gain.connect(ctx.destination);
+            osc.start(t); osc.stop(t + 0.45);
+          });
+        } catch (e) { /* som é opcional */ }
+      }
+      function speakWelcome(force, fromGesture) {
+        if (!soundOn) { setSeal("off", "Som de boas-vindas desligado"); return; }
+        if (!("speechSynthesis" in window)) { setSeal("off", "Voz não suportada neste navegador"); return; }
+        if (voiceStarted && !force) return;
+        if (voicePendingAt && !force && !fromGesture) return;
+        try {
+          speechSynthesis.cancel();
+          chime();
+          var utter = new SpeechSynthesisUtterance(greetingWord() + ", Leandro. Bem-vindo ao painel Nexus Automações.");
+          utter.lang = "pt-BR"; utter.rate = 0.98; utter.pitch = 1.05;
+          var voice = pickVoice();
+          if (voice) utter.voice = voice;
+          voicePendingAt = Date.now();
+          utter.onstart = function () {
+            voiceStarted = true; voicePendingAt = 0;
+            setSeal("speaking", "Som de boas-vindas ativado");
+          };
+          utter.onend = function () { voicePendingAt = 0; setSeal("on", "Som de boas-vindas ativado"); };
+          utter.onerror = function () {
+            voicePendingAt = 0;
+            if (!voiceStarted) setSeal("waiting", "Toque na tela para ouvir as boas-vindas");
+          };
+          setSeal("waiting", "Som de boas-vindas ativado");
+          speechSynthesis.speak(utter);
+          /* Se o navegador barrar o autoplay, o selo avisa e o
+             primeiro clique/toque dispara a voz (listener abaixo). */
+          setTimeout(function () {
+            if (!voiceStarted && voicePendingAt) setSeal("waiting", "Toque na tela para ouvir as boas-vindas");
+          }, 1400);
+        } catch (e) { setSeal("waiting", "Toque na tela para ouvir as boas-vindas"); }
+      }
+      ["pointerdown", "touchstart", "keydown"].forEach(function (evt) {
+        document.addEventListener(evt, function (ev) {
+          if (ev.target && ev.target.closest && ev.target.closest("#nxSoundBtn")) return;
+          if (soundOn && !voiceStarted && Date.now() - bootAt < 90000) speakWelcome(false, true);
+        }, { capture: true, passive: true });
+      });
+      if ("speechSynthesis" in window) {
+        try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = function () {}; } catch (e) {}
+      }
+
+      /* ---------------- Tela de abertura ---------------- */
+      function splashHTML() {
+        var particles = "";
+        for (var i = 0; i < 26; i++) {
+          var size = 4 + Math.random() * 9;
+          particles += '<span class="nx-particle" style="left:' + (Math.random() * 100).toFixed(1) +
+            "%;top:" + (55 + Math.random() * 45).toFixed(1) + "%;width:" + size.toFixed(0) +
+            "px;height:" + size.toFixed(0) + "px;animation-duration:" + (3.4 + Math.random() * 3.4).toFixed(1) +
+            "s;animation-delay:" + (-Math.random() * 4).toFixed(1) + 's"></span>';
+        }
+        return particles +
+          '<div class="nx-splash-inner">' +
+            '<div class="nx-splash-logo"><svg viewBox="0 0 260 140" role="img" aria-label="Logo Nexus">' +
+              '<defs><linearGradient id="nxInfGrad" x1="0" y1="0" x2="1" y2="0">' +
+              '<stop offset="0" stop-color="#2f7bff"/><stop offset="0.5" stop-color="#22d3ee"/><stop offset="1" stop-color="#22e58a"/>' +
+              "</linearGradient></defs>" +
+              '<path class="nx-inf-glow" d="M130 70 C110 40 82 28 62 42 C42 56 42 84 62 98 C82 112 110 100 130 70 C150 40 178 28 198 42 C218 56 218 84 198 98 C178 112 150 100 130 70 Z"/>' +
+              '<path class="nx-inf-path" pathLength="100" d="M130 70 C110 40 82 28 62 42 C42 56 42 84 62 98 C82 112 110 100 130 70 C150 40 178 28 198 42 C218 56 218 84 198 98 C178 112 150 100 130 70 Z"/>' +
+            "</svg></div>" +
+            '<div class="nx-splash-name"><span>N</span><span>E</span><span>X</span><span>U</span><span>S</span></div>' +
+            '<div class="nx-splash-sub">Automações</div>' +
+            '<div class="nx-splash-barwrap">' +
+              '<div class="nx-splash-track"><div class="nx-splash-bar" id="nxSplashBar"></div></div>' +
+              '<div class="nx-splash-status"><span id="nxSplashStage">Conectando ao painel…</span><span class="nx-splash-pct" id="nxSplashPct">0%</span></div>' +
+            "</div>" +
+            '<div class="nx-sound-seal" id="nxSoundSeal"><span class="nx-sound-bars"><i></i><i></i><i></i><i></i></span><span class="nx-seal-text">Som de boas-vindas ativado</span></div>' +
+            '<div class="nx-splash-hint">Toque na tela para entrar agora</div>' +
+          "</div>";
+      }
+      var STAGES = [
+        [0, "Conectando ao painel…"], [28, "Carregando clientes…"],
+        [55, "Conferindo vencimentos…"], [82, "Atualizando o financeiro…"], [100, "Tudo pronto"]
+      ];
+      function finishSplash(splash) {
+        if (!splash || splash.classList.contains("nx-leaving")) return;
+        if (splashRaf) cancelAnimationFrame(splashRaf);
+        if (splashTimer) clearTimeout(splashTimer);
+        splash.classList.add("nx-leaving");
+        setTimeout(function () { if (splash.parentNode) splash.remove(); }, 650);
+      }
+      function runSplash(speak) {
+        var old = $("nxSplash");
+        if (old) old.remove();
+        var splash = document.createElement("div");
+        splash.id = "nxSplash";
+        splash.setAttribute("role", "button");
+        splash.setAttribute("aria-label", "Abertura Nexus. Toque para entrar.");
+        splash.innerHTML = splashHTML();
+        document.body.appendChild(splash);
+        splash.addEventListener("click", function () { finishSplash(splash); });
+        /* Trava de segurança: nunca segura o painel. */
+        splashTimer = setTimeout(function () { finishSplash(splash); }, REDUCED ? 1600 : 7000);
+        if (speak) speakWelcome(false, false);
+        if (!soundOn) setSeal("off", "Som de boas-vindas desligado");
+
+        var bar = $("nxSplashBar"), pct = $("nxSplashPct"), stage = $("nxSplashStage");
+        var duration = REDUCED ? 650 : 5000;
+        var started = performance.now();
+        function frame(now) {
+          var t = Math.min(1, (now - started) / duration);
+          /* Curva com pausas leves em cada etapa, cara de carregamento real. */
+          var p = REDUCED ? t * 100 : Math.min(100, (t * 100) + Math.sin(t * Math.PI * 4) * 2.2 * (1 - t));
+          if (t >= 1) p = 100;
+          if (bar) bar.style.width = p.toFixed(1) + "%";
+          if (pct) pct.textContent = Math.round(p) + "%";
+          var label = STAGES[0][1];
+          STAGES.forEach(function (s) { if (p >= s[0]) label = s[1]; });
+          if (stage && stage.textContent !== label) stage.textContent = label;
+          if (t < 1) { splashRaf = requestAnimationFrame(frame); return; }
+          splash.classList.add("nx-ready");
+          splashTimer = setTimeout(function () { finishSplash(splash); }, REDUCED ? 80 : 450);
+        }
+        splashRaf = requestAnimationFrame(frame);
+      }
+
+      /* ---------------- Saudação, alerta e atalhos ---------------- */
+      function injectHomePanels() {
+        var home = $("homePage");
+        if (!home || $("nxHomePanel")) return;
+        var panel = document.createElement("section");
+        panel.className = "nx-home-panel";
+        panel.id = "nxHomePanel";
+        panel.innerHTML =
+          '<div class="nx-greet-row"><div class="nx-greet">' +
+            '<h2 id="nxGreeting">Olá, Leandro.</h2><p id="nxDateLine"></p></div>' +
+            '<div class="nx-clock" id="nxClock" aria-label="Relógio">--:--:--</div></div>' +
+          '<div class="nx-next-due" id="nxNextDue"><div><strong>Carregando vencimentos…</strong>' +
+            "<span>Conferindo os sistemas cadastrados no painel.</span></div></div>" +
+          '<div class="nx-shortcuts">' +
+            '<button type="button" class="nx-shortcut" id="nxScCobrar"><span class="nx-ico">💬</span><span>Cobrar no WhatsApp<small id="nxScCobrarSub">Próximo vencimento</small></span></button>' +
+            '<button type="button" class="nx-shortcut" id="nxScCadastrar"><span class="nx-ico">＋</span><span>Cadastrar cliente<small>Oficina, PDV ou SucataFlow</small></span></button>' +
+            '<button type="button" class="nx-shortcut" id="nxScBaixa"><span class="nx-ico">✓</span><span>Dar baixa<small>Registrar pagamento</small></span></button>' +
+            '<button type="button" class="nx-shortcut" id="nxScCalendario"><span class="nx-ico">📅</span><span>Calendário<small>Vencimentos do mês</small></span></button>' +
+          "</div>";
+        home.insertBefore(panel, home.firstChild);
+
+        var cal = document.createElement("section");
+        cal.className = "nx-home-panel";
+        cal.id = "nxCalendarPanel";
+        cal.innerHTML =
+          '<div class="nx-cal-head"><div><h3>📅 Calendário de Vencimentos</h3>' +
+            "<small>Vencimentos reais do painel e lembretes de cobrança 3 dias antes.</small></div>" +
+            '<div class="nx-cal-nav"><button type="button" class="nx-cal-btn" id="nxCalPrev" aria-label="Mês anterior">‹</button>' +
+            '<strong id="nxCalTitle"></strong>' +
+            '<button type="button" class="nx-cal-btn" id="nxCalNext" aria-label="Próximo mês">›</button>' +
+            '<button type="button" class="nx-cal-btn" id="nxCalToday">Hoje</button></div></div>' +
+          '<div class="nx-cal-grid" id="nxCalGrid"></div>' +
+          '<div class="nx-legend"><span><i style="background:#22d3ee"></i>Vencimento</span>' +
+            '<span><i style="background:#f59e0b"></i>Lembrete de cobrança (3 dias antes)</span>' +
+            '<span><i style="background:#ef4444"></i>Vencido</span></div>' +
+          '<div class="nx-cal-events" id="nxCalEvents"></div>';
+        panel.insertAdjacentElement("afterend", cal);
+
+        $("nxCalPrev").addEventListener("click", function () { calUserNav = true; calCursor.setMonth(calCursor.getMonth() - 1); renderCalendar(); });
+        $("nxCalNext").addEventListener("click", function () { calUserNav = true; calCursor.setMonth(calCursor.getMonth() + 1); renderCalendar(); });
+        $("nxCalToday").addEventListener("click", function () { calUserNav = true; calCursor = new Date(); calCursor.setDate(1); renderCalendar(); });
+        $("nxScCalendario").addEventListener("click", function () {
+          cal.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" });
+        });
+        $("nxScCadastrar").addEventListener("click", function () {
+          if (window.mudarAba) window.mudarAba("clientes");
+          setTimeout(function () {
+            var form = $("clientForm") || $("formNovoCliente");
+            if (form) form.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" });
+            var nome = $("nome");
+            if (nome) nome.focus({ preventScroll: true });
+          }, 120);
+        });
+        $("nxScCobrar").addEventListener("click", function () {
+          var ev = nextEvent();
+          if (ev && ev.btn) { ev.btn.click(); return; }
+          if (window.mudarAba) window.mudarAba("vencimentos");
+        });
+        $("nxScBaixa").addEventListener("click", function () {
+          var ev = nextEvent();
+          if (window.mudarAba) window.mudarAba("financeiro");
+          setTimeout(function () {
+            var row = ev ? findRow("financeiroTbody", ev.name) : null;
+            if (!row && ev) {
+              if (window.mudarAba) window.mudarAba("vencimentos");
+              row = findRow("vencimentosTbody", ev.name);
+            }
+            if (row) {
+              row.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" });
+              var old = row.style.outline;
+              row.style.outline = "2px solid rgba(34,229,138,0.8)";
+              setTimeout(function () { row.style.outline = old; }, 2600);
+            }
+          }, 160);
+        });
+        updateClock();
+        setInterval(updateClock, 1000);
+      }
+      function findRow(tbodyId, name) {
+        var tbody = $(tbodyId);
+        if (!tbody || !name) return null;
+        return Array.prototype.find.call(tbody.rows, function (r) {
+          return r.textContent.toLowerCase().includes(String(name).toLowerCase());
+        }) || null;
+      }
+      function updateClock() {
+        var now = new Date();
+        var greet = $("nxGreeting"), dateLine = $("nxDateLine"), clock = $("nxClock");
+        if (greet) greet.textContent = greetingWord(now) + ", Leandro.";
+        if (dateLine) dateLine.textContent = now.toLocaleDateString("pt-BR", {
+          weekday: "long", day: "numeric", month: "long", year: "numeric"
+        }) + " · Limeira – SP";
+        if (clock) clock.textContent = now.toLocaleTimeString("pt-BR", { hour12: false });
+      }
+
+      /* ---------------- Dados: lê a tabela de vencimentos ---------------- */
+      function parseRows(tbody) {
+        var out = [];
+        if (!tbody) return out;
+        Array.prototype.forEach.call(tbody.rows, function (row) {
+          var cells = row.cells;
+          if (!cells || cells.length < 3) return;
+          var dateText = (cells[2].textContent || "").trim();
+          var m = dateText.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+          if (!m) return;
+          var due = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+          var name = ((cells[0].querySelector("div") || cells[0]).textContent || "").trim();
+          var system = ((cells[1].querySelector("div") || cells[1]).textContent || "").trim();
+          var strong = cells[1].querySelector("strong");
+          var value = strong ? strong.textContent.trim() : "";
+          var status = cells[4] ? cells[4].textContent.trim() : "";
+          var btn = Array.prototype.find.call(row.querySelectorAll("button"), function (b) {
+            return /whatsapp/i.test(b.textContent);
+          });
+          out.push({
+            name: name, system: system, value: value, due: due, status: status,
+            btn: btn ? btn.cloneNode(true) : null
+          });
+        });
+        return out;
+      }
+      function collectEvents() {
+        var tbody = $("vencimentosTbody");
+        var filtro = $("filtroVencimento"), busca = $("buscaVencimento");
+        if (!tbody) return [];
+        var list;
+        if (filtro && (filtro.value !== "todos" || (busca && busca.value))) {
+          /* Lê todos os sistemas sem mudar o filtro do usuário:
+             troca, lê e restaura na mesma hora (sem piscar a tela). */
+          var oldFiltro = filtro.value, oldBusca = busca ? busca.value : "";
+          try {
+            filtro.value = "todos";
+            if (busca) busca.value = "";
+            filtro.dispatchEvent(new Event("change", { bubbles: true }));
+            list = parseRows(tbody);
+          } finally {
+            filtro.value = oldFiltro;
+            if (busca) busca.value = oldBusca;
+            filtro.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        } else {
+          list = parseRows(tbody);
+        }
+        var seen = {};
+        return list.filter(function (ev) {
+          var key = ev.name + "|" + ev.system + "|" + ev.due.getTime();
+          if (seen[key]) return false;
+          seen[key] = true;
+          return true;
+        }).sort(function (a, b) { return a.due - b.due; });
+      }
+      function nextEvent() {
+        if (!events.length) return null;
+        var today = startOfDay(new Date());
+        var overdue = events.filter(function (e) { return e.due < today; });
+        if (overdue.length) return overdue[0];
+        return events.find(function (e) { return e.due >= today; }) || events[events.length - 1];
+      }
+      function daysLabel(days) {
+        if (days < 0) return "Vencido há " + Math.abs(days) + (Math.abs(days) === 1 ? " dia" : " dias");
+        if (days === 0) return "Vence hoje";
+        if (days === 1) return "Vence amanhã";
+        return "Faltam " + days + " dias";
+      }
+      function renderNextDue() {
+        var box = $("nxNextDue"), sub = $("nxScCobrarSub");
+        if (!box) return;
+        var ev = nextEvent();
+        if (!ev) {
+          box.className = "nx-next-due ok";
+          box.innerHTML = "<div><strong>Nenhum vencimento carregado ainda</strong>" +
+            "<span>Assim que os clientes sincronizarem, o próximo vencimento aparece aqui.</span></div>";
+          if (sub) sub.textContent = "Próximo vencimento";
+          return;
+        }
+        var days = diffDays(ev.due, new Date());
+        box.className = "nx-next-due" + (days > 5 ? " ok" : "");
+        box.innerHTML = "<div><strong>⏰ Próximo vencimento: " + esc(ev.system || ev.name) + "</strong>" +
+          "<span>" + esc(ev.name) + " · " + fmtBR(ev.due) + (ev.value ? " · " + esc(ev.value) : "") + "</span></div>" +
+          '<span class="nx-next-badge">' + esc(daysLabel(days)) + "</span>";
+        if (sub) sub.textContent = (ev.name || "Cliente") + " · " + fmtBR(ev.due);
+      }
+
+      /* ---------------- Calendário ---------------- */
+      function renderCalendar() {
+        var grid = $("nxCalGrid"), title = $("nxCalTitle"), listEl = $("nxCalEvents");
+        if (!grid || !title || !listEl) return;
+        var year = calCursor.getFullYear(), month = calCursor.getMonth();
+        title.textContent = calCursor.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+        var first = new Date(year, month, 1);
+        var start = new Date(year, month, 1 - first.getDay());
+        var today = startOfDay(new Date());
+        var html = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]
+          .map(function (d) { return '<div class="nx-cal-dow">' + d + "</div>"; }).join("");
+        for (var i = 0; i < 42; i++) {
+          var day = new Date(start); day.setDate(start.getDate() + i);
+          var dots = "";
+          events.forEach(function (ev) {
+            var remind = new Date(ev.due); remind.setDate(remind.getDate() - 3);
+            if (startOfDay(remind).getTime() === startOfDay(day).getTime()) dots += '<span class="nx-dot remind"></span>';
+            if (startOfDay(ev.due).getTime() === startOfDay(day).getTime()) {
+              dots += '<span class="nx-dot' + (ev.due < today ? " overdue" : "") + '"></span>';
+            }
+          });
+          html += '<div class="nx-cal-day' + (day.getMonth() !== month ? " out" : "") +
+            (startOfDay(day).getTime() === today.getTime() ? " today" : "") + '">' +
+            day.getDate() + (dots ? '<div class="nx-cal-dots">' + dots + "</div>" : "") + "</div>";
+        }
+        grid.innerHTML = html;
+
+        var monthEvents = [];
+        events.forEach(function (ev) {
+          var remind = new Date(ev.due); remind.setDate(remind.getDate() - 3);
+          if (remind.getFullYear() === year && remind.getMonth() === month) {
+            monthEvents.push({ date: remind, kind: "Lembrete de cobrança", ev: ev });
+          }
+          if (ev.due.getFullYear() === year && ev.due.getMonth() === month) {
+            monthEvents.push({ date: ev.due, kind: "Vencimento", ev: ev });
+          }
+        });
+        monthEvents.sort(function (a, b) { return a.date - b.date; });
+        listEl.innerHTML = monthEvents.length ? monthEvents.map(function (item) {
+          return '<div class="nx-cal-event"><div><strong>' + esc(item.kind) + " · " + esc(item.ev.system || item.ev.name) + "</strong>" +
+            "<span> " + esc(item.ev.name) + (item.ev.value ? " · " + esc(item.ev.value) : "") + "</span></div>" +
+            "<span>" + fmtBR(item.date) + "</span></div>";
+        }).join("") : '<div class="nx-cal-event"><span>Nenhum vencimento ou lembrete neste mês.</span></div>';
+      }
+
+      /* ---------------- Sininho de notificações ---------------- */
+      function injectTopButtons() {
+        var actions = document.querySelector(".topbar-actions");
+        if (!actions || $("nxBellBtn")) return;
+        var soundBtn = document.createElement("button");
+        soundBtn.type = "button"; soundBtn.id = "nxSoundBtn"; soundBtn.className = "nx-top-btn";
+        soundBtn.title = "Som de boas-vindas";
+        soundBtn.setAttribute("aria-label", "Ligar ou desligar o som de boas-vindas");
+        var bellBtn = document.createElement("button");
+        bellBtn.type = "button"; bellBtn.id = "nxBellBtn"; bellBtn.className = "nx-top-btn";
+        bellBtn.title = "Notificações de vencimento";
+        bellBtn.setAttribute("aria-label", "Notificações de vencimento");
+        bellBtn.innerHTML = "🔔" + '<span class="nx-bell-badge" id="nxBellBadge" hidden>0</span>';
+        actions.insertBefore(bellBtn, actions.firstChild);
+        actions.insertBefore(soundBtn, actions.firstChild);
+        updateSoundBtn();
+
+        var panel = document.createElement("div");
+        panel.id = "nxBellPanel"; panel.hidden = true;
+        panel.innerHTML = "<h3>🔔 Notificações</h3><p>Lembretes de cobrança 3 dias antes e vencimentos próximos.</p>" +
+          '<div id="nxBellList"></div>';
+        document.body.appendChild(panel);
+
+        soundBtn.addEventListener("click", function () {
+          soundOn = !soundOn;
+          try { localStorage.setItem("nxSomBoasVindas", soundOn ? "on" : "off"); } catch (e) {}
+          updateSoundBtn();
+          if (!soundOn) {
+            try { speechSynthesis.cancel(); } catch (e) {}
+            voiceStarted = false; voicePendingAt = 0;
+            setSeal("off", "Som de boas-vindas desligado");
+          } else {
+            voiceStarted = false;
+            speakWelcome(true, true);
+          }
+        });
+        bellBtn.addEventListener("click", function (ev) {
+          ev.stopPropagation();
+          panel.hidden = !panel.hidden;
+          if (!panel.hidden) renderBell();
+        });
+        document.addEventListener("click", function (ev) {
+          if (!panel.hidden && !panel.contains(ev.target)) panel.hidden = true;
+        });
+      }
+      function updateSoundBtn() {
+        var btn = $("nxSoundBtn");
+        if (!btn) return;
+        btn.textContent = soundOn ? "🔊" : "🔇";
+        btn.classList.toggle("off", !soundOn);
+      }
+      function notifications() {
+        var today = startOfDay(new Date());
+        var limit = new Date(today); limit.setDate(limit.getDate() + 30);
+        var items = [];
+        events.forEach(function (ev) {
+          if (ev.due > limit) return;
+          var remind = new Date(ev.due); remind.setDate(remind.getDate() - 3);
+          var days = diffDays(ev.due, today);
+          if (remind <= today && ev.due >= today) {
+            items.push({ date: remind, ev: ev, days: days, title: "Hora de cobrar: " + (ev.system || ev.name),
+              text: ev.name + " vence em " + fmtBR(ev.due) + (ev.value ? " · " + ev.value : "") + " (" + daysLabel(days).toLowerCase() + ")" });
+          } else if (ev.due < today) {
+            items.push({ date: ev.due, ev: ev, days: days, title: "Vencido: " + (ev.system || ev.name),
+              text: ev.name + " venceu em " + fmtBR(ev.due) + (ev.value ? " · " + ev.value : "") });
+          } else {
+            items.push({ date: remind, ev: ev, days: days, title: "Lembrete em " + fmtBR(remind) + ": " + (ev.system || ev.name),
+              text: ev.name + " vence em " + fmtBR(ev.due) + (ev.value ? " · " + ev.value : "") });
+          }
+        });
+        return items.sort(function (a, b) { return a.date - b.date; });
+      }
+      function renderBell() {
+        var listEl = $("nxBellList"), badge = $("nxBellBadge");
+        var items = notifications();
+        var urgent = items.filter(function (i) { return i.days <= 7; }).length;
+        if (badge) { badge.textContent = String(urgent); badge.hidden = urgent === 0; }
+        if (!listEl) return;
+        listEl.innerHTML = items.length ? items.map(function (item, idx) {
+          return '<div class="nx-notif"><div><strong>' + esc(item.title) + "</strong><span>" + esc(item.text) + "</span></div>" +
+            (item.ev.btn ? '<button type="button" data-nx-notif="' + idx + '">Cobrar</button>' : "") + "</div>";
+        }).join("") : '<div class="nx-notif"><div><strong>Tudo em dia 🎉</strong><span>Nenhum vencimento nos próximos 30 dias.</span></div></div>';
+        listEl.querySelectorAll("[data-nx-notif]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var item = items[Number(btn.getAttribute("data-nx-notif"))];
+            if (item && item.ev.btn) item.ev.btn.click();
+          });
+        });
+      }
+
+      /* ---------------- Contadores animados ---------------- */
+      var counterState = new WeakMap();
+      function parseNum(text) {
+        if (!/\d/.test(text || "")) return null;
+        var clean = String(text).replace(/[^\d,.-]/g, "");
+        if (clean.includes(",")) clean = clean.replace(/\./g, "").replace(",", ".");
+        var n = Number(clean);
+        return isFinite(n) ? n : null;
+      }
+      function formatLike(sample, value) {
+        if (/R\$/.test(sample)) {
+          return value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+        }
+        return String(Math.round(value));
+      }
+      function animateCounter(el, fromZero) {
+        if (!el || REDUCED) return;
+        var targetText = el.textContent.trim();
+        var target = parseNum(targetText);
+        if (target === null) return;
+        var st = counterState.get(el) || {};
+        if (st.animating && st.targetText === targetText && !fromZero) return;
+        var from = fromZero ? 0 : (typeof st.displayed === "number" ? st.displayed : 0);
+        if (from === target && !fromZero) { st.displayed = target; counterState.set(el, st); return; }
+        if (st.raf) cancelAnimationFrame(st.raf);
+        st.animating = true; st.targetText = targetText;
+        counterState.set(el, st);
+        var started = performance.now(), duration = 850;
+        function frame(now) {
+          var t = Math.min(1, (now - started) / duration);
+          var eased = 1 - Math.pow(1 - t, 3);
+          var value = from + (target - from) * eased;
+          st.displayed = value;
+          st.last = t >= 1 ? targetText : formatLike(targetText, value);
+          el.textContent = st.last;
+          if (t < 1) { st.raf = requestAnimationFrame(frame); return; }
+          st.animating = false; st.displayed = target;
+        }
+        st.raf = requestAnimationFrame(frame);
+      }
+      var COUNTER_IDS = ["kpiOnline", "kpiAtivos", "kpiTotal", "kpiOficinas", "kpiVenc", "kpiMrr",
+        "finMrr", "finPrevisto", "finRecebido", "finPdvMensal", "finSucataMensal", "finVencido", "finProximo",
+        "homeCountClientes", "homeCountVenc", "homeCountOficinas", "homeCountPdv", "homeCountSucata", "homePillMrr"];
+      function watchCounters() {
+        COUNTER_IDS.forEach(function (id) {
+          var el = $(id);
+          if (!el) return;
+          new MutationObserver(function () {
+            var st = counterState.get(el);
+            if (st && st.animating && el.textContent.trim() === st.last) return;
+            animateCounter(el, false);
+          }).observe(el, { childList: true, characterData: true, subtree: true });
+        });
+        document.querySelectorAll(".nav-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            setTimeout(function () {
+              COUNTER_IDS.forEach(function (id) {
+                var el = $(id);
+                if (el && el.offsetParent !== null) animateCounter(el, true);
+              });
+              ["chartReceitas", "chartVencimentos"].forEach(function (id) {
+                var canvas = $(id);
+                if (!canvas || canvas.offsetParent === null) return;
+                canvas.classList.remove("nx-chart-anim");
+                void canvas.offsetWidth;
+                canvas.classList.add("nx-chart-anim");
+              });
+            }, 90);
+          });
+        });
+      }
+
+      /* ---------------- Atualização dos dados exibidos ---------------- */
+      function refreshData() {
+        var list = collectEvents();
+        var sig = list.map(function (e) { return e.name + e.system + e.due.getTime() + e.value; }).join("|");
+        if (sig === eventsSig) return;
+        var firstLoad = eventsSig === "";
+        events = list; eventsSig = sig;
+        if (firstLoad && !calUserNav && events.length) {
+          var now = new Date();
+          var hasThisMonth = events.some(function (e) {
+            return e.due.getFullYear() === now.getFullYear() && e.due.getMonth() === now.getMonth();
+          });
+          var upcoming = events.find(function (e) { return e.due >= startOfDay(now); });
+          if (!hasThisMonth && upcoming) {
+            calCursor = new Date(upcoming.due.getFullYear(), upcoming.due.getMonth(), 1);
+          }
+        }
+        renderNextDue();
+        renderCalendar();
+        renderBell();
+      }
+
+      /* ---------------- Inicialização ---------------- */
+      function init() {
+        injectCircuits();
+        injectHomePanels();
+        injectTopButtons();
+        runSplash(true);
+        watchCounters();
+        renderNextDue();
+        renderCalendar();
+        renderBell();
+        refreshData();
+        setInterval(refreshData, 2500);
+        ["sidebarLogoBox", "heroCenterLogo"].forEach(function (id) {
+          var el = $(id);
+          if (!el) return;
+          el.title = "Ver a abertura Nexus de novo";
+          el.addEventListener("click", function () {
+            voiceStarted = false;
+            runSplash(true);
+          });
+        });
+      }
+      try {
+        init();
+      } catch (err) {
+        /* Nunca trava o painel por causa da camada visual. */
+        var splash = $("nxSplash");
+        if (splash) splash.remove();
+        if (window.console && console.warn) console.warn("Nexus Premium: camada visual não carregou.", err);
+      }
+    })();
+  </script>
+
+<script>
+    /* ============================================================
+       NEXUS V2 — IGUAL AO PROTÓTIPO (23/12/2026)
+       Reorganiza visualmente o DOM e espelha valores reais já
+       calculados pelo painel. Não altera Firebase, coleções,
+       IDs, handlers nem funções existentes.
+       ============================================================ */
+    (function () {
+      "use strict";
+      var REDUCED = false;
+      try { REDUCED = window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+      function $(id) { return document.getElementById(id); }
+      function text(id) { var el = $(id); return el ? el.textContent.trim() : ""; }
+      function parseNum(s) {
+        if (!/\d/.test(s || "")) return null;
+        var clean = String(s).replace(/[^\d,.-]/g, "");
+        if (clean.indexOf(",") >= 0) clean = clean.replace(/\./g, "").replace(",", ".");
+        var n = Number(clean);
+        return isFinite(n) ? n : null;
+      }
+      function fmtMoney(n) {
+        return Number(n || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
+      var INFINITY =
+        '<span class="nx2-logo" aria-hidden="true"><svg viewBox="0 0 260 140">' +
+        '<defs><linearGradient id="nx2InfGrad" x1="0" y1="0" x2="1" y2="0">' +
+        '<stop offset="0" stop-color="#2f7bff"/><stop offset="0.5" stop-color="#22d3ee"/><stop offset="1" stop-color="#22e58a"/>' +
+        '</linearGradient></defs>' +
+        '<path d="M130 70 C110 40 82 28 62 42 C42 56 42 84 62 98 C82 112 110 100 130 70 C150 40 178 28 198 42 C218 56 218 84 198 98 C178 112 150 100 130 70 Z" ' +
+        'fill="none" stroke="url(#nx2InfGrad)" stroke-width="17" stroke-linecap="round"/></svg></span>';
+
+      function brand() {
+        var box = $("sidebarLogoBox");
+        if (box && !box.querySelector(".nx2-logo")) box.insertAdjacentHTML("afterbegin", INFINITY);
+        var title = $("sidebarBrandTitle"), sub = $("sidebarBrandSub");
+        function enforce() {
+          if (title && title.textContent !== "NEXUS") title.textContent = "NEXUS";
+          if (sub && sub.textContent !== "Automações") sub.textContent = "Automações";
+        }
+        enforce();
+        [title, sub].forEach(function (el) {
+          if (!el) return;
+          new MutationObserver(enforce).observe(el, { childList: true, characterData: true, subtree: true });
+        });
+      }
+
+      function nav() {
+        var icons = {
+          inicio: "⌂", clientes: "👥", financeiro: "📊", vencimentos: "⏰",
+          oficinas: "🏢", pdv: "🛒", sucataflow: "♻️", configuracoes: "⚙️"
+        };
+        var labels = { inicio: "Visão geral" };
+        var order = { inicio: 1, clientes: 2, financeiro: 3, vencimentos: 5, oficinas: 6, pdv: 7, sucataflow: 8, configuracoes: 9 };
+        document.querySelectorAll(".sidebar-nav .nav-btn").forEach(function (btn) {
+          var tab = btn.dataset.tab;
+          btn.style.order = String(order[tab] || 10);
+          if (btn.querySelector(".nx2-nav-ico")) return;
+          var pill = btn.querySelector(".nav-pill");
+          var label = document.createElement("span");
+          label.className = "nx2-nav-label";
+          label.textContent = labels[tab] || (btn.querySelector("span") ? btn.querySelector("span").textContent.trim() : tab);
+          btn.querySelectorAll(":scope > span:not(.nav-pill)").forEach(function (s) { s.remove(); });
+          btn.insertAdjacentHTML("afterbegin", '<span class="nx2-nav-ico" aria-hidden="true">' + (icons[tab] || "•") + "</span>");
+          if (pill && tab === "inicio") pill.textContent = "Ao vivo";
+          if (pill && tab === "configuracoes") pill.textContent = "›";
+          if (pill) btn.insertBefore(label, pill); else btn.appendChild(label);
+        });
+        var navEl = document.querySelector(".sidebar-nav");
+        if (navEl && !$("nx2NavCadastro")) {
+          var cad = document.createElement("button");
+          cad.type = "button";
+          cad.id = "nx2NavCadastro";
+          cad.className = "nav-btn";
+          cad.style.order = "4";
+          cad.innerHTML = '<span class="nx2-nav-ico" aria-hidden="true">＋</span><span class="nx2-nav-label">Cadastro</span><span class="nav-pill">Novo</span>';
+          cad.addEventListener("click", function () {
+            document.querySelectorAll(".nav-btn").forEach(function (b) { b.classList.remove("active"); });
+            cad.classList.add("active");
+            if (window.mudarAba) window.mudarAba("clientes");
+            cad.classList.add("active");
+            setTimeout(function () {
+              var form = $("formNovoCliente") || $("clientForm");
+              if (form) form.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "start" });
+              var nome = $("nome");
+              if (nome) nome.focus({ preventScroll: true });
+            }, 140);
+          });
+          navEl.appendChild(cad);
+        }
+      }
+
+      function topbar() {
+        var actions = document.querySelector(".topbar-actions");
+        var clock = $("nxClock");
+        if (actions && clock && clock.parentNode !== actions) actions.insertBefore(clock, actions.firstChild);
+      }
+
+      function greeting() {
+        var greet = document.querySelector("#nxHomePanel .nx-greet");
+        if (!greet || greet.querySelector(".nx2-tagline")) return;
+        var h2 = $("nxGreeting"), date = $("nxDateLine");
+        var tag = document.createElement("div");
+        tag.className = "nx2-tagline";
+        tag.innerHTML = "Seu painel, <em>mais top.</em>";
+        if (h2 && date) greet.insertBefore(tag, date);
+        else greet.appendChild(tag);
+      }
+
+      function kpiCard(id, icon, label, money) {
+        return '<article class="nx2-kpi"><div class="nx2-kpi-top"><span>' + label + '</span>' +
+          '<span class="nx2-kpi-ico" aria-hidden="true">' + icon + '</span></div>' +
+          '<div class="nx2-kpi-value' + (money ? " money" : "") + '" id="' + id + '">—</div>' +
+          '<div class="nx2-kpi-sub" id="' + id + 'Sub"></div></article>';
+      }
+      function homeStructure() {
+        var home = $("homePage"), panel = $("nxHomePanel"), cal = $("nxCalendarPanel");
+        if (!home || !panel) return;
+        if (!$("nx2Kpis")) {
+          var kpis = document.createElement("section");
+          kpis.id = "nx2Kpis";
+          kpis.className = "nx2-kpis";
+          kpis.setAttribute("aria-label", "Indicadores principais");
+          kpis.innerHTML =
+            kpiCard("nx2KpiMrr", "💰", "Receita mensal · MRR", true) +
+            kpiCard("nx2KpiAtivos", "👥", "Assinaturas ativas", false) +
+            kpiCard("nx2KpiPdv", "🛒", "Receita PDV mensal", true) +
+            kpiCard("nx2KpiVenc", "⏰", "Sistemas vencendo", false);
+          panel.insertAdjacentElement("afterend", kpis);
+        }
+        if (!$("nx2Overview")) {
+          var overview = document.createElement("section");
+          overview.id = "nx2Overview";
+          overview.className = "nx2-overview";
+          overview.innerHTML =
+            '<div class="nx2-panel"><div class="nx2-panel-head"><div><h3>Receita por sistema</h3>' +
+            '<p>Composição real calculada pelo financeiro do painel.</p></div><span class="nx2-live-pill">● Ao vivo</span></div>' +
+            '<div class="nx2-bars">' +
+              barRow("Oficina · MRR", "nx2BarOficina", "") +
+              barRow("PDV Mensal", "nx2BarPdv", "pdv") +
+              barRow("SucataFlow", "nx2BarSucata", "sucata") +
+              barRow("Total recebido", "nx2BarRecebido", "recebido") +
+              barRow("Em atraso", "nx2BarAtraso", "atraso") +
+            "</div></div>";
+          $("nx2Kpis").insertAdjacentElement("afterend", overview);
+          var dueList = $("homeVencimentosLista");
+          var dueCard = dueList ? dueList.closest(".card") : null;
+          if (dueCard) {
+            dueCard.classList.add("nx2-due-card");
+            var h3 = dueCard.querySelector(".card-header h3");
+            if (h3) h3.textContent = "Próximos vencimentos";
+            overview.appendChild(dueCard);
+          }
+        }
+        if (!$("nx2Actions")) {
+          var actions = document.createElement("section");
+          actions.id = "nx2Actions";
+          actions.className = "nx2-actions";
+          var next = $("nxNextDue"), shortcuts = panel.querySelector(".nx-shortcuts");
+          if (next) actions.appendChild(next);
+          if (shortcuts) actions.appendChild(shortcuts);
+          $("nx2Overview").insertAdjacentElement("afterend", actions);
+        }
+        var modules = home.querySelector(".modules-grid");
+        if (modules && !$("nx2SystemsHead")) {
+          var head = document.createElement("div");
+          head.id = "nx2SystemsHead";
+          head.className = "nx2-systems-head";
+          head.innerHTML = "<h3>Sistemas</h3><p>Oficina, PDV Mensal, SucataFlow e os demais módulos do painel.</p>";
+          modules.insertAdjacentElement("beforebegin", head);
+        }
+        if (cal) cal.style.order = "5";
+      }
+      function barRow(label, id, cls) {
+        return '<div class="nx2-bar-row"><div class="nx2-bar-meta"><span>' + label + '</span><strong id="' + id + 'Val">R$ 0,00</strong></div>' +
+          '<div class="nx2-bar-track"><div class="nx2-bar-fill ' + cls + '" id="' + id + '"></div></div></div>';
+      }
+
+      var displayed = {};
+      function animateValue(el, target, money) {
+        if (!el || target === null) return;
+        var key = el.id;
+        var from = typeof displayed[key] === "number" ? displayed[key] : 0;
+        if (from === target) {
+          el.textContent = money ? fmtMoney(target) : String(Math.round(target));
+          return;
+        }
+        displayed[key] = target;
+        if (REDUCED) {
+          el.textContent = money ? fmtMoney(target) : String(Math.round(target));
+          return;
+        }
+        var started = performance.now(), duration = 850;
+        function frame(now) {
+          var t = Math.min(1, (now - started) / duration);
+          var eased = 1 - Math.pow(1 - t, 3);
+          var value = from + (target - from) * eased;
+          el.textContent = money ? fmtMoney(value) : String(Math.round(value));
+          if (t < 1) requestAnimationFrame(frame);
+          else el.textContent = money ? fmtMoney(target) : String(Math.round(target));
+        }
+        requestAnimationFrame(frame);
+      }
+      function setSub(id, value) { var el = $(id); if (el && el.textContent !== value) el.textContent = value; }
+      function syncValues() {
+        var dateLine = $("nxDateLine");
+        if (dateLine && dateLine.textContent) {
+          var fixed = dateLine.textContent.charAt(0).toUpperCase() + dateLine.textContent.slice(1);
+          if (fixed !== dateLine.textContent) dateLine.textContent = fixed;
+        }
+        var calTitle = $("nxCalTitle");
+        if (calTitle && calTitle.textContent) {
+          var fixedCal = calTitle.textContent.charAt(0).toUpperCase() + calTitle.textContent.slice(1);
+          if (fixedCal !== calTitle.textContent) calTitle.textContent = fixedCal;
+        }
+        var mrr = parseNum(text("finMrr")) ?? parseNum(text("kpiMrr"));
+        var ativos = parseNum(text("kpiAtivos"));
+        var total = parseNum(text("kpiTotal"));
+        var pdv = parseNum(text("finPdvMensal"));
+        var sucata = parseNum(text("finSucataMensal"));
+        var recebido = parseNum(text("finRecebido"));
+        var atraso = parseNum(text("finVencido"));
+        var venc = parseNum(text("kpiVenc"));
+        animateValue($("nx2KpiMrr"), mrr, true);
+        animateValue($("nx2KpiAtivos"), ativos, false);
+        animateValue($("nx2KpiPdv"), pdv, true);
+        animateValue($("nx2KpiVenc"), venc, false);
+        setSub("nx2KpiMrrSub", "Receita mensal recorrente");
+        setSub("nx2KpiAtivosSub", total === null ? "Clientes com acesso ativo" : "De " + Math.round(total) + " clientes cadastrados");
+        setSub("nx2KpiPdvSub", "Licenças PDV ativas");
+        setSub("nx2KpiVencSub", text("kpiVencFoot") || "Vencidos ou até 5 dias");
+        var bars = [
+          ["nx2BarOficina", mrr], ["nx2BarPdv", pdv], ["nx2BarSucata", sucata],
+          ["nx2BarRecebido", recebido], ["nx2BarAtraso", atraso]
+        ];
+        var max = Math.max.apply(null, bars.map(function (b) { return b[1] || 0; }).concat([1]));
+        bars.forEach(function (b) {
+          var fill = $(b[0]), val = $(b[0] + "Val");
+          if (fill) fill.style.width = Math.max(0, Math.min(100, ((b[1] || 0) / max) * 100)).toFixed(1) + "%";
+          if (val) val.textContent = fmtMoney(b[1] || 0);
+        });
+      }
+
+      function tabTracking() {
+        document.body.classList.add("nx2-home");
+        document.querySelectorAll(".sidebar-nav .nav-btn[data-tab]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            document.body.classList.toggle("nx2-home", btn.dataset.tab === "inicio");
+            setTimeout(syncValues, 140);
+          });
+        });
+        var tries = 0;
+        var wrapTimer = setInterval(function () {
+          tries++;
+          if (typeof window.mudarAba === "function" && window.mudarAba.__nx2Wrapped) { clearInterval(wrapTimer); return; }
+          if (typeof window.mudarAba === "function") { wrapMudarAba(); clearInterval(wrapTimer); return; }
+          if (tries > 60) clearInterval(wrapTimer);
+        }, 250);
+      }
+      function wrapMudarAba() {
+        if (typeof window.mudarAba === "function" && !window.mudarAba.__nx2Wrapped) {
+          var original = window.mudarAba;
+          var wrapped = function (nomeAba) {
+            var result = original.apply(this, arguments);
+            document.body.classList.toggle("nx2-home", nomeAba === "inicio");
+            var cad = $("nx2NavCadastro");
+            if (cad) cad.classList.remove("active");
+            setTimeout(syncValues, 120);
+            return result;
+          };
+          wrapped.__nx2Wrapped = true;
+          window.mudarAba = wrapped;
+        }
+      }
+
+      function init() {
+        brand();
+        nav();
+        topbar();
+        greeting();
+        homeStructure();
+        document.body.classList.add("nx2");
+        tabTracking();
+        syncValues();
+        setInterval(syncValues, 1600);
+        ["kpiMrr", "kpiAtivos", "kpiTotal", "kpiVenc", "finMrr", "finPdvMensal", "finSucataMensal", "finRecebido", "finVencido"]
+          .forEach(function (id) {
+            var el = $(id);
+            if (!el) return;
+            new MutationObserver(function () { setTimeout(syncValues, 30); })
+              .observe(el, { childList: true, characterData: true, subtree: true });
+          });
+      }
+      try { init(); }
+      catch (err) {
+        document.body.classList.remove("nx2", "nx2-home");
+        if (window.console && console.warn) console.warn("Nexus V2: visual do protótipo não carregou.", err);
+      }
+    })();
+  </script>
+
+  <script>
+    /* ============================================================
+       NEXUS V3 — CORREÇÕES (23/12/2026)
+       1) Menu lateral abre de verdade (acima do backdrop) e
+          abrir/fechar não dependem mais do módulo do Firebase.
+       2) BR Sucatas (Lucas) exibido como cliente externo
+          recorrente — sistema antigo/planilha, R$ 100,00 todo
+          dia 03. Sem cadastro no Firebase, sem telefone gravado
+          no código e sem duplicar se um dia ele for cadastrado.
+       Não altera Firebase, coleções, IDs nem funções existentes.
+       ============================================================ */
+    (function () {
+      "use strict";
+      function $(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+      }
+      function startOfDay(d) { var x = new Date(d); x.setHours(0, 0, 0, 0); return x; }
+      function diffDays(a, b) { return Math.round((startOfDay(a) - startOfDay(b)) / 86400000); }
+      function fmtBR(d) {
+        return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit", year: "numeric" });
+      }
+      function fmtMoney(n) {
+        return Number(n || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+      }
+      function parseNum(s) {
+        if (!/\d/.test(s || "")) return null;
+        var clean = String(s).replace(/[^\d,.-]/g, "");
+        if (clean.indexOf(",") >= 0) clean = clean.replace(/\./g, "").replace(",", ".");
+        var n = Number(clean);
+        return isFinite(n) ? n : null;
+      }
+      function daysLabel(days) {
+        if (days < 0) return "Vencido há " + Math.abs(days) + (Math.abs(days) === 1 ? " dia" : " dias");
+        if (days === 0) return "Vence hoje";
+        if (days === 1) return "Vence amanhã";
+        return "Faltam " + days + " dias";
+      }
+      function norm(s) {
+        return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+      }
+
+      /* ---------------- Menu lateral (correção) ---------------- */
+      function menuAberto() {
+        var s = $("sidebar");
+        return !!(s && s.classList.contains("open"));
+      }
+      function syncMenuAria() {
+        var aberto = menuAberto();
+        document.body.classList.toggle("nx3-menu-open", aberto && window.innerWidth <= 960);
+        document.querySelectorAll(".btn-mobile-menu").forEach(function (b) {
+          b.setAttribute("aria-expanded", aberto ? "true" : "false");
+          b.setAttribute("aria-controls", "sidebar");
+        });
+      }
+      window.abrirMenuMobile = function () {
+        var s = $("sidebar"), b = $("mobileDrawerBackdrop");
+        if (s) s.classList.add("open");
+        if (b) b.classList.add("open");
+        syncMenuAria();
+      };
+      window.fecharMenuMobile = function () {
+        var s = $("sidebar"), b = $("mobileDrawerBackdrop");
+        if (s) s.classList.remove("open");
+        if (b) b.classList.remove("open");
+        syncMenuAria();
+      };
+      function injectMenuClose() {
+        var s = $("sidebar");
+        if (!s || $("nx3MenuClose")) return;
+        s.style.position = s.style.position || "";
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = "nx3MenuClose";
+        btn.className = "nx3-menu-close";
+        btn.setAttribute("aria-label", "Fechar menu");
+        btn.textContent = "✕";
+        btn.addEventListener("click", function () { window.fecharMenuMobile(); });
+        s.appendChild(btn);
+        if (getComputedStyle(s).position === "static") s.style.position = "relative";
+      }
+      document.addEventListener("click", function (ev) {
+        var navBtn = ev.target && ev.target.closest ? ev.target.closest(".sidebar-nav .nav-btn") : null;
+        if (navBtn && window.innerWidth <= 960) {
+          setTimeout(function () { window.fecharMenuMobile(); }, 30);
+        }
+      });
+      document.addEventListener("keydown", function (ev) {
+        if (ev.key === "Escape") {
+          if (menuAberto()) window.fecharMenuMobile();
+          closeModal();
+        }
+      });
+      window.addEventListener("resize", function () {
+        if (window.innerWidth > 960 && menuAberto()) window.fecharMenuMobile();
+        syncMenuAria();
+      });
+
+      /* ---------------- Cliente externo: BR Sucatas ---------------- */
+      var EXT = {
+        name: "Lucas",
+        system: "BR Sucatas",
+        tag: "BR Sucatas · sistema antigo/planilha",
+        value: "R$ 100,00",
+        valueNum: 100,
+        dueDay: 3,
+        external: true
+      };
+      function externalDue(from) {
+        var now = from || new Date();
+        var due = new Date(now.getFullYear(), now.getMonth(), EXT.dueDay);
+        if (startOfDay(now) > due) due = new Date(now.getFullYear(), now.getMonth() + 1, EXT.dueDay);
+        return due;
+      }
+      function externalEvent(due) {
+        return {
+          name: EXT.name, system: EXT.system, value: EXT.value,
+          valueNum: EXT.valueNum, due: due || externalDue(),
+          status: "Externo", btn: null, external: true
+        };
+      }
+      function alreadyRegistered() {
+        var found = false;
+        ["vencimentosTbody", "clientesTbody"].forEach(function (id) {
+          var tbody = $(id);
+          if (!tbody || found) return;
+          Array.prototype.forEach.call(tbody.rows, function (row) {
+            if (found || row.id === "nx3ExtRow") return;
+            var t = norm(row.textContent);
+            if (/br\s*sucatas/.test(t) || /\blucas\b/.test(t)) found = true;
+          });
+        });
+        return found;
+      }
+      function parseRows(tbody) {
+        var out = [];
+        if (!tbody) return out;
+        Array.prototype.forEach.call(tbody.rows, function (row) {
+          var cells = row.cells;
+          if (!cells || cells.length < 3) return;
+          var m = (cells[2].textContent || "").match(/(\d{2})\/(\d{2})\/(\d{4})/);
+          if (!m) return;
+          var due = new Date(Number(m[3]), Number(m[2]) - 1, Number(m[1]));
+          var name = ((cells[0].querySelector("div") || cells[0]).textContent || "").trim();
+          var system = ((cells[1].querySelector("div") || cells[1]).textContent || "").trim();
+          var strong = cells[1].querySelector("strong");
+          var value = strong ? strong.textContent.trim() : "";
+          var btn = Array.prototype.find.call(row.querySelectorAll("button"), function (b) {
+            return /whatsapp/i.test(b.textContent);
+          });
+          out.push({
+            name: name, system: system, value: value, due: due,
+            status: cells[4] ? cells[4].textContent.trim() : "",
+            btn: btn ? btn.cloneNode(true) : null, external: false
+          });
+        });
+        return out;
+      }
+      function realEvents() {
+        var tbody = $("vencimentosTbody");
+        if (!tbody) return [];
+        var filtro = $("filtroVencimento"), busca = $("buscaVencimento");
+        var list;
+        if (filtro && (filtro.value !== "todos" || (busca && busca.value))) {
+          var oldFiltro = filtro.value, oldBusca = busca ? busca.value : "";
+          try {
+            filtro.value = "todos";
+            if (busca) busca.value = "";
+            filtro.dispatchEvent(new Event("change", { bubbles: true }));
+            list = parseRows(tbody);
+          } finally {
+            filtro.value = oldFiltro;
+            if (busca) busca.value = oldBusca;
+            filtro.dispatchEvent(new Event("change", { bubbles: true }));
+          }
+        } else {
+          list = parseRows(tbody);
+        }
+        var seen = {};
+        return list.filter(function (ev) {
+          var key = ev.name + "|" + ev.system + "|" + ev.due.getTime();
+          if (seen[key]) return false;
+          seen[key] = true;
+          return true;
+        }).sort(function (a, b) { return a.due - b.due; });
+      }
+      var state = { registered: false, real: [], merged: [], sig: "" };
+      function refreshState() {
+        state.registered = alreadyRegistered();
+        state.real = realEvents();
+        state.merged = state.real.slice();
+        if (!state.registered) state.merged.push(externalEvent());
+        state.merged.sort(function (a, b) { return a.due - b.due; });
+        state.sig = (state.registered ? "reg|" : "ext|") +
+          state.merged.map(function (e) {
+            return e.name + "|" + e.system + "|" + e.due.getTime() + "|" + e.value + "|" + (e.external ? 1 : 0);
+          }).join(";") + "|" + fmtBR(new Date());
+        return state;
+      }
+      function nextMerged() {
+        if (!state.merged.length) return null;
+        var today = startOfDay(new Date());
+        var overdue = state.merged.filter(function (e) { return e.due < today; });
+        if (overdue.length) return overdue[0];
+        return state.merged.find(function (e) { return e.due >= today; }) || state.merged[state.merged.length - 1];
+      }
+
+      /* A camada anterior re-renderiza alerta/calendário/sininho
+         quando os dados mudam e sobrescreve o conteúdo mesclado.
+         Por isso a trava confere assinatura E conteúdo atual:
+         se o BR Sucatas sumiu da tela, renderiza de novo. */
+      function sigOk(el, sig, mustContain) {
+        if (!el || el.dataset.nx3sig !== sig) return false;
+        var text = el.textContent || "";
+        return (mustContain || []).every(function (t) { return text.indexOf(t) >= 0; });
+      }
+
+      /* ---------------- Alerta + atalho cobrar ---------------- */
+      function renderNextDue() {
+        var box = $("nxNextDue"), sub = $("nxScCobrarSub");
+        if (!box) return;
+        var ev = nextMerged();
+        var sig = "nx3|" + state.sig;
+        if (ev && sigOk(box, sig, [ev.system || ev.name, fmtBR(ev.due)])) {
+          if (sub && sub.textContent !== (ev.name || "Cliente") + " · " + fmtBR(ev.due)) {
+            sub.textContent = (ev.name || "Cliente") + " · " + fmtBR(ev.due);
+          }
+          return;
+        }
+        box.dataset.nx3sig = sig;
+        if (!ev) return;
+        var days = diffDays(ev.due, new Date());
+        box.className = "nx-next-due" + (days > 5 ? " ok" : "");
+        box.innerHTML = "<div><strong>⏰ Próximo vencimento: " + esc(ev.system || ev.name) + "</strong>" +
+          (ev.external ? '<span class="nx3-ext-tag">sistema antigo/planilha</span>' : "") +
+          "<span>" + esc(ev.name) + " · " + fmtBR(ev.due) + (ev.value ? " · " + esc(ev.value) : "") + "</span></div>" +
+          '<span class="nx-next-badge">' + esc(daysLabel(days)) + "</span>";
+        if (sub) sub.textContent = (ev.name || "Cliente") + " · " + fmtBR(ev.due);
+      }
+
+      /* ---------------- Próximos vencimentos (home) ---------------- */
+      function renderHomeList() {
+        var listEl = $("homeVencimentosLista");
+        if (!listEl) return;
+        var sig = "nx3|" + state.sig;
+        var today = startOfDay(new Date());
+        var items = state.merged.filter(function (e) {
+          return e.due >= today || diffDays(e.due, today) >= -30;
+        }).slice(0, 4);
+        if (sigOk(listEl, sig, items.map(function (e) { return e.system || e.name; }))) return;
+        listEl.dataset.nx3sig = sig;
+        if (!items.length) return;
+        listEl.innerHTML = items.map(function (ev) {
+          var days = diffDays(ev.due, new Date());
+          var badgeCls = days < 0 ? "err" : (days <= 5 ? "warn" : "ok");
+          var badge = days < 0 ? "Vencido há " + Math.abs(days) + "d"
+            : days === 0 ? "Vence hoje" : "Vence em " + days + "d";
+          return '<div class="status-item"><div>' +
+            '<div style="font-weight:700;">' + esc(ev.system || ev.name) +
+            ' <span style="color:var(--text-soft);font-weight:500;">• ' + esc(ev.name) + "</span> " +
+            (ev.external ? '<span class="nx3-ext-tag">sistema antigo/planilha</span>' : "") + "</div>" +
+            '<div style="font-size:0.78rem;color:var(--text-soft);">Vencimento: ' + fmtBR(ev.due) +
+            (ev.value ? " • " + esc(ev.value) : "") + " • " + esc(daysLabel(days)) + "</div></div>" +
+            '<span style="display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">' +
+            '<span class="badge ' + badgeCls + '">' + esc(badge) + "</span>" +
+            (ev.external ? '<button type="button" class="nx3-cobrar-btn" data-nx3-cobrar>Cobrar</button>' : "") +
+            "</span></div>";
+        }).join("");
+      }
+
+      /* ---------------- Calendário ---------------- */
+      var MONTHS = ["janeiro","fevereiro","março","abril","maio","junho","julho",
+        "agosto","setembro","outubro","novembro","dezembro"];
+      function calendarCursor() {
+        var title = $("nxCalTitle");
+        if (title) {
+          var t = norm(title.textContent);
+          for (var i = 0; i < 12; i++) {
+            if (t.indexOf(norm(MONTHS[i])) >= 0) {
+              var y = t.match(/(\d{4})/);
+              return new Date(y ? Number(y[1]) : new Date().getFullYear(), i, 1);
+            }
+          }
+        }
+        var now = new Date();
+        return new Date(now.getFullYear(), now.getMonth(), 1);
+      }
+      function calendarEvents() {
+        var list = state.real.slice();
+        if (!state.registered) {
+          var cursor = calendarCursor();
+          var next = externalDue();
+          [-1, 0, 1].forEach(function (off) {
+            var d = new Date(cursor.getFullYear(), cursor.getMonth() + off, EXT.dueDay);
+            /* Só do próximo vencimento em diante: o dia 03 já
+               passado está pago na planilha, não é atraso. */
+            if (d >= next) list.push(externalEvent(d));
+          });
+        }
+        return list.sort(function (a, b) { return a.due - b.due; });
+      }
+      function renderCalendar() {
+        var grid = $("nxCalGrid"), title = $("nxCalTitle"), listEl = $("nxCalEvents");
+        if (!grid || !title || !listEl) return;
+        var cursor = calendarCursor();
+        var year = cursor.getFullYear(), month = cursor.getMonth();
+        var events = calendarEvents();
+        var sig = "nx3|" + year + "-" + month + "|" + state.sig;
+        var extInMonth = events.some(function (ev) {
+          if (!ev.external) return false;
+          var remind = new Date(ev.due); remind.setDate(remind.getDate() - 3);
+          return (ev.due.getFullYear() === year && ev.due.getMonth() === month) ||
+                 (remind.getFullYear() === year && remind.getMonth() === month);
+        });
+        if (sigOk(grid, sig, []) && (!extInMonth || (listEl.textContent || "").indexOf("BR Sucatas") >= 0)) return;
+        grid.dataset.nx3sig = sig;
+        var first = new Date(year, month, 1);
+        var start = new Date(year, month, 1 - first.getDay());
+        var today = startOfDay(new Date());
+        var html = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"]
+          .map(function (d) { return '<div class="nx-cal-dow">' + d + "</div>"; }).join("");
+        for (var i = 0; i < 42; i++) {
+          var day = new Date(start); day.setDate(start.getDate() + i);
+          var dots = "";
+          events.forEach(function (ev) {
+            var remind = new Date(ev.due); remind.setDate(remind.getDate() - 3);
+            if (startOfDay(remind).getTime() === startOfDay(day).getTime()) dots += '<span class="nx-dot remind"></span>';
+            if (startOfDay(ev.due).getTime() === startOfDay(day).getTime()) {
+              dots += '<span class="nx-dot' + (ev.due < today ? " overdue" : "") + '"></span>';
+            }
+          });
+          html += '<div class="nx-cal-day' + (day.getMonth() !== month ? " out" : "") +
+            (startOfDay(day).getTime() === today.getTime() ? " today" : "") + '">' +
+            day.getDate() + (dots ? '<div class="nx-cal-dots">' + dots + "</div>" : "") + "</div>";
+        }
+        grid.innerHTML = html;
+        var monthEvents = [];
+        events.forEach(function (ev) {
+          var remind = new Date(ev.due); remind.setDate(remind.getDate() - 3);
+          if (remind.getFullYear() === year && remind.getMonth() === month) {
+            monthEvents.push({ date: remind, kind: "Lembrete de cobrança", ev: ev });
+          }
+          if (ev.due.getFullYear() === year && ev.due.getMonth() === month) {
+            monthEvents.push({ date: ev.due, kind: "Vencimento", ev: ev });
+          }
+        });
+        monthEvents.sort(function (a, b) { return a.date - b.date; });
+        listEl.innerHTML = monthEvents.length ? monthEvents.map(function (item) {
+          return '<div class="nx-cal-event"><div><strong>' + esc(item.kind) + " · " + esc(item.ev.system || item.ev.name) + "</strong> " +
+            (item.ev.external ? '<span class="nx3-ext-tag">sistema antigo/planilha</span>' : "") +
+            "<span> " + esc(item.ev.name) + (item.ev.value ? " · " + esc(item.ev.value) : "") + "</span></div>" +
+            "<span>" + fmtBR(item.date) + "</span></div>";
+        }).join("") : '<div class="nx-cal-event"><span>Nenhum vencimento ou lembrete neste mês.</span></div>';
+      }
+
+      /* ---------------- Sininho ---------------- */
+      function notifications() {
+        var today = startOfDay(new Date());
+        var limit = new Date(today); limit.setDate(limit.getDate() + 30);
+        var items = [];
+        state.merged.forEach(function (ev) {
+          if (ev.due > limit) return;
+          var remind = new Date(ev.due); remind.setDate(remind.getDate() - 3);
+          var days = diffDays(ev.due, today);
+          if (remind <= today && ev.due >= today) {
+            items.push({ date: remind, ev: ev, days: days, title: "Hora de cobrar: " + (ev.system || ev.name),
+              text: ev.name + " vence em " + fmtBR(ev.due) + (ev.value ? " · " + ev.value : "") + " (" + daysLabel(days).toLowerCase() + ")" });
+          } else if (ev.due < today) {
+            items.push({ date: ev.due, ev: ev, days: days, title: "Vencido: " + (ev.system || ev.name),
+              text: ev.name + " venceu em " + fmtBR(ev.due) + (ev.value ? " · " + ev.value : "") });
+          } else {
+            items.push({ date: remind, ev: ev, days: days, title: "Lembrete em " + fmtBR(remind) + ": " + (ev.system || ev.name),
+              text: ev.name + " vence em " + fmtBR(ev.due) + (ev.value ? " · " + ev.value : "") });
+          }
+        });
+        return items.sort(function (a, b) { return a.date - b.date; });
+      }
+      function renderBell() {
+        var listEl = $("nxBellList"), badge = $("nxBellBadge");
+        var items = notifications();
+        var urgent = items.filter(function (i) { return i.days <= 7; }).length;
+        if (badge) { badge.textContent = String(urgent); badge.hidden = urgent === 0; }
+        if (!listEl) return;
+        var sig = "nx3|" + state.sig;
+        var must = items.some(function (i) { return i.ev.external; }) ? ["BR Sucatas"] : [];
+        if (sigOk(listEl, sig, must)) return;
+        listEl.dataset.nx3sig = sig;
+        listEl.innerHTML = items.length ? items.map(function (item, idx) {
+          var btn = item.ev.external
+            ? '<button type="button" data-nx3-cobrar>Cobrar</button>'
+            : (item.ev.btn ? '<button type="button" data-nx3-notif="' + idx + '">Cobrar</button>' : "");
+          return '<div class="nx-notif"><div><strong>' + esc(item.title) + "</strong> " +
+            (item.ev.external ? '<span class="nx3-ext-tag">sistema antigo/planilha</span>' : "") +
+            "<span>" + esc(item.text) + "</span></div>" + btn + "</div>";
+        }).join("") : '<div class="nx-notif"><div><strong>Tudo em dia 🎉</strong><span>Nenhum vencimento nos próximos 30 dias.</span></div></div>';
+        listEl.querySelectorAll("[data-nx3-notif]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var item = items[Number(btn.getAttribute("data-nx3-notif"))];
+            if (item && item.ev.btn) item.ev.btn.click();
+          });
+        });
+      }
+
+      /* ---------------- Card do cliente externo ---------------- */
+      function extCardHTML(idPrefix) {
+        var due = externalDue();
+        var days = diffDays(due, new Date());
+        return '<div class="nx3-ext-head"><div>' +
+          "<h3>BR Sucatas <span class=\"nx3-ext-tag\">sistema antigo/planilha</span></h3>" +
+          "<p>Cliente externo recorrente (Lucas). Ele não está cadastrado no Firebase deste painel, " +
+          "então aparece aqui só para controle de vencimento e cobrança — sem criar cadastro nem migrar de sistema.</p></div>" +
+          '<span class="badge ' + (days <= 5 ? "warn" : "ok") + '">' + esc(daysLabel(days)) + "</span></div>" +
+          '<div class="nx3-ext-meta">' +
+          "<span>Responsável: <strong>Lucas</strong></span>" +
+          "<span>Mensalidade: <strong>R$ 100,00</strong></span>" +
+          "<span>Vence todo dia <strong>03</strong></span>" +
+          "<span>Próximo vencimento: <strong>" + fmtBR(due) + "</strong></span>" +
+          "<span>Lembrete: <strong>" + fmtBR(new Date(due.getFullYear(), due.getMonth(), due.getDate() - 3)) + "</strong> (3 dias antes)</span>" +
+          "</div>" +
+          '<div class="nx3-ext-actions">' +
+          '<button type="button" class="btn btn-primary" data-nx3-cobrar>💬 Cobrar no WhatsApp</button>' +
+          '<button type="button" class="btn btn-secondary" data-nx3-calendario>📅 Ver no calendário</button>' +
+          "</div>";
+      }
+      function renderExternalCards() {
+        [["panel-clientes", "nx3ExtCardClientes", "formNovoCliente"],
+         ["panel-vencimentos", "nx3ExtCardVencimentos", null]].forEach(function (cfg) {
+          var panel = $(cfg[0]);
+          if (!panel) return;
+          var card = $(cfg[1]);
+          if (state.registered) { if (card) card.remove(); return; }
+          if (!card) {
+            card = document.createElement("section");
+            card.id = cfg[1];
+            card.className = "nx3-ext-card";
+            var anchor = cfg[2] ? $(cfg[2]) : panel.querySelector(".card");
+            if (anchor && anchor.parentNode === panel) panel.insertBefore(card, anchor);
+            else panel.insertBefore(card, panel.firstChild);
+          }
+          var sig = "nx3|" + fmtBR(externalDue()) + "|" + fmtBR(new Date());
+          if (card.dataset.nx3sig !== sig) {
+            card.dataset.nx3sig = sig;
+            card.innerHTML = extCardHTML(cfg[1]);
+          }
+        });
+      }
+
+      /* ---------------- Receita rotulada ---------------- */
+      function renderRevenue() {
+        var mrrEl = $("finMrr") || $("kpiMrr");
+        var mrr = mrrEl ? parseNum(mrrEl.textContent) : null;
+        var sub = $("nx2KpiMrrSub");
+        if (sub) {
+          var wanted = state.registered || mrr === null
+            ? "Receita mensal recorrente"
+            : "MRR do painel · com BR Sucatas: " + fmtMoney(mrr + EXT.valueNum);
+          if (sub.textContent !== wanted) sub.textContent = wanted;
+        }
+        var bars = document.querySelector(".nx2-bars");
+        if (!bars) return;
+        var row = $("nx3BarExtRow"), note = $("nx3RevenueNote");
+        if (state.registered) {
+          if (row) row.remove();
+          if (note) note.remove();
+          return;
+        }
+        if (!row) {
+          row = document.createElement("div");
+          row.id = "nx3BarExtRow";
+          row.className = "nx2-bar-row";
+          row.innerHTML = '<div class="nx2-bar-meta"><span>BR Sucatas · externo ' +
+            '<span class="nx3-ext-tag">planilha</span></span><strong>R$ 100,00</strong></div>' +
+            '<div class="nx2-bar-track"><div class="nx2-bar-fill nx3-bar-ext" id="nx3BarExt"></div></div>';
+          var oficina = $("nx2BarOficina");
+          var oficinaRow = oficina ? oficina.closest(".nx2-bar-row") : null;
+          if (oficinaRow && oficinaRow.parentNode === bars) {
+            bars.insertBefore(row, oficinaRow.nextSibling);
+          } else {
+            bars.appendChild(row);
+          }
+        }
+        var max = EXT.valueNum;
+        ["nx2BarOficinaVal","nx2BarPdvVal","nx2BarSucataVal","nx2BarRecebidoVal","nx2BarAtrasoVal"].forEach(function (id) {
+          var el = $(id);
+          var v = el ? parseNum(el.textContent) : null;
+          if (v !== null && v > max) max = v;
+        });
+        var fill = $("nx3BarExt");
+        if (fill) fill.style.width = Math.max(0, Math.min(100, (EXT.valueNum / max) * 100)).toFixed(1) + "%";
+        if (!note) {
+          note = document.createElement("div");
+          note.id = "nx3RevenueNote";
+          note.className = "nx3-revenue-note";
+          bars.insertAdjacentElement("afterend", note);
+        }
+        var noteHTML = mrr === null
+          ? "BR Sucatas (externo/planilha): <strong>R$ 100,00/mês</strong>, fora do MRR calculado pelo painel."
+          : "MRR do painel: <strong>" + fmtMoney(mrr) + "</strong> · BR Sucatas (externo/planilha): <strong>R$ 100,00</strong> · " +
+            "Total mensal com o externo: <strong>" + fmtMoney(mrr + EXT.valueNum) + "</strong>.";
+        if (note.innerHTML !== noteHTML) note.innerHTML = noteHTML;
+      }
+
+      /* ---------------- Modal de cobrança (sem telefone gravado) ---------------- */
+      function cobrarMessage() {
+        return "Olá, Lucas! Tudo bem? Aqui é da Nexus Automações. " +
+          "Passando para lembrar sobre a mensalidade do sistema, com vencimento em " +
+          fmtBR(externalDue()) + " (valor: R$ 100,00). " +
+          "Caso precise de suporte ou renovação mensal, estou à disposição!";
+      }
+      function injectModal() {
+        if ($("nx3Modal")) return;
+        var modal = document.createElement("div");
+        modal.id = "nx3Modal";
+        modal.hidden = true;
+        modal.innerHTML =
+          '<div class="nx3-modal-box" role="dialog" aria-modal="true" aria-labelledby="nx3ModalTitle">' +
+            '<div class="nx3-modal-head"><div><h3 id="nx3ModalTitle">Cobrar BR Sucatas</h3>' +
+            '<p id="nx3ModalSub">Cliente externo (sistema antigo/planilha). O número não fica gravado no painel: digite na hora ou copie a mensagem.</p></div>' +
+            '<button type="button" class="nx3-modal-close" id="nx3ModalClose" aria-label="Fechar">✕</button></div>' +
+            '<div id="nx3ModalBody">' +
+              '<label for="nx3Msg">Mensagem pronta</label>' +
+              '<textarea id="nx3Msg" readonly></textarea>' +
+              '<label for="nx3Fone">WhatsApp do Lucas (digite na hora)</label>' +
+              '<input type="tel" id="nx3Fone" inputmode="tel" autocomplete="off" placeholder="Ex.: 19 99999-9999" />' +
+              '<div class="nx3-modal-error" id="nx3ModalError"></div>' +
+              '<div class="nx3-modal-ok" id="nx3ModalOk"></div>' +
+              '<div class="nx3-modal-actions">' +
+                '<button type="button" class="btn btn-secondary" id="nx3CopyBtn">📋 Copiar mensagem</button>' +
+                '<button type="button" class="btn btn-primary" id="nx3WhatsBtn">💬 Abrir no WhatsApp</button>' +
+              "</div>" +
+            "</div>" +
+          "</div>";
+        document.body.appendChild(modal);
+        modal.addEventListener("click", function (ev) { if (ev.target === modal) closeModal(); });
+        $("nx3ModalClose").addEventListener("click", closeModal);
+        $("nx3CopyBtn").addEventListener("click", copyMessage);
+        $("nx3WhatsBtn").addEventListener("click", openWhats);
+        $("nx3Fone").addEventListener("keydown", function (ev) {
+          if (ev.key === "Enter") { ev.preventDefault(); openWhats(); }
+        });
+      }
+      function modalFeedback(error, ok) {
+        var e = $("nx3ModalError"), o = $("nx3ModalOk");
+        if (e) { e.textContent = error || ""; e.style.display = error ? "block" : "none"; }
+        if (o) { o.textContent = ok || ""; o.style.display = ok ? "block" : "none"; }
+      }
+      function openCobrar() {
+        injectModal();
+        $("nx3ModalTitle").textContent = "Cobrar BR Sucatas";
+        $("nx3ModalSub").textContent = "Cliente externo (sistema antigo/planilha). O número não fica gravado no painel: digite na hora ou copie a mensagem.";
+        $("nx3ModalBody").style.display = "";
+        $("nx3Msg").value = cobrarMessage();
+        modalFeedback("", "");
+        $("nx3Modal").hidden = false;
+        setTimeout(function () { var f = $("nx3Fone"); if (f) f.focus(); }, 60);
+      }
+      function openBaixaInfo() {
+        injectModal();
+        $("nx3ModalTitle").textContent = "BR Sucatas é externo";
+        $("nx3ModalSub").textContent = "O próximo vencimento é do Lucas (BR Sucatas), que está no sistema antigo/planilha e não no Firebase deste painel. A baixa dele continua sendo feita na planilha, não aqui.";
+        $("nx3ModalBody").style.display = "none";
+        $("nx3Modal").hidden = false;
+      }
+      function closeModal() {
+        var modal = $("nx3Modal");
+        if (modal) modal.hidden = true;
+      }
+      function copyMessage() {
+        var msg = $("nx3Msg");
+        function done() { modalFeedback("", "Mensagem copiada. É só colar no WhatsApp do Lucas."); }
+        function fallback() {
+          msg.removeAttribute("readonly");
+          msg.select();
+          try { document.execCommand("copy"); done(); }
+          catch (e) { modalFeedback("Não consegui copiar automaticamente. Selecione o texto e copie manualmente.", ""); }
+          msg.setAttribute("readonly", "");
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(msg.value).then(done).catch(fallback);
+        } else {
+          fallback();
+        }
+      }
+      function openWhats() {
+        var raw = ($("nx3Fone").value || "").replace(/\D/g, "");
+        if (raw.length < 10) {
+          modalFeedback("Digite o WhatsApp do Lucas com DDD para abrir a conversa, ou copie a mensagem pronta.", "");
+          return;
+        }
+        var fone = raw.startsWith("55") ? raw : "55" + raw;
+        modalFeedback("", "");
+        window.open("https://wa.me/" + fone + "?text=" + encodeURIComponent($("nx3Msg").value), "_blank");
+      }
+      document.addEventListener("click", function (ev) {
+        if (!ev.target || !ev.target.closest) return;
+        if (ev.target.closest("[data-nx3-cobrar]")) {
+          ev.preventDefault();
+          openCobrar();
+          return;
+        }
+        if (ev.target.closest("[data-nx3-calendario]")) {
+          if (window.mudarAba) window.mudarAba("inicio");
+          setTimeout(function () {
+            var cal = $("nxCalendarPanel");
+            if (cal) cal.scrollIntoView({ behavior: "smooth", block: "start" });
+          }, 160);
+          return;
+        }
+        var shortcut = ev.target.closest("#nxScCobrar, #nxScBaixa");
+        if (shortcut) {
+          refreshState();
+          var next = nextMerged();
+          if (next && next.external) {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (shortcut.id === "nxScCobrar") openCobrar();
+            else openBaixaInfo();
+          }
+        }
+      }, true);
+
+      /* ---------------- Atualização contínua ---------------- */
+      var applying = false;
+      function refreshAll() {
+        if (applying) return;
+        applying = true;
+        try {
+          refreshState();
+          renderNextDue();
+          renderHomeList();
+          renderCalendar();
+          renderBell();
+          renderExternalCards();
+          renderRevenue();
+        } catch (err) {
+          if (window.console && console.warn) console.warn("Nexus V3: correção não carregou.", err);
+        } finally {
+          applying = false;
+        }
+      }
+      var debounce = null;
+      function scheduleRefresh() {
+        if (applying) return;
+        clearTimeout(debounce);
+        debounce = setTimeout(refreshAll, 70);
+      }
+      function watch() {
+        ["nxNextDue", "homeVencimentosLista", "nxCalGrid", "nxCalEvents",
+         "nxCalTitle", "nxBellList", "nx2KpiMrrSub"].forEach(function (id) {
+          var el = $(id);
+          if (!el) return;
+          new MutationObserver(scheduleRefresh)
+            .observe(el, { childList: true, characterData: true, subtree: true });
+        });
+      }
+      function init() {
+        injectMenuClose();
+        injectModal();
+        syncMenuAria();
+        refreshAll();
+        watch();
+        setInterval(refreshAll, 2000);
+        setTimeout(refreshAll, 600);
+        setTimeout(refreshAll, 1800);
+      }
+      try { init(); }
+      catch (err) {
+        if (window.console && console.warn) console.warn("Nexus V3: correção não carregou.", err);
+      }
+    })();
+  </script>
+
 </body>
 </html>

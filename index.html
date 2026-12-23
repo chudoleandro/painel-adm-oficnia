@@ -8,7 +8,7 @@
   <meta name="theme-color" content="#3b82f6" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=optional" rel="stylesheet" />
   <style>
     :root {
       --bg-0: #040812;
@@ -2036,6 +2036,84 @@
     .nx3-modal-ok { display: none; margin-top: 11px; color: #a7f3cf; font-size: 0.85rem; font-weight: 700; }
 
   </style>
+
+<style>
+    /* ============================================================
+       NEXUS V4 — ESTABILIDADE (23/12/2026)
+       Correção do bug de "pular": nada de reanimar, reinserir ou
+       redesenhar sem necessidade. Alturas reservadas, números
+       tabulares, barra de rolagem estável e repaint leve.
+       ============================================================ */
+    html { scrollbar-gutter: stable; scroll-behavior: auto !important; }
+    html, body { overflow-x: clip !important; }
+    body { background-attachment: scroll !important; }
+    /* Vidro sem blur em massa: o degradê translúcido mantém o
+       visual, mas para de repintar a tela inteira ao rolar. */
+    body.nx2 .card, body.nx2 .module-card, body.nx2 .kpi,
+    body.nx2 .fin-box, body.nx2 .chart-box, body.nx2 .status-item,
+    body.nx2 .nx2-kpi, body.nx2 .nx2-panel, body.nx2 .nx-home-panel,
+    body.nx2 #nxCalendarPanel, body.nx2 .nx-shortcut, body.nx2 .nx3-ext-card {
+      backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+    }
+    body.nx2 .topbar, body.nx2 .sidebar, #nxBellPanel, .nx3-modal-box {
+      backdrop-filter: blur(10px) saturate(1.2) !important;
+      -webkit-backdrop-filter: blur(10px) saturate(1.2) !important;
+    }
+    #nxCircuits { contain: strict; transform: translateZ(0); opacity: 0.4; }
+    #nxCircuits .nx-pulse { animation-duration: 16s; }
+    #nxCircuits .nx-pulse.p2 { animation-duration: 21s; }
+    #nxCircuits .nx-pulse.p3 { animation-duration: 26s; }
+    /* Hover sem deslocar: só cor/sombra, nada de translate. */
+    body.nx2 .nx2-kpi:hover, body.nx2 .nx-shortcut:hover,
+    body.nx2 .btn:hover:not(:disabled), body.nx2 .nav-btn:hover,
+    .nx-top-btn:hover, .module-card:hover, .kpi:hover {
+      transform: none !important;
+    }
+    body.nx2 .nx2-kpi, body.nx2 .nx-shortcut, body.nx2 .btn,
+    body.nx2 .nav-btn, .nx-top-btn {
+      transition: border-color .15s ease, box-shadow .15s ease, background .15s ease, filter .15s ease !important;
+    }
+    /* Relógio com largura fixa e dígitos tabulares. */
+    body.nx2 .nx-clock {
+      width: calc(8ch + 34px); flex: 0 0 auto; text-align: center;
+      font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
+    }
+    .nx-splash-pct, body.nx2 .nx2-kpi-value, body.nx2 .kpi-num,
+    body.nx2 .fin-box strong, body.nx2 td, body.nx2 .nx2-bar-meta strong {
+      font-variant-numeric: tabular-nums; font-feature-settings: "tnum" 1;
+    }
+    /* Alturas reservadas: dado chegando não empurra a página. */
+    body.nx2 #nxHomePanel { min-height: 150px; }
+    body.nx2 .nx-greet h2 { min-height: 1.04em; }
+    body.nx2 .nx-greet p { min-height: 1.35em; }
+    body.nx2 .nx2-kpi { min-height: 150px; }
+    body.nx2 .nx2-kpi-value { min-height: 1.05em; }
+    body.nx2 .nx2-kpi-sub { min-height: 2.5em; line-height: 1.25; }
+    body.nx2 .nx-next-due { min-height: 78px; }
+    body.nx2 .nx2-due-card .status-list { min-height: 168px; }
+    body.nx2 .status-item { min-height: 64px; }
+    body.nx2 .nx-cal-grid { grid-auto-rows: 64px; }
+    body.nx2 .nx-cal-day { min-height: 0; height: 100%; }
+    body.nx2 .nx-cal-events { min-height: 138px; }
+    body.nx2 .nx2-bars { min-height: 196px; }
+    body.nx2 .nx3-revenue-note { min-height: 1.6em; }
+    .nx-splash-bar { transition: none !important; will-change: width; }
+    .nx-splash-status { min-height: 1.4em; align-items: center; }
+    .nx-splash-status > span:first-child { flex: 1; text-align: left; }
+    .nx-splash-pct { min-width: 4ch; text-align: right; }
+    .nx-sound-seal { min-width: min(320px, 86vw); justify-content: center; min-height: 38px; }
+    .nx-seal-text { min-width: 24ch; text-align: left; }
+    @media (max-width: 640px) {
+      body.nx2 .nx2-kpi { min-height: 136px; }
+      body.nx2 .nx-cal-grid { grid-auto-rows: 52px; }
+      body.nx2 .nx2-due-card .status-list { min-height: 0; }
+      body.nx2 .nx-clock { width: calc(8ch + 24px); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #nxCircuits .nx-pulse { animation: none !important; }
+      body.nx2 .nx2-bar-fill { transition: none !important; }
+    }
+</style>
 </head>
 <body>
   <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" onclick="fecharMenuMobile()"></div>
@@ -5307,9 +5385,10 @@
       function setSeal(state, text) {
         var seal = $("nxSoundSeal");
         if (!seal) return;
-        seal.className = "nx-sound-seal" + (state === "speaking" ? " speaking" : "");
+        var cls = "nx-sound-seal" + (state === "speaking" ? " speaking" : "");
+        if (seal.className !== cls) seal.className = cls;
         var label = seal.querySelector(".nx-seal-text");
-        if (label) label.textContent = text;
+        if (label && label.textContent !== text) label.textContent = text;
       }
       function pickVoice() {
         try {
@@ -5419,8 +5498,12 @@
         if (!splash || splash.classList.contains("nx-leaving")) return;
         if (splashRaf) cancelAnimationFrame(splashRaf);
         if (splashTimer) clearTimeout(splashTimer);
+        var scrollY = window.scrollY || 0;
         splash.classList.add("nx-leaving");
-        setTimeout(function () { if (splash.parentNode) splash.remove(); }, 650);
+        setTimeout(function () {
+          if (splash.parentNode) splash.remove();
+          if (Math.abs((window.scrollY || 0) - scrollY) > 1) window.scrollTo(0, scrollY);
+        }, 650);
       }
       function runSplash(speak) {
         var old = $("nxSplash");
@@ -5532,8 +5615,7 @@
             }
           }, 160);
         });
-        updateClock();
-        setInterval(updateClock, 1000);
+        scheduleClock();
       }
       function findRow(tbodyId, name) {
         var tbody = $(tbodyId);
@@ -5542,14 +5624,25 @@
           return r.textContent.toLowerCase().includes(String(name).toLowerCase());
         }) || null;
       }
+      function setTextIfChanged(el, value) {
+        if (el && el.textContent !== value) el.textContent = value;
+      }
       function updateClock() {
         var now = new Date();
         var greet = $("nxGreeting"), dateLine = $("nxDateLine"), clock = $("nxClock");
-        if (greet) greet.textContent = greetingWord(now) + ", Leandro.";
-        if (dateLine) dateLine.textContent = now.toLocaleDateString("pt-BR", {
+        setTextIfChanged(greet, greetingWord(now) + ", Leandro.");
+        var dateText = now.toLocaleDateString("pt-BR", {
           weekday: "long", day: "numeric", month: "long", year: "numeric"
         }) + " · Limeira – SP";
-        if (clock) clock.textContent = now.toLocaleTimeString("pt-BR", { hour12: false });
+        /* Já nasce capitalizada: a camada v2 não precisa reescrever
+           a cada segundo (era um dos ping-pongs que faziam pular). */
+        setTextIfChanged(dateLine, dateText.charAt(0).toUpperCase() + dateText.slice(1));
+        setTextIfChanged(clock, now.toLocaleTimeString("pt-BR", { hour12: false }));
+      }
+      function scheduleClock() {
+        updateClock();
+        var delay = 1020 - (Date.now() % 1000);
+        setTimeout(scheduleClock, delay);
       }
 
       /* ---------------- Dados: lê a tabela de vencimentos ---------------- */
@@ -5578,14 +5671,16 @@
         });
         return out;
       }
+      var collectEventsCache = { at: 0, list: null, visibleSig: "" };
       function collectEvents() {
         var tbody = $("vencimentosTbody");
         var filtro = $("filtroVencimento"), busca = $("buscaVencimento");
         if (!tbody) return [];
         var list;
         if (filtro && (filtro.value !== "todos" || (busca && busca.value))) {
-          /* Lê todos os sistemas sem mudar o filtro do usuário:
-             troca, lê e restaura na mesma hora (sem piscar a tela). */
+          if (collectEventsCache.list && collectEventsCache.visibleSig === tbody.innerHTML && Date.now() - collectEventsCache.at < 15000) {
+            return collectEventsCache.list.slice();
+          }
           var oldFiltro = filtro.value, oldBusca = busca ? busca.value : "";
           try {
             filtro.value = "todos";
@@ -5601,12 +5696,14 @@
           list = parseRows(tbody);
         }
         var seen = {};
-        return list.filter(function (ev) {
+        var deduped = list.filter(function (ev) {
           var key = ev.name + "|" + ev.system + "|" + ev.due.getTime();
           if (seen[key]) return false;
           seen[key] = true;
           return true;
         }).sort(function (a, b) { return a.due - b.due; });
+        collectEventsCache.at = Date.now(); collectEventsCache.list = deduped; collectEventsCache.visibleSig = tbody.innerHTML;
+        return deduped.slice();
       }
       function nextEvent() {
         if (!events.length) return null;
@@ -5645,7 +5742,8 @@
         var grid = $("nxCalGrid"), title = $("nxCalTitle"), listEl = $("nxCalEvents");
         if (!grid || !title || !listEl) return;
         var year = calCursor.getFullYear(), month = calCursor.getMonth();
-        title.textContent = calCursor.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+        var calTitleText = calCursor.toLocaleDateString("pt-BR", { month: "long", year: "numeric" });
+        title.textContent = calTitleText.charAt(0).toUpperCase() + calTitleText.slice(1);
         var first = new Date(year, month, 1);
         var start = new Date(year, month, 1 - first.getDay());
         var today = startOfDay(new Date());
@@ -5761,7 +5859,7 @@
         var listEl = $("nxBellList"), badge = $("nxBellBadge");
         var items = notifications();
         var urgent = items.filter(function (i) { return i.days <= 7; }).length;
-        if (badge) { badge.textContent = String(urgent); badge.hidden = urgent === 0; }
+        if (badge) { if (badge.textContent !== String(urgent)) badge.textContent = String(urgent); if (badge.hidden !== (urgent === 0)) badge.hidden = urgent === 0; }
         if (!listEl) return;
         listEl.innerHTML = items.length ? items.map(function (item, idx) {
           return '<div class="nx-notif"><div><strong>' + esc(item.title) + "</strong><span>" + esc(item.text) + "</span></div>" +
@@ -5796,7 +5894,8 @@
         var target = parseNum(targetText);
         if (target === null) return;
         var st = counterState.get(el) || {};
-        if (st.animating && st.targetText === targetText && !fromZero) return;
+        if (st.animating && st.targetText === targetText) return;
+        if (!fromZero && st.doneTarget === targetText) return;
         var from = fromZero ? 0 : (typeof st.displayed === "number" ? st.displayed : 0);
         if (from === target && !fromZero) { st.displayed = target; counterState.set(el, st); return; }
         if (st.raf) cancelAnimationFrame(st.raf);
@@ -5811,7 +5910,7 @@
           st.last = t >= 1 ? targetText : formatLike(targetText, value);
           el.textContent = st.last;
           if (t < 1) { st.raf = requestAnimationFrame(frame); return; }
-          st.animating = false; st.displayed = target;
+          st.animating = false; st.displayed = target; st.doneTarget = targetText;
         }
         st.raf = requestAnimationFrame(frame);
       }
@@ -5833,13 +5932,12 @@
             setTimeout(function () {
               COUNTER_IDS.forEach(function (id) {
                 var el = $(id);
-                if (el && el.offsetParent !== null) animateCounter(el, true);
+                if (el && el.offsetParent !== null) animateCounter(el, false);
               });
               ["chartReceitas", "chartVencimentos"].forEach(function (id) {
                 var canvas = $(id);
-                if (!canvas || canvas.offsetParent === null) return;
-                canvas.classList.remove("nx-chart-anim");
-                void canvas.offsetWidth;
+                if (!canvas || canvas.offsetParent === null || canvas.dataset.nxChartDone) return;
+                canvas.dataset.nxChartDone = "1";
                 canvas.classList.add("nx-chart-anim");
               });
             }, 90);
@@ -6083,26 +6181,35 @@
       function animateValue(el, target, money) {
         if (!el || target === null) return;
         var key = el.id;
-        var from = typeof displayed[key] === "number" ? displayed[key] : 0;
-        if (from === target) {
-          el.textContent = money ? fmtMoney(target) : String(Math.round(target));
+        var st = displayed[key] || (displayed[key] = { value: null, target: null, raf: 0, animated: false });
+        var finalText = money ? fmtMoney(target) : String(Math.round(target));
+        if (st.target === target) {
+          if (!st.raf && el.textContent !== finalText) el.textContent = finalText;
           return;
         }
-        displayed[key] = target;
-        if (REDUCED) {
-          el.textContent = money ? fmtMoney(target) : String(Math.round(target));
+        var first = !st.animated && (st.value === null || st.value === 0) && target !== 0;
+        st.target = target;
+        if (st.raf) { cancelAnimationFrame(st.raf); st.raf = 0; }
+        if (REDUCED || !first) {
+          /* Mudança posterior: direto ao valor, sem reanimar do zero. */
+          st.value = target; st.animated = true;
+          if (el.textContent !== finalText) el.textContent = finalText;
           return;
         }
+        st.animated = true;
+        var from = 0;
         var started = performance.now(), duration = 850;
         function frame(now) {
           var t = Math.min(1, (now - started) / duration);
           var eased = 1 - Math.pow(1 - t, 3);
           var value = from + (target - from) * eased;
-          el.textContent = money ? fmtMoney(value) : String(Math.round(value));
-          if (t < 1) requestAnimationFrame(frame);
-          else el.textContent = money ? fmtMoney(target) : String(Math.round(target));
+          st.value = value;
+          var txt = t >= 1 ? finalText : (money ? fmtMoney(value) : String(Math.round(value)));
+          if (el.textContent !== txt) el.textContent = txt;
+          if (t < 1) { st.raf = requestAnimationFrame(frame); return; }
+          st.raf = 0; st.value = target;
         }
-        requestAnimationFrame(frame);
+        st.raf = requestAnimationFrame(frame);
       }
       function setSub(id, value) { var el = $(id); if (el && el.textContent !== value) el.textContent = value; }
       function syncValues() {
@@ -6128,7 +6235,6 @@
         animateValue($("nx2KpiAtivos"), ativos, false);
         animateValue($("nx2KpiPdv"), pdv, true);
         animateValue($("nx2KpiVenc"), venc, false);
-        setSub("nx2KpiMrrSub", "Receita mensal recorrente");
         setSub("nx2KpiAtivosSub", total === null ? "Clientes com acesso ativo" : "De " + Math.round(total) + " clientes cadastrados");
         setSub("nx2KpiPdvSub", "Licenças PDV ativas");
         setSub("nx2KpiVencSub", text("kpiVencFoot") || "Vencidos ou até 5 dias");
@@ -6139,8 +6245,10 @@
         var max = Math.max.apply(null, bars.map(function (b) { return b[1] || 0; }).concat([1]));
         bars.forEach(function (b) {
           var fill = $(b[0]), val = $(b[0] + "Val");
-          if (fill) fill.style.width = Math.max(0, Math.min(100, ((b[1] || 0) / max) * 100)).toFixed(1) + "%";
-          if (val) val.textContent = fmtMoney(b[1] || 0);
+          var w = Math.max(0, Math.min(100, ((b[1] || 0) / max) * 100)).toFixed(1) + "%";
+          if (fill && fill.style.width !== w) fill.style.width = w;
+          var txt = fmtMoney(b[1] || 0);
+          if (val && val.textContent !== txt) val.textContent = txt;
         });
       }
 
@@ -6176,6 +6284,14 @@
         }
       }
 
+      var syncTimer = null, lastSourceChange = 0;
+      function scheduleSync() {
+        lastSourceChange = Date.now();
+        clearTimeout(syncTimer);
+        /* Espera o contador da camada anterior assentar (850ms)
+           para não espelhar valores intermediários e ficar pulando. */
+        syncTimer = setTimeout(syncValues, 950);
+      }
       function init() {
         brand();
         nav();
@@ -6185,12 +6301,15 @@
         document.body.classList.add("nx2");
         tabTracking();
         syncValues();
-        setInterval(syncValues, 1600);
+        setInterval(function () {
+          if (Date.now() - lastSourceChange < 950) return;
+          syncValues();
+        }, 4000);
         ["kpiMrr", "kpiAtivos", "kpiTotal", "kpiVenc", "finMrr", "finPdvMensal", "finSucataMensal", "finRecebido", "finVencido"]
           .forEach(function (id) {
             var el = $(id);
             if (!el) return;
-            new MutationObserver(function () { setTimeout(syncValues, 30); })
+            new MutationObserver(scheduleSync)
               .observe(el, { childList: true, characterData: true, subtree: true });
           });
       }
@@ -6297,8 +6416,12 @@
           closeModal();
         }
       });
+      var lastMenuBucket = window.innerWidth <= 960;
       window.addEventListener("resize", function () {
-        if (window.innerWidth > 960 && menuAberto()) window.fecharMenuMobile();
+        var bucket = window.innerWidth <= 960;
+        if (bucket === lastMenuBucket) return;
+        lastMenuBucket = bucket;
+        if (!bucket && menuAberto()) window.fecharMenuMobile();
         syncMenuAria();
       });
 
@@ -6362,12 +6485,16 @@
         });
         return out;
       }
+      var realEventsCache = { at: 0, list: null, visibleSig: "" };
       function realEvents() {
         var tbody = $("vencimentosTbody");
         if (!tbody) return [];
         var filtro = $("filtroVencimento"), busca = $("buscaVencimento");
         var list;
         if (filtro && (filtro.value !== "todos" || (busca && busca.value))) {
+          if (realEventsCache.list && realEventsCache.visibleSig === tbody.innerHTML && Date.now() - realEventsCache.at < 15000) {
+            return realEventsCache.list.slice();
+          }
           var oldFiltro = filtro.value, oldBusca = busca ? busca.value : "";
           try {
             filtro.value = "todos";
@@ -6383,12 +6510,14 @@
           list = parseRows(tbody);
         }
         var seen = {};
-        return list.filter(function (ev) {
+        var deduped = list.filter(function (ev) {
           var key = ev.name + "|" + ev.system + "|" + ev.due.getTime();
           if (seen[key]) return false;
           seen[key] = true;
           return true;
         }).sort(function (a, b) { return a.due - b.due; });
+        realEventsCache.at = Date.now(); realEventsCache.list = deduped; realEventsCache.visibleSig = tbody.innerHTML;
+        return deduped.slice();
       }
       var state = { registered: false, real: [], merged: [], sig: "" };
       function refreshState() {
@@ -6585,7 +6714,7 @@
         var listEl = $("nxBellList"), badge = $("nxBellBadge");
         var items = notifications();
         var urgent = items.filter(function (i) { return i.days <= 7; }).length;
-        if (badge) { badge.textContent = String(urgent); badge.hidden = urgent === 0; }
+        if (badge) { if (badge.textContent !== String(urgent)) badge.textContent = String(urgent); if (badge.hidden !== (urgent === 0)) badge.hidden = urgent === 0; }
         if (!listEl) return;
         var sig = "nx3|" + state.sig;
         var must = items.some(function (i) { return i.ev.external; }) ? ["BR Sucatas"] : [];
@@ -6655,6 +6784,19 @@
       function renderRevenue() {
         var mrrEl = $("finMrr") || $("kpiMrr");
         var mrr = mrrEl ? parseNum(mrrEl.textContent) : null;
+        if (mrr !== renderRevenue._seen) {
+          renderRevenue._seen = mrr;
+          renderRevenue._seenAt = Date.now();
+          renderRevenue._pending = true;
+          setTimeout(refreshAll, 1000);
+          var subNow = $("nx2KpiMrrSub");
+          if (subNow && subNow.textContent.indexOf("BR Sucatas") >= 0) return;
+        } else if (Date.now() - (renderRevenue._seenAt || 0) < 900) {
+          var subWait = $("nx2KpiMrrSub");
+          if (subWait && subWait.textContent.indexOf("BR Sucatas") >= 0) return;
+        } else {
+          renderRevenue._pending = false;
+        }
         var sub = $("nx2KpiMrrSub");
         if (sub) {
           var wanted = state.registered || mrr === null
@@ -6692,7 +6834,8 @@
           if (v !== null && v > max) max = v;
         });
         var fill = $("nx3BarExt");
-        if (fill) fill.style.width = Math.max(0, Math.min(100, (EXT.valueNum / max) * 100)).toFixed(1) + "%";
+        var extW = Math.max(0, Math.min(100, (EXT.valueNum / max) * 100)).toFixed(1) + "%";
+        if (fill && fill.style.width !== extW) fill.style.width = extW;
         if (!note) {
           note = document.createElement("div");
           note.id = "nx3RevenueNote";
@@ -6827,17 +6970,43 @@
 
       /* ---------------- Atualização contínua ---------------- */
       var applying = false;
+      var lastAppliedSig = "";
+      function renderedOk() {
+        var sig = "nx3|" + state.sig;
+        var box = $("nxNextDue"), list = $("homeVencimentosLista"),
+            grid = $("nxCalGrid"), bell = $("nxBellList");
+        if (box && box.dataset.nx3sig !== sig) return false;
+        if (list && list.dataset.nx3sig !== sig) return false;
+        if (bell && bell.dataset.nx3sig !== sig) return false;
+        if (grid) {
+          var cursor = calendarCursor();
+          var calSig = "nx3|" + cursor.getFullYear() + "-" + cursor.getMonth() + "|" + state.sig;
+          if (grid.dataset.nx3sig !== calSig) return false;
+        }
+        if (!state.registered) {
+          if (!$("nx3ExtCardClientes") || !$("nx3ExtCardVencimentos")) return false;
+          if (document.querySelector(".nx2-bars") && !$("nx3BarExtRow")) return false;
+          if (renderRevenue._pending) return false;
+          var sub = $("nx2KpiMrrSub");
+          if (sub && sub.textContent.indexOf("BR Sucatas") < 0) return false;
+        }
+        return true;
+      }
       function refreshAll() {
         if (applying) return;
         applying = true;
         try {
           refreshState();
+          /* Nada mudou e a tela já mostra o mesclado: não toca no DOM.
+             É isso que para o ciclo de re-render que fazia pular. */
+          if (state.sig === lastAppliedSig && renderedOk()) return;
           renderNextDue();
           renderHomeList();
           renderCalendar();
           renderBell();
           renderExternalCards();
           renderRevenue();
+          lastAppliedSig = state.sig;
         } catch (err) {
           if (window.console && console.warn) console.warn("Nexus V3: correção não carregou.", err);
         } finally {
@@ -6851,8 +7020,8 @@
         debounce = setTimeout(refreshAll, 70);
       }
       function watch() {
-        ["nxNextDue", "homeVencimentosLista", "nxCalGrid", "nxCalEvents",
-         "nxCalTitle", "nxBellList", "nx2KpiMrrSub"].forEach(function (id) {
+        ["vencimentosTbody", "clientesTbody", "finMrr", "kpiMrr",
+         "nxNextDue", "homeVencimentosLista", "nxCalGrid", "nxBellList"].forEach(function (id) {
           var el = $(id);
           if (!el) return;
           new MutationObserver(scheduleRefresh)
@@ -6865,7 +7034,7 @@
         syncMenuAria();
         refreshAll();
         watch();
-        setInterval(refreshAll, 2000);
+        setInterval(refreshAll, 5000);
         setTimeout(refreshAll, 600);
         setTimeout(refreshAll, 1800);
       }

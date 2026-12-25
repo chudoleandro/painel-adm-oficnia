@@ -983,6 +983,17 @@
       border: 1px solid rgba(156, 163, 175, 0.25);
     }
 
+    .func-group-row > td { padding-top: 0 !important; border-top: none !important; }
+    .func-details { border: 1px solid var(--border, rgba(148,163,184,.25)); border-radius: 12px; padding: 8px 12px; background: rgba(148,163,184,.06); }
+    .func-details > summary { cursor: pointer; font-weight: 700; font-size: .86rem; color: var(--accent-bright, #38bdf8); list-style: none; display: flex; align-items: center; gap: 8px; }
+    .func-details > summary::-webkit-details-marker { display: none; }
+    .func-details > summary::before { content: "▸"; transition: transform .15s ease; }
+    .func-details[open] > summary::before { transform: rotate(90deg); }
+    .func-list { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .func-item { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 8px 10px; border-radius: 10px; background: rgba(15,23,42,.35); }
+    .func-item .func-main { flex: 1 1 220px; min-width: 0; }
+    .func-item .func-nome { font-weight: 700; }
+    .func-item .func-email { font-size: .78rem; color: var(--text-soft); overflow-wrap: anywhere; }
     .actions-row {
       display: flex;
       gap: 7px;
@@ -2554,14 +2565,16 @@
               </div>
 
               <div class="field">
-                <label for="valorMensal">Valor Base / Parcela (R$)</label>
-                <input type="number" id="valorMensal" step="0.01" min="0" value="99.90" required />
+                <label for="valorMensal">Mensalidade (R$)</label>
+                <input type="number" id="valorMensal" step="0.01" min="0" value="129.90" required />
+                <small style="color: var(--text-soft); font-size: 0.76rem;">Base R$ 129,90 (inclui o dono) + R$ 40,00 por funcionário. Você pode ajustar o valor na mão (desconto/fundador).</small>
               </div>
 
               <div class="field">
                 <label for="funcionariosLiberados">Funcionários liberados</label>
                 <input type="number" id="funcionariosLiberados" step="1" min="0" value="0" required />
                 <small style="color: var(--text-soft); font-size: 0.76rem;">Quantos funcionários o cliente pode cadastrar além do dono. Ex.: 3 = dono + até 3 funcionários; o 4º não cadastra. 0 = só o dono.</small>
+                <small id="detalhePrecoCadastro" style="display:block;color: var(--accent-bright); font-size: 0.78rem; font-weight: 700; margin-top: 4px;">R$ 129,90 + 0 × R$ 40,00 = R$ 129,90/mês</small>
               </div>
 
               <div class="field">
@@ -2652,7 +2665,7 @@
               <div class="toolbar">
                 <label style="display:flex;align-items:center;gap:6px;">
                   Mensal R$
-                  <input type="number" id="precoMensalPadrao" step="0.01" min="0" value="99.90" style="width:105px;min-width:unset;" />
+                  <input type="number" id="precoMensalPadrao" step="0.01" min="0" value="129.90" style="width:105px;min-width:unset;" />
                 </label>
                 <label style="display:flex;align-items:center;gap:6px;">
                   Trimestral R$
@@ -3134,7 +3147,8 @@
         <div class="field">
           <label for="editFuncionariosLiberados">Funcionários liberados</label>
           <input type="number" id="editFuncionariosLiberados" step="1" min="0" placeholder="Não definido" />
-          <small style="color: var(--text-soft); font-size: 0.76rem;">Funcionários que o cliente pode cadastrar além do dono. Aumente aqui quando ele contratar mais um. Vazio = não definido.</small>
+          <small style="color: var(--text-soft); font-size: 0.76rem;">Funcionários que o cliente pode cadastrar além do dono (R$ 40,00 cada). Aumente aqui quando ele contratar mais um. Vazio = não definido.</small>
+          <small id="detalhePrecoEdicao" style="display:block;color: var(--accent-bright); font-size: 0.78rem; font-weight: 700; margin-top: 4px;"></small>
         </div>
         <div class="field">
           <label for="editDataVencimento">Data de Vencimento</label>
@@ -3651,6 +3665,13 @@
     const nomeOficinaInput = document.getElementById("nomeOficina");
     const planoCadastroSelect = document.getElementById("plano");
     const valorMensalCadastroInput = document.getElementById("valorMensal");
+    const funcionariosCadastroInput = document.getElementById("funcionariosLiberados");
+    const detalhePrecoCadastro = document.getElementById("detalhePrecoCadastro");
+    // Preço decidido pelo Leandro (25/12/2026): base R$ 129,90/mês (inclui o
+    // dono) + R$ 40,00/mês por funcionário liberado além do dono.
+    const PRECO_BASE_OFICINA = 129.90;
+    const PRECO_POR_FUNCIONARIO = 40.00;
+    let cadastroValorManual = false;
     const dataAtivacaoInput = document.getElementById("dataAtivacao");
     const vencimentoPreview = document.getElementById("vencimentoPreview");
     const ativoCheckbox = document.getElementById("ativo");
@@ -3683,7 +3704,7 @@
         const raw = localStorage.getItem(STORAGE_PLANOS_KEY);
         if (!raw) return;
         const dados = JSON.parse(raw);
-        if (dados.mensal != null) precoMensalPadrao.value = Number(dados.mensal).toFixed(2);
+        if (dados.mensal != null) precoMensalPadrao.value = (Number(dados.mensal) === 99.9 ? PRECO_BASE_OFICINA : Number(dados.mensal)).toFixed(2);
         if (dados.trimestral != null) precoTrimestralPadrao.value = Number(dados.trimestral).toFixed(2);
         if (dados.anual != null) precoAnualPadrao.value = Number(dados.anual).toFixed(2);
         sincronizarValorNoCadastro();
@@ -3696,15 +3717,43 @@
       } catch {}
     }
 
-    function sincronizarValorNoCadastro() {
-      const p = (planoCadastroSelect.value || "mensal").toLowerCase();
-      if (p === "trimestral") {
-        valorMensalCadastroInput.value = Number(precoTrimestralPadrao.value || 269.7).toFixed(2);
-      } else if (p === "anual") {
-        valorMensalCadastroInput.value = Number(precoAnualPadrao.value || 999).toFixed(2);
-      } else {
-        valorMensalCadastroInput.value = Number(precoMensalPadrao.value || 99.9).toFixed(2);
+    function baseDoPlano(plano) {
+      const p = (plano || "mensal").toLowerCase();
+      if (p === "trimestral") return Number(precoTrimestralPadrao.value || 269.7);
+      if (p === "anual") return Number(precoAnualPadrao.value || 999);
+      return PRECO_BASE_OFICINA;
+    }
+    function calcularValorOficina(plano, funcionarios) {
+      const meses = mesesDoPlano(plano);
+      return Math.round((baseDoPlano(plano) + PRECO_POR_FUNCIONARIO * funcionarios * meses) * 100) / 100;
+    }
+    function textoDetalhePreco(plano, funcionarios) {
+      const p = (plano || "mensal").toLowerCase();
+      const total = formatBRL(calcularValorOficina(p, funcionarios));
+      if (p === "trimestral") return `${formatBRL(baseDoPlano(p))} + ${funcionarios} × R$ 40,00 × 3 meses = ${total}/trimestre`;
+      if (p === "anual") return `${formatBRL(baseDoPlano(p))} + ${funcionarios} × R$ 40,00 × 12 meses = ${total}/ano`;
+      return `R$ 129,90 + ${funcionarios} × R$ 40,00 = ${total}/mês`;
+    }
+    function atualizarDetalhePrecoCadastro() {
+      if (!detalhePrecoCadastro) return;
+      const n = normalizarFuncionariosLiberados(funcionariosCadastroInput.value);
+      if (n === null) {
+        detalhePrecoCadastro.textContent = "Informe os funcionários (0 = só o dono) para calcular: R$ 129,90 + R$ 40,00 por funcionário.";
+        return;
       }
+      const calculado = calcularValorOficina(planoCadastroSelect.value, n);
+      const atual = Number(valorMensalCadastroInput.value || 0);
+      detalhePrecoCadastro.textContent = textoDetalhePreco(planoCadastroSelect.value, n) +
+        (Math.abs(atual - calculado) > 0.004 ? ` · valor ajustado manualmente: ${formatBRL(atual)}` : "");
+    }
+    function sincronizarValorNoCadastro() {
+      // Recalcula pela tabela, mas respeita valor digitado na mão
+      // (desconto/fundador) até o Leandro mexer nos funcionários/plano.
+      const n = normalizarFuncionariosLiberados(funcionariosCadastroInput.value);
+      if (!cadastroValorManual && n !== null) {
+        valorMensalCadastroInput.value = calcularValorOficina(planoCadastroSelect.value, n).toFixed(2);
+      }
+      atualizarDetalhePrecoCadastro();
     }
 
     async function persistirValoresPlanos(mostrarToast = true) {
@@ -3736,7 +3785,7 @@
     onSnapshot(configPlanosRef, (snap) => {
       if (!snap.exists()) return;
       const dados = snap.data();
-      if (typeof dados.mensal === "number") precoMensalPadrao.value = dados.mensal.toFixed(2);
+      if (typeof dados.mensal === "number") precoMensalPadrao.value = (dados.mensal === 99.9 ? PRECO_BASE_OFICINA : dados.mensal).toFixed(2);
       if (typeof dados.trimestral === "number") precoTrimestralPadrao.value = dados.trimestral.toFixed(2);
       if (typeof dados.anual === "number") precoAnualPadrao.value = dados.anual.toFixed(2);
       salvarPlanosLocal({
@@ -3752,9 +3801,19 @@
 
     btnSalvarValoresPlanos.addEventListener("click", () => persistirValoresPlanos(true));
     planoCadastroSelect.addEventListener("change", () => {
+      cadastroValorManual = false;
       sincronizarValorNoCadastro();
       atualizarPreviewVencimento();
     });
+    funcionariosCadastroInput.addEventListener("input", () => {
+      cadastroValorManual = false;
+      sincronizarValorNoCadastro();
+    });
+    valorMensalCadastroInput.addEventListener("input", () => {
+      cadastroValorManual = true;
+      atualizarDetalhePrecoCadastro();
+    });
+    sincronizarValorNoCadastro();
 
     function formatBRL(num) {
       return Number(num || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -3767,7 +3826,7 @@
       const plano = (cli.plano || "mensal").toLowerCase();
       if (plano === "trimestral") return Number(precoTrimestralPadrao.value || 269.7);
       if (plano === "anual") return Number(precoAnualPadrao.value || 999);
-      return Number(precoMensalPadrao.value || 99.9);
+      return PRECO_BASE_OFICINA;
     }
 
     function obterValorMensalEquivalente(cli) {
@@ -3968,6 +4027,7 @@
 
         clientForm.reset();
         planoCadastroSelect.value = "mensal";
+        cadastroValorManual = false;
         sincronizarValorNoCadastro();
         document.getElementById("role").value = "cliente";
         idOficinaInput.value = "";
@@ -4002,6 +4062,34 @@
         notificar("ok", `Acesso ${novoStatus ? "liberado" : "bloqueado"} com sucesso.`);
       } catch (err) {
         notificar("err", `Erro ao atualizar status: ${err.message}`);
+      }
+    };
+
+    // Bloquear/ativar SÓ o login do funcionário (não mexe na oficina nem no dono).
+    window.alternarStatusFuncionario = async (uid, novoStatus) => {
+      try {
+        await updateDoc(doc(db, "usuarios", uid), {
+          ativo: novoStatus,
+          ativa: novoStatus,
+          atualizadoEm: serverTimestamp()
+        });
+        notificar("ok", `Funcionário ${novoStatus ? "ativado" : "bloqueado"} com sucesso.`);
+      } catch (err) {
+        notificar("err", `Erro ao atualizar funcionário: ${err.message}`);
+      }
+    };
+
+    // Excluir SÓ o login do funcionário; a oficina e o dono ficam.
+    window.excluirFuncionario = async (uid, nomeExibicao) => {
+      const ok = window.confirm(
+        `Excluir o login do funcionário "${nomeExibicao}"? A oficina e os outros usuários não são afetados.`
+      );
+      if (!ok) return;
+      try {
+        await deleteDoc(doc(db, "usuarios", uid));
+        notificar("ok", `Funcionário "${nomeExibicao}" excluído. A vaga foi liberada.`);
+      } catch (err) {
+        notificar("err", `Erro ao excluir funcionário: ${err.message}`);
       }
     };
 
@@ -4094,14 +4182,18 @@
           emailAlvo = cliOficina?.email || "";
           projetoAuth = "oficina-sistema-18376";
 
-          await deleteDoc(doc(db, "usuarios", uidAlvo));
           if (idOficinaRelacionada) {
-            const outrosComMesmaOficina = cacheClientes.some(
-              (c) => (c.uid || c.id) !== idDoc && c.idOficina === idOficinaRelacionada
-            );
-            if (!outrosComMesmaOficina) {
-              await deleteDoc(doc(db, "oficinas", idOficinaRelacionada)).catch(() => {});
+            // Excluir o cliente apaga TUDO: dono + funcionários + oficina.
+            const loginsDaOficina = cacheClientes.filter((c) => c.idOficina === idOficinaRelacionada);
+            for (const login of loginsDaOficina) {
+              await deleteDoc(doc(db, "usuarios", login.uid || login.id)).catch(() => {});
             }
+            if (!loginsDaOficina.some((c) => (c.uid || c.id) === uidAlvo)) {
+              await deleteDoc(doc(db, "usuarios", uidAlvo)).catch(() => {});
+            }
+            await deleteDoc(doc(db, "oficinas", idOficinaRelacionada)).catch(() => {});
+          } else {
+            await deleteDoc(doc(db, "usuarios", uidAlvo));
           }
         }
 
@@ -4196,6 +4288,30 @@
     const editModalBackdrop = document.getElementById("editModalBackdrop");
     const editForm = document.getElementById("editForm");
 
+    function atualizarDetalhePrecoEdicao(recalcular) {
+      const detalhe = document.getElementById("detalhePrecoEdicao");
+      const funcInput = document.getElementById("editFuncionariosLiberados");
+      const valorInput = document.getElementById("editValorMensal");
+      const plano = document.getElementById("editPlano").value;
+      const n = normalizarFuncionariosLiberados(funcInput.value.trim());
+      if (n === null) {
+        // Cadastro antigo (ex.: Henrique R$ 100 fundador): não mexe no valor.
+        detalhe.textContent = "Valor atual mantido. Tabela nova: R$ 129,90 + R$ 40,00 por funcionário — defina os funcionários para recalcular.";
+        return;
+      }
+      const calculado = calcularValorOficina(plano, n);
+      if (recalcular) valorInput.value = calculado.toFixed(2);
+      const atual = Number(valorInput.value || 0);
+      detalhe.textContent = textoDetalhePreco(plano, n) +
+        (Math.abs(atual - calculado) > 0.004 ? ` · valor ajustado manualmente: ${formatBRL(atual)}` : "");
+    }
+    document.getElementById("editFuncionariosLiberados").addEventListener("input", () => atualizarDetalhePrecoEdicao(true));
+    document.getElementById("editPlano").addEventListener("change", () => {
+      const n = normalizarFuncionariosLiberados(document.getElementById("editFuncionariosLiberados").value.trim());
+      atualizarDetalhePrecoEdicao(n !== null);
+    });
+    document.getElementById("editValorMensal").addEventListener("input", () => atualizarDetalhePrecoEdicao(false));
+
     window.abrirModalEdicao = (uid) => {
       const cli = cacheClientes.find((c) => (c.uid || c.id) === uid);
       if (!cli) return;
@@ -4209,6 +4325,7 @@
       document.getElementById("editValorMensal").value = String(obterValorPlano(cli));
       const limiteAtual = funcionariosLiberadosDaOficina(cli.idOficina);
       document.getElementById("editFuncionariosLiberados").value = limiteAtual === null ? "" : String(limiteAtual);
+      atualizarDetalhePrecoEdicao(false);
       const dtVenc = cli.dataVencimento?.toDate ? cli.dataVencimento.toDate() : new Date();
       document.getElementById("editDataVencimento").value = formatDateInput(dtVenc);
       editModalBackdrop.classList.add("open");
@@ -4294,6 +4411,69 @@
       return limite === null ? "— (não definido)" : `${limite} funcionário(s)`;
     }
 
+    /* ---------- Agrupamento: 1 cliente (oficina) por card ----------
+       Cada funcionário tem login próprio em usuarios/{uid} com o mesmo
+       idOficina do dono. Sem agrupar, a tela de clientes vira um
+       cadastro por login (poluição visual) e contagens/MRR inflam
+       (funcionário sem valorMensal caía no preço padrão). Aqui o
+       titular é o dono/cliente do cadastro e os demais logins da
+       mesma oficina viram funcionários DENTRO do card dele. */
+    function perfilDoUsuario(c) {
+      return String(c.perfil || c.role || "").trim().toLowerCase();
+    }
+    function ehFuncionario(c) {
+      const perfil = perfilDoUsuario(c);
+      return perfil === "atendente" || perfil === "mecanico" || perfil === "mecânico" ||
+        perfil === "funcionario" || perfil === "funcionário" || Boolean(c.funcionarioId);
+    }
+    function rotuloPerfil(c) {
+      const perfil = perfilDoUsuario(c);
+      if (perfil === "atendente") return "Atendente";
+      if (perfil === "mecanico" || perfil === "mecânico") return "Mecânico";
+      if (perfil === "dono" || perfil === "owner" || perfil === "admin") return "Dono";
+      if (perfil === "cliente") return "Cliente";
+      if (perfil === "gerente") return "Gerente";
+      return perfil ? perfil.charAt(0).toUpperCase() + perfil.slice(1) : "Funcionário";
+    }
+    function pesoTitular(c) {
+      let peso = 0;
+      if (!ehFuncionario(c)) peso += 100;
+      if (typeof c.valorMensal === "number" && c.valorMensal > 0) peso += 40;
+      if (c.dataVencimento) peso += 20;
+      if (c.plano) peso += 10;
+      if (c.telefone) peso += 5;
+      return peso;
+    }
+    function agruparClientesPorOficina(lista) {
+      const grupos = [];
+      const porOficina = new Map();
+      (lista || []).forEach((c) => {
+        const idOf = String(c.idOficina || "").trim();
+        if (!idOf) {
+          grupos.push({ idOficina: "", titular: c, funcionarios: [] });
+          return;
+        }
+        let grupo = porOficina.get(idOf);
+        if (!grupo) {
+          grupo = { idOficina: idOf, titular: null, funcionarios: [], membros: [] };
+          porOficina.set(idOf, grupo);
+          grupos.push(grupo);
+        }
+        grupo.membros.push(c);
+      });
+      grupos.forEach((grupo) => {
+        if (!grupo.membros) return;
+        const ordenados = [...grupo.membros].sort((a, b) => pesoTitular(b) - pesoTitular(a));
+        grupo.titular = ordenados[0];
+        grupo.funcionarios = ordenados.slice(1);
+        delete grupo.membros;
+      });
+      return grupos;
+    }
+    function titularesDaLista(lista) {
+      return agruparClientesPorOficina(lista).map((g) => g.titular);
+    }
+
     function escapeHtml(str) {
       return String(str)
         .replaceAll("&", "&amp;")
@@ -4303,7 +4483,7 @@
     }
 
     function obterTodosSistemasComVencimento() {
-      const itensOficina = cacheClientes.map((c) => {
+      const itensOficina = titularesDaLista(cacheClientes).map((c) => {
         const dtVenc = c.dataVencimento?.toDate ? c.dataVencimento.toDate() : null;
         return {
           tipo: "oficina",
@@ -4396,8 +4576,10 @@
     }
 
     function atualizarResumo(lista) {
-      const total = lista.length;
-      const ativosList = lista.filter((c) => Boolean(c.ativo ?? c.ativa));
+      const grupos = agruparClientesPorOficina(lista);
+      const titulares = grupos.map((g) => g.titular);
+      const total = grupos.length;
+      const ativosList = titulares.filter((c) => Boolean(c.ativo ?? c.ativa));
       const onlineList = lista.filter((c) => avaliarPresenca(c).online);
 
       const oficinasMap = new Map();
@@ -4406,12 +4588,13 @@
       let totalVencido = 0;
       let totalProximo = 0;
 
-      lista.forEach((c) => {
+      grupos.forEach((grupo) => {
+        const c = grupo.titular;
         const isAtivo = Boolean(c.ativo ?? c.ativa);
-        const pres = avaliarPresenca(c);
         const dtVenc = c.dataVencimento?.toDate ? c.dataVencimento.toDate() : null;
         const info = classificarVencimento(dtVenc);
         const valor = obterValorPlano(c);
+        const membros = [c, ...grupo.funcionarios];
 
         if (c.idOficina) {
           const item = oficinasMap.get(c.idOficina) || {
@@ -4420,14 +4603,17 @@
             total: 0,
             ativos: 0,
             online: 0,
-            funcionariosLiberados: funcionariosLiberadosDaOficina(c.idOficina)
+            funcionariosLiberados: funcionariosLiberadosDaOficina(c.idOficina),
+            valorMensalidade: 0
           };
-          item.total += 1;
-          if (isAtivo) item.ativos += 1;
-          if (pres.online) item.online += 1;
+          item.total += membros.length;
+          item.ativos += membros.filter((m) => Boolean(m.ativo ?? m.ativa)).length;
+          item.online += membros.filter((m) => avaliarPresenca(m).online).length;
+          if (isAtivo) item.valorMensalidade += valor;
           oficinasMap.set(c.idOficina, item);
         }
 
+        // Dinheiro conta UMA vez por oficina: só o titular.
         if (isAtivo) {
           mrr += obterValorMensalEquivalente(c);
           previsto += valor;
@@ -4496,7 +4682,7 @@
             <td style="font-weight: 700;">${escapeHtml(of.nomeOficina)}</td>
             <td><span class="mono-chip" onclick="copiarTexto('${escapeHtml(of.idOficina)}')">${escapeHtml(of.idOficina)}</span></td>
             <td>${of.total} usuário(s) (${of.ativos} ativo(s))</td>
-            <td>${of.funcionariosLiberados === null ? "— (não definido)" : `${of.funcionariosLiberados} funcionário(s)`}</td>
+            <td>${of.funcionariosLiberados === null ? "— (não definido)" : `${of.funcionariosLiberados} funcionário(s)`}${of.valorMensalidade > 0 ? `<div style="font-size:0.78rem;color:var(--text-soft);">${formatBRL(of.valorMensalidade)}/mês</div>` : ""}</td>
             <td>
               <span class="badge ${of.online > 0 ? "ok" : "offline"}">
                 <span class="${of.online > 0 ? "dot-live" : "dot-offline"}"></span>
@@ -4513,13 +4699,16 @@
       }
     }
 
-    function renderClientes(lista) {
-      if (!lista.length) {
+    function renderClientes(grupos, termoBusca) {
+      if (!grupos.length) {
         clientesTbody.innerHTML = `<tr><td colspan="8" style="color: var(--text-soft);">Nenhum cliente encontrado.</td></tr>`;
         return;
       }
+      const termo = String(termoBusca || "").trim().toLowerCase();
 
-      clientesTbody.innerHTML = lista.map((cli) => {
+      clientesTbody.innerHTML = grupos.map((grupo) => {
+        const cli = grupo.titular;
+        const funcionarios = grupo.funcionarios || [];
         const dtVenc = cli.dataVencimento?.toDate ? cli.dataVencimento.toDate() : null;
         const isAtivo = Boolean(cli.ativo ?? cli.ativa);
         const uidDoc = cli.uid || cli.id;
@@ -4527,8 +4716,15 @@
         const vencMs = dtVenc ? dtVenc.getTime() : 0;
         const infoVenc = classificarVencimento(dtVenc);
         const pres = avaliarPresenca(cli);
+        const limite = funcionariosLiberadosDaOficina(idOf);
+        const textoFunc = limite === null
+          ? `${funcionarios.length} funcionário(s) · limite não definido`
+          : `${funcionarios.length} de ${limite} liberados`;
+        // Busca achou um funcionário: já abre a seção dele.
+        const abrirSecao = Boolean(termo) && funcionarios.some((f) =>
+          (f.nome || "").toLowerCase().includes(termo) || (f.email || "").toLowerCase().includes(termo));
 
-        return `
+        const linhaCliente = `
           <tr>
             <td>
               <div style="font-weight: 700;">${escapeHtml(cli.nome || "-")}</div>
@@ -4549,7 +4745,7 @@
               <div style="font-weight: 600;">${escapeHtml(cli.nomeOficina || "-")} <span style="color:var(--text-soft);font-weight:400;">(${escapeHtml(cli.plano || "mensal")})</span></div>
               ${idOf ? `<span class="mono-chip" onclick="copiarTexto('${escapeHtml(idOf)}')">${escapeHtml(idOf)}</span>` : `<span style="color:var(--text-muted);font-size:0.76rem;">Sem idOficina</span>`}
             </td>
-            <td>${escapeHtml(textoFuncionariosLiberados(idOf))}</td>
+            <td>${escapeHtml(textoFunc)}<div style="font-size:0.78rem;color:var(--text-soft);">${formatBRL(obterValorPlano(cli))}${(cli.plano || "mensal") === "mensal" ? "/mês" : ` (${escapeHtml(cli.plano)})`}</div></td>
             <td>
               <div style="font-weight: 700;">${formatDateBR(dtVenc)}</div>
               ${infoVenc.categoria !== "em_dia" ? `<span class="badge ${infoVenc.badgeClass}" style="margin-top:4px;">${escapeHtml(infoVenc.label)}</span>` : `<div style="font-size:0.75rem;color:var(--text-soft);">Dia ${cli.diaVencimento ?? "-"}</div>`}
@@ -4571,6 +4767,39 @@
             </td>
           </tr>
         `;
+
+        if (!funcionarios.length) return linhaCliente;
+
+        const itens = funcionarios.map((f) => {
+          const fAtivo = Boolean(f.ativo ?? f.ativa);
+          const fUid = f.uid || f.id;
+          const fPres = avaliarPresenca(f);
+          return `
+            <div class="func-item">
+              <div class="func-main">
+                <div class="func-nome">${escapeHtml(f.nome || "-")} <span style="color:var(--text-soft);font-weight:500;">· ${escapeHtml(rotuloPerfil(f))}</span></div>
+                <div class="func-email">${escapeHtml(f.email || "-")}</div>
+              </div>
+              <span class="badge ${fPres.online ? "ok" : "offline"}"><span class="${fPres.online ? "dot-live" : "dot-offline"}"></span>${escapeHtml(fPres.texto)}</span>
+              <span class="badge ${fAtivo ? "ok" : "err"}">${fAtivo ? "● Ativo" : "● Bloqueado"}</span>
+              <div class="actions-row">
+                <button class="btn-xs ${fAtivo ? "btn-xs-red" : "btn-xs-green"}" onclick="alternarStatusFuncionario('${escapeHtml(fUid)}', ${!fAtivo})">${fAtivo ? "Bloquear" : "Ativar"}</button>
+                <button class="btn-xs btn-xs-red" onclick="excluirFuncionario('${escapeHtml(fUid)}', '${escapeHtml(f.nome || f.email || fUid)}')">Excluir login</button>
+              </div>
+            </div>`;
+        }).join("");
+
+        const linhaFuncionarios = `
+          <tr class="func-group-row">
+            <td colspan="8">
+              <details class="func-details"${abrirSecao ? " open" : ""}>
+                <summary>Funcionários (${escapeHtml(textoFunc)})</summary>
+                <div class="func-list">${itens}</div>
+              </details>
+            </td>
+          </tr>`;
+
+        return linhaCliente + linhaFuncionarios;
       }).join("");
     }
 
@@ -4637,7 +4866,8 @@
       }).join("");
     }
 
-    function renderFinanceiro(lista) {
+    function renderFinanceiro(listaBruta) {
+      const lista = titularesDaLista(listaBruta);
       if (!lista.length) {
         financeiroTbody.innerHTML = `<tr><td colspan="6" style="color: var(--text-soft);">Nenhum cliente para exibir no financeiro.</td></tr>`;
         return;
@@ -4657,7 +4887,7 @@
               <div style="font-weight: 700;">${escapeHtml(cli.nome || "-")}</div>
               <div style="font-size: 0.78rem; color: var(--text-soft);">${escapeHtml(cli.nomeOficina || "-")} ${cli.idOficina ? `• <code>${escapeHtml(cli.idOficina)}</code>` : ""}</div>
             </td>
-            <td>${escapeHtml(cli.plano || "mensal")}</td>
+            <td>${escapeHtml(cli.plano || "mensal")}<div style="font-size:0.78rem;color:var(--text-soft);">${escapeHtml(textoFuncionariosLiberados(cli.idOficina || ""))}</div></td>
             <td style="font-weight: 700; color: var(--accent-bright);">${valorFmt}</td>
             <td>${dtVencStr}</td>
             <td><span class="badge ${infoVenc.badgeClass}">${escapeHtml(infoVenc.label)}</span></td>
@@ -4756,7 +4986,7 @@
       const corSistema = cfgPainel.corPrincipal || "#3b82f6";
       const corClara = ajustarHex(corSistema, 0.34);
 
-      const mrr = cacheClientes
+      const mrr = titularesDaLista(cacheClientes)
         .filter((c) => Boolean(c.ativo ?? c.ativa))
         .reduce((acc, c) => acc + obterValorMensalEquivalente(c), 0);
 
@@ -4769,7 +4999,7 @@
         .filter((u) => u.ativo === undefined && u.ativa === undefined ? true : Boolean(u.ativo ?? u.ativa))
         .reduce((acc, u) => acc + Number(u.valorMensal || 0), 0);
 
-      const emAtraso = cacheClientes
+      const emAtraso = titularesDaLista(cacheClientes)
         .filter((c) => classificarVencimento(c.dataVencimento?.toDate ? c.dataVencimento.toDate() : null).categoria === "vencidos")
         .reduce((acc, c) => acc + obterValorPlano(c), 0);
 
@@ -4786,7 +5016,7 @@
       let vencidos = 0;
       let bloqueados = 0;
 
-      cacheClientes.forEach((c) => {
+      titularesDaLista(cacheClientes).forEach((c) => {
         const isAtivo = Boolean(c.ativo ?? c.ativa);
         if (!isAtivo) {
           bloqueados += 1;
@@ -4812,24 +5042,27 @@
       const stSel = filtroStatusSelect.value;
       const termo = buscaClienteInput.value.trim().toLowerCase();
 
-      const filtradosClientes = cacheClientes.filter((c) => {
+      const gruposFiltrados = agruparClientesPorOficina(cacheClientes).filter((grupo) => {
+        const c = grupo.titular;
+        const membros = [c, ...grupo.funcionarios];
         const isAtivo = Boolean(c.ativo ?? c.ativa);
-        const isOnline = avaliarPresenca(c).online;
+        const algumOnline = membros.some((m) => avaliarPresenca(m).online);
 
-        if (presSel === "online" && !isOnline) return false;
-        if (presSel === "offline" && isOnline) return false;
+        if (presSel === "online" && !algumOnline) return false;
+        if (presSel === "offline" && algumOnline) return false;
         if (ofSel && c.idOficina !== ofSel) return false;
         if (stSel === "ativo" && !isAtivo) return false;
         if (stSel === "inativo" && isAtivo) return false;
         if (!termo) return true;
-        return (
-          (c.nome || "").toLowerCase().includes(termo) ||
-          (c.email || "").toLowerCase().includes(termo) ||
-          (c.nomeOficina || "").toLowerCase().includes(termo) ||
-          (c.idOficina || "").toLowerCase().includes(termo)
+        // Buscar nome/e-mail de funcionário encontra o cliente dele.
+        return membros.some((m) =>
+          (m.nome || "").toLowerCase().includes(termo) ||
+          (m.email || "").toLowerCase().includes(termo) ||
+          (m.nomeOficina || "").toLowerCase().includes(termo) ||
+          (m.idOficina || "").toLowerCase().includes(termo)
         );
       });
-      renderClientes(filtradosClientes);
+      renderClientes(gruposFiltrados, termo);
       renderVencimentos();
       renderFinanceiro(cacheClientes);
       desenharGraficosFinanceiros();
@@ -4841,9 +5074,10 @@
         return;
       }
       const linhas = [
-        ["Nome", "Email", "Telefone", "Endereco", "Oficina", "idOficina", "Plano", "Valor", "Vencimento", "Status", "Presenca"].join(";")
+        ["Nome", "Email", "Telefone", "Endereco", "Oficina", "idOficina", "Plano", "Valor", "Vencimento", "Status", "Presenca", "Funcionarios"].join(";")
       ];
-      cacheClientes.forEach((c) => {
+      agruparClientesPorOficina(cacheClientes).forEach((grupo) => {
+        const c = grupo.titular;
         const dtV = c.dataVencimento?.toDate ? formatDateBR(c.dataVencimento.toDate()) : "";
         const st = Boolean(c.ativo ?? c.ativa) ? "Ativo" : "Bloqueado";
         const pres = avaliarPresenca(c).texto;
@@ -4858,7 +5092,8 @@
           obterValorPlano(c).toFixed(2).replace(".", ","),
           dtV,
           st,
-          pres
+          pres,
+          String(grupo.funcionarios.length)
         ].map((v) => `"${String(v).replaceAll('"', '""')}"`).join(";"));
       });
       const blob = new Blob(["﻿" + linhas.join("")], { type: "text/csv;charset=utf-8;" });

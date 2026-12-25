@@ -2201,6 +2201,7 @@
     #panel-shopping .sp-status-row .sp-track{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
     #panel-shopping .sp-status-row .sp-fill{height:100%;border-radius:99px}
     #panel-shopping .sp-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+    #panel-shopping .sp-toolbar select.sp-input{flex:0 1 230px}
     #panel-shopping .sp-input{flex:1;min-width:200px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:11px 14px;font-size:.95rem}
     #panel-shopping .sp-input:focus{outline:2px solid rgba(16,185,129,.55);border-color:transparent}
     #panel-shopping .sp-list{display:flex;flex-direction:column;gap:10px}
@@ -2215,6 +2216,9 @@
     #panel-shopping .sp-badge.pendente,#panel-shopping .sp-badge.avencer{background:rgba(245,158,11,.18);color:#fbbf24}
     #panel-shopping .sp-badge.bloqueada,#panel-shopping .sp-badge.vencido{background:rgba(239,68,68,.18);color:#f87171}
     #panel-shopping .sp-badge.neutro{background:rgba(148,163,184,.18);color:#cbd5e1}
+    #panel-shopping .sp-badge.nicho{background:rgba(56,189,248,.16);color:#7dd3fc}
+    #panel-shopping button.sp-status-row{background:none;border:0;color:inherit;font:inherit;cursor:pointer;width:100%;text-align:left;padding:0}
+    #panel-shopping button.sp-status-row:hover{color:#7dd3fc}
     #panel-shopping .sp-empty{border:1px dashed var(--border);border-radius:14px;padding:26px 18px;text-align:center;color:var(--text-soft)}
     #panel-shopping .sp-empty h5{color:var(--text);font-size:1rem;margin-bottom:4px}
     #panel-shopping .sp-alert{border-radius:14px;padding:14px 16px;font-size:.9rem;line-height:1.5}
@@ -2258,7 +2262,7 @@
     #spToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#0b2a1e;border:1px solid rgba(52,211,153,.55);color:#d1fae5;padding:13px 20px;border-radius:14px;font-weight:700;font-size:.92rem;z-index:500;opacity:0;pointer-events:none;transition:.25s;max-width:min(92vw,560px);text-align:center}
     #spToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
     #spToast.erro{background:#2a0b0b;border-color:rgba(248,113,113,.6);color:#fecaca}
-    @media(max-width:640px){#panel-shopping .sp-hero{padding:18px}#panel-shopping .sp-card{padding:16px}#panel-shopping .sp-row .sp-nums{gap:12px}}
+    @media(max-width:640px){#panel-shopping .sp-hero{padding:18px}#panel-shopping .sp-card{padding:16px}#panel-shopping .sp-row .sp-nums{gap:12px}#panel-shopping .sp-toolbar .sp-input,#panel-shopping .sp-toolbar select.sp-input{flex:1 1 100%;min-width:0}}
   </style>
 </head>
 <body>
@@ -7643,6 +7647,7 @@
     let spErrosCarga = [];
     let spBuscaLoja = "", spBuscaCliente = "";
     let spFiltroStatusLoja = "todas"; // todas | ativa | pendente | bloqueada
+    let spFiltroNichoLoja = "todos"; // todos | um dos SP_NICHOS
     let spLojasRaw = [];         // documentos crus de lojas (listener)
     let spDadosUnsubs = [];      // listeners lojas + clientes
     let spSubUnsubsPorLoja = {}; // listeners vendas/pagamentos/vinculos por loja
@@ -7698,6 +7703,22 @@
       if (s === "bloqueada" || s === "bloqueado" || s === "inativa") return "bloqueada";
       if (s === "ativa" || s === "ativo") return "ativa";
       return loja.ativa === false ? "bloqueada" : "ativa"; // status ausente = ativa
+    }
+    // Nichos oficiais da rede: lojas/{uid}.nicho (e categoria, gravados
+    // iguais pelo Portal). Valor fora desta lista (cadastro antigo) conta
+    // como sem nicho definido, mas a loja continua aparecendo na lista.
+    const SP_NICHOS = ["Beleza e barbearia", "Moda", "Alimentação",
+      "Oficina mecânica", "Pet shop", "Farmácia", "Mercado", "Serviços", "Outro"];
+    function spNichoLoja(loja) {
+      const bruto = String((loja && (loja.nicho || loja.categoria)) || "").trim();
+      if (!bruto) return "";
+      return SP_NICHOS.find(n => spNorm(n) === spNorm(bruto)) || "";
+    }
+    function spNichoLabel(loja) { return spNichoLoja(loja) || "Sem nicho definido"; }
+    function spBadgeNicho(loja) {
+      const nicho = spNichoLoja(loja);
+      return '<span class="sp-badge ' + (nicho ? "nicho" : "neutro") + '">'
+        + spEsc(nicho || "Sem nicho definido") + "</span>";
     }
     // Regra do financeiro (exibida na tela): vencido se vencimento < hoje;
     // a vencer se vence em até 7 dias; em dia nos demais casos (registrar
@@ -8006,6 +8027,21 @@
         + '<span class="sp-track"><span class="sp-fill" style="display:block;width:' + Math.round(qtd / totalLojas * 100) + "%;background:" + cor + '"></span></span>'
         + "<b>" + qtd + "</b></div>";
 
+      const nichosComLoja = SP_NICHOS
+        .map((nicho, ordem) => ({ nicho, ordem, qtd: spLojas.filter(l => spNichoLoja(l) === nicho).length }))
+        .filter(x => x.qtd > 0)
+        .sort((a, b) => (b.qtd - a.qtd) || (a.ordem - b.ordem));
+      const semNicho = spLojas.filter(l => !spNichoLoja(l)).length;
+      const barraNicho = (rotulo, qtd, cor, nicho) => {
+        const dentro = '<span style="flex:0 1 148px">' + spEsc(rotulo) + "</span>"
+          + '<span class="sp-track"><span class="sp-fill" style="display:block;width:'
+          + Math.round(qtd / totalLojas * 100) + "%;background:" + cor + '"></span></span>'
+          + "<b>" + qtd + "</b>";
+        return nicho
+          ? '<button type="button" class="sp-status-row" data-sp-nicho="' + spEsc(nicho)
+            + '" title="Ver lojas de ' + spEsc(nicho) + '">' + dentro + "</button>"
+          : '<div class="sp-status-row">' + dentro + "</div>";
+      };
       const onlineRede = spOnlineRede();
       const totalOnlineRede = onlineRede.lojas.length + onlineRede.clientes.length;
       const alertaPendentes = pendentes.length
@@ -8049,7 +8085,14 @@
         + '<button type="button" class="sp-btn small" data-sp-ir="financeiro">Ver financeiro</button>'
         + '<a class="sp-btn small" href="' + SHOPPING_URL + '" target="_blank" rel="noopener">Abrir Shopping ↗</a>'
         + '<a class="sp-btn small" href="' + PORTAL_URL + '" target="_blank" rel="noopener">Abrir Portal do Parceiro ↗</a>'
-        + "</div></div></div>";
+        + "</div></div>"
+        + '<div class="sp-card"><h4>Lojas por nicho</h4>'
+        + '<p class="sp-sub">Toque num nicho para filtrar as lojas parceiras. Loja antiga sem nicho continua na lista como “Sem nicho definido”.</p>'
+        + (spLojas.length
+            ? nichosComLoja.map(x => barraNicho(x.nicho, x.qtd, "#38bdf8", x.nicho)).join("")
+              + (semNicho ? barraNicho("Sem nicho definido", semNicho, "#94a3b8", "") : "")
+            : spVazio("Nenhuma loja na rede ainda", "Quando as lojas entrarem, a contagem por nicho aparece aqui."))
+        + "</div></div>";
     }
 
     /* ---------- Lojas parceiras ---------- */
@@ -8059,29 +8102,37 @@
       const conta = st => spLojas.filter(l => spStatusLoja(l) === st).length;
       const lista = spLojas.filter(l =>
         (spFiltroStatusLoja === "todas" || spStatusLoja(l) === spFiltroStatusLoja)
-        && (!q || spNorm([l.nome, l.responsavel, l.email, l.categoria].join(" ")).includes(q)));
+        && (spFiltroNichoLoja === "todos" || spNichoLoja(l) === spFiltroNichoLoja)
+        && (!q || spNorm([l.nome, l.responsavel, l.email, l.categoria, l.nicho, spNichoLabel(l)].join(" ")).includes(q)));
       const opcao = (valor, rotulo) => '<option value="' + valor + '"'
         + (spFiltroStatusLoja === valor ? " selected" : "") + ">" + rotulo + "</option>";
+      const contaNicho = nicho => spLojas.filter(l => spNichoLoja(l) === nicho).length;
+      const opcaoNicho = (valor, rotulo) => '<option value="' + spEsc(valor) + '"'
+        + (spFiltroNichoLoja === valor ? " selected" : "") + ">" + spEsc(rotulo) + "</option>";
       let html = '<div class="sp-card"><h4>Lojas parceiras (' + spLojas.length + ')</h4>'
         + '<p class="sp-sub">Toque numa loja para ver a ficha, aprovar, bloquear/liberar, editar a mensalidade e registrar pagamento. '
         + "Loja nova criada no Portal aparece aqui na hora, sem recarregar.</p>"
-        + '<div class="sp-toolbar"><input class="sp-input" id="spBuscaLoja" type="search" placeholder="Buscar por loja, responsável, e-mail ou categoria…" value="' + spEsc(spBuscaLoja) + '" />'
-        + '<select class="sp-input" id="spFiltroStatusLoja" style="flex:0 1 230px" aria-label="Filtrar por status">'
+        + '<div class="sp-toolbar"><input class="sp-input" id="spBuscaLoja" type="search" placeholder="Buscar por loja, responsável, e-mail ou nicho…" value="' + spEsc(spBuscaLoja) + '" />'
+        + '<select class="sp-input" id="spFiltroStatusLoja" aria-label="Filtrar por status">'
         + opcao("todas", "Todas (" + spLojas.length + ")")
         + opcao("pendente", "⏳ Pendentes (" + conta("pendente") + ")")
         + opcao("ativa", "Ativas (" + conta("ativa") + ")")
         + opcao("bloqueada", "Bloqueadas (" + conta("bloqueada") + ")")
         + "</select>"
+        + '<select class="sp-input" id="spFiltroNichoLoja" aria-label="Filtrar por nicho">'
+        + opcaoNicho("todos", "Todos os nichos (" + spLojas.length + ")")
+        + SP_NICHOS.map(nicho => opcaoNicho(nicho, nicho + " (" + contaNicho(nicho) + ")")).join("")
+        + "</select>"
         + '<button type="button" class="sp-btn" id="spBtnAtualizarLojas">↻ Atualizar</button></div>';
       if (spCarregando && !spLojas.length) html += spCarregandoHtml("Carregando as lojas parceiras…");
       else if (!spLojas.length) html += spVazio("Nenhuma loja cadastrada ainda", "As lojas aparecem aqui quando o lojista cria a conta no Portal do Parceiro. Nada é inventado: a lista vem direto do Firestore do Shopping.");
-      else if (!lista.length) html += spVazio("Nada encontrado", "Nenhuma loja bate com essa busca/filtro. Limpe a busca ou escolha “Todas” para ver a lista inteira.");
+      else if (!lista.length) html += spVazio("Nada encontrado", "Nenhuma loja bate com essa busca/filtros. Limpe a busca ou escolha “Todas” e “Todos os nichos” para ver a lista inteira.");
       else html += '<div class="sp-list">' + lista.map(l => {
         const venc = spParseISO(l.mensalidadeVencimento);
         return '<button type="button" class="sp-row" data-sp-loja="' + spEsc(l.id) + '">'
-          + "<span><h5>" + spEsc(l.nome || "Loja parceira") + " " + spBadgeStatus(l)
+          + "<span><h5>" + spEsc(l.nome || "Loja parceira") + " " + spBadgeStatus(l) + " " + spBadgeNicho(l)
           + (spLojaOnline(l.id) ? ' <span class="sp-badge ativa">● Online agora</span>' : "") + "</h5>"
-          + '<span class="sp-meta">' + spEsc([l.responsavel, l.email, l.categoria].filter(Boolean).join(" · ") || "Sem responsável/e-mail informado") + "</span></span>"
+          + '<span class="sp-meta">' + spEsc([l.responsavel, l.email].filter(Boolean).join(" · ") || "Sem responsável/e-mail informado") + "</span></span>"
           + '<span class="sp-nums">'
           + "<span>Clientes<b>" + (spVinculosPorLoja[l.id] || []).length + "</b></span>"
           + "<span>Vendas<b>" + spBrl(spTotalVendasLoja(l.id)) + "</b></span>"
@@ -8101,13 +8152,15 @@
       const catalogo = spCacheCatalogo[loja.id];
       let html = '<div class="sp-card">'
         + '<button type="button" class="sp-link" data-sp-voltar-lojas>← Voltar para as lojas</button>'
-        + "<h4 style=\"margin-top:6px\">" + spEsc(loja.nome || "Loja parceira") + " " + spBadgeStatus(loja) + " " + spBadgeMensalidade(loja)
+        + "<h4 style=\"margin-top:6px\">" + spEsc(loja.nome || "Loja parceira") + " " + spBadgeStatus(loja) + " " + spBadgeNicho(loja) + " " + spBadgeMensalidade(loja)
         + (spLojaOnline(loja.id) ? ' <span class="sp-badge ativa">● Online agora</span>' : "") + "</h4>"
         + '<p class="sp-sub">' + spEsc(loja.descricao || "Sem descrição da vitrine.") + "</p>"
         + '<div class="sp-detalhes">'
         + "<div><small>Responsável</small><strong>" + spEsc(loja.responsavel || "—") + "</strong></div>"
         + "<div><small>E-mail</small><strong>" + spEsc(loja.email || "—") + "</strong></div>"
-        + "<div><small>Categoria</small><strong>" + spEsc(loja.categoria || "—") + "</strong></div>"
+        + "<div><small>Nicho</small><strong>" + spEsc(spNichoLabel(loja)) + "</strong></div>"
+        + (loja.categoria && spNorm(loja.categoria) !== spNorm(spNichoLoja(loja))
+            ? "<div><small>Categoria (cadastro antigo)</small><strong>" + spEsc(loja.categoria) + "</strong></div>" : "")
         + "<div><small>Telefone / WhatsApp</small><strong>" + spEsc(loja.whatsapp || loja.telefone || "—") + "</strong></div>"
         + "<div><small>Endereço</small><strong>" + spEsc(loja.endereco || "—") + "</strong></div>"
         + "<div><small>Plano</small><strong>" + spEsc(loja.planoNome || "Mensalidade do lojista") + "</strong></div>"
@@ -8277,7 +8330,7 @@
         + '<h4 style="margin-top:20px">Lojas onde já comprou (' + lojasDoCliente.length + ")</h4>"
         + (!lojasDoCliente.length ? spVazio("Nenhuma loja ainda", "Na primeira compra, a loja passa a reconhecer este cliente.")
           : lojasDoCliente.map(l => '<div class="sp-mov"><span><b>' + spEsc(l.nome || "Loja") + "</b><small>"
-              + spEsc(l.categoria || "") + '</small></span>' + spBadgeStatus(l) + "</div>").join(""))
+              + spEsc(spNichoLabel(l)) + '</small></span>' + spBadgeStatus(l) + "</div>").join(""))
         + '<h4 style="margin-top:20px">Extrato recente</h4>'
         + (extrato === undefined ? spCarregandoHtml("Carregando extrato…")
           : extrato === null ? spVazio("Não foi possível carregar", "Sem permissão ou sem conexão para ler o extrato deste cliente.")
@@ -8333,7 +8386,7 @@
         const venc = spParseISO(l.mensalidadeVencimento);
         return '<button type="button" class="sp-row" data-sp-loja-fin="' + spEsc(l.id) + '">'
           + "<span><h5>" + spEsc(l.nome || "Loja parceira") + " " + spBadgeStatus(l) + "</h5>"
-          + '<span class="sp-meta">' + spEsc(l.planoNome || "Mensalidade do lojista") + "</span></span>"
+          + '<span class="sp-meta">' + spEsc((l.planoNome || "Mensalidade do lojista") + " · " + spNichoLabel(l)) + "</span></span>"
           + '<span class="sp-nums"><span>Valor<b>' + (spNum(l.mensalidadeValor) > 0 ? spBrl(l.mensalidadeValor) : "—") + "</b></span>"
           + "<span>Vencimento<b>" + (venc ? venc.toLocaleDateString("pt-BR") : "Não definido") + "</b></span></span>"
           + spBadgeMensalidade(l) + "</button>";
@@ -8422,13 +8475,23 @@
         b.addEventListener("click", () => spIrPara(b.getAttribute("data-sp-ir"))));
       document.querySelectorAll("[data-sp-pendentes]").forEach(b =>
         b.addEventListener("click", () => {
-          spFiltroStatusLoja = "pendente"; spBuscaLoja = ""; spLojaAbertaId = null;
+          spFiltroStatusLoja = "pendente"; spFiltroNichoLoja = "todos"; spBuscaLoja = ""; spLojaAbertaId = null;
           spIrPara("lojas");
         }));
       const filtroStatus = $sp("spFiltroStatusLoja");
       if (filtroStatus) filtroStatus.addEventListener("change", () => {
         spFiltroStatusLoja = filtroStatus.value; spRender();
       });
+      const filtroNicho = $sp("spFiltroNichoLoja");
+      if (filtroNicho) filtroNicho.addEventListener("change", () => {
+        spFiltroNichoLoja = filtroNicho.value; spRender();
+      });
+      document.querySelectorAll("[data-sp-nicho]").forEach(b =>
+        b.addEventListener("click", () => {
+          spFiltroNichoLoja = b.getAttribute("data-sp-nicho");
+          spFiltroStatusLoja = "todas"; spBuscaLoja = ""; spLojaAbertaId = null;
+          spIrPara("lojas");
+        }));
       const btnAtualizarLojas = $sp("spBtnAtualizarLojas");
       if (btnAtualizarLojas) btnAtualizarLojas.addEventListener("click", () => {
         spCarregarTudo(true); spToast("Atualizando as lojas parceiras…");

@@ -2528,10 +2528,10 @@
       <!-- ÁREA ABERTA AO ENTRAR EM UMA ABA -->
       <div class="workspace-shell" id="workspaceShell">
         <section class="kpi-grid">
-          <div class="kpi">
+          <div class="kpi" id="cardOnlineAgora" style="cursor:pointer;" title="Clique para ver quem está online" onclick="verQuemEstaOnline()">
             <div class="kpi-top"><span>Online Agora</span></div>
             <div class="kpi-num" id="kpiOnline" style="color: var(--accent-bright);">0</div>
-            <div class="kpi-foot" id="kpiOnlineFoot">Sessões ativas nos últimos 75s</div>
+            <div class="kpi-foot" id="kpiOnlineFoot">Sessões ativas em tempo real</div>
           </div>
           <div class="kpi">
             <div class="kpi-top"><span>Assinaturas Ativas</span></div>
@@ -3995,18 +3995,21 @@
     }
 
     function avaliarPresenca(cli) {
-      const dtVisto = cli.ultimoVisto?.toDate ? cli.ultimoVisto.toDate() : null;
+      const brutoVisto = cli.ultimoVisto || cli.ultimoPing || cli.ultimoAcesso || null;
+      const dtVisto = brutoVisto?.toDate ? brutoVisto.toDate()
+        : (brutoVisto ? new Date(brutoVisto) : null);
+      const dtValida = dtVisto && !Number.isNaN(dtVisto.getTime()) ? dtVisto : null;
       const agoraMs = Date.now();
       const janelaMs = Math.max(15, Number(cfgPainel.janelaOnlineSeg || 75)) * 1000;
-      const recente = dtVisto ? (agoraMs - dtVisto.getTime()) <= janelaMs : false;
+      const recente = dtValida ? (agoraMs - dtValida.getTime()) <= janelaMs : false;
       const isOnline = Boolean(cli.online) && recente;
 
       if (isOnline) return { online: true, texto: "Online", detalhe: "Ativo agora" };
-      if (dtVisto) {
+      if (dtValida) {
         return {
           online: false,
           texto: "Offline",
-          detalhe: `Visto ${dtVisto.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`
+          detalhe: `Visto ${dtValida.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}`
         };
       }
       return { online: false, texto: "Offline", detalhe: "Sem registro" };
@@ -4787,6 +4790,29 @@
         .reduce((acc, u) => acc + Number(u.valorMensal || 0), 0);
 
       document.getElementById("kpiOnline").textContent = String(onlineList.length);
+      const janelaSegOnline = Math.max(15, Number(cfgPainel.janelaOnlineSeg || 75));
+      const nomesOnline = onlineList.map((u) => {
+        const nome = u.nome || u.nomeCliente || u.email || "Usuário";
+        const perfil = u.perfilPresenca || u.perfil || u.role || "";
+        const oficina = u.nomeOficina || "";
+        return [nome, oficina, perfil].filter(Boolean).join(" • ");
+      });
+      const footOnline = document.getElementById("kpiOnlineFoot");
+      if (footOnline) {
+        footOnline.textContent = onlineList.length
+          ? nomesOnline.slice(0, 3).join("  |  ") + (onlineList.length > 3 ? `  +${onlineList.length - 3}` : "")
+          : `Ninguém ativo nos últimos ${janelaSegOnline}s`;
+      }
+      const detalheOnline = document.getElementById("homeOnlineDetalhe");
+      if (detalheOnline) {
+        detalheOnline.textContent = onlineList.length
+          ? nomesOnline.join("  |  ")
+          : "Sessões ativas em tempo real";
+      }
+      const cardOnline = document.getElementById("cardOnlineAgora");
+      if (cardOnline) cardOnline.title = onlineList.length
+        ? "Online agora:\n" + nomesOnline.join("\n")
+        : "Ninguém online agora — clique para abrir os clientes";
       document.getElementById("kpiAtivos").textContent = String(ativosList.length);
       document.getElementById("kpiTotal").textContent = String(total);
       document.getElementById("kpiOficinas").textContent = String(oficinasMap.size);
@@ -5255,6 +5281,12 @@
       URL.revokeObjectURL(url);
       notificar("ok", "Arquivo CSV exportado.");
     });
+
+    window.verQuemEstaOnline = function () {
+      filtroPresencaSelect.value = "online";
+      mudarAba("clientes");
+      aplicarFiltros();
+    };
 
     filtroPresencaSelect.addEventListener("change", aplicarFiltros);
     filtroOficinaSelect.addEventListener("change", aplicarFiltros);
@@ -7564,7 +7596,7 @@
     import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, onAuthStateChanged, setPersistence, browserLocalPersistence }
       from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, doc, getDocs, getDoc, updateDoc, addDoc, serverTimestamp }
+    import { getFirestore, collection, doc, getDocs, getDoc, updateDoc, addDoc, serverTimestamp, onSnapshot }
       from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     /* ================================================================
@@ -7610,6 +7642,10 @@
     let spVinculosPorLoja = {};  // lojas/{id}/clientes -> [clienteId]
     let spErrosCarga = [];
     let spBuscaLoja = "", spBuscaCliente = "";
+    let spPresenca = [];         // usuarios do Shopping (presença online, só admin)
+    let spPresencaUnsub = null;  // listener em tempo real da presença
+    let spPresencaTimer = null;  // expira quem parou de pingar
+    const SP_ONLINE_JANELA_MS = 75000; // sem ping há 75s = offline
     let spLojaAbertaId = null, spClienteAbertoId = null;
     const spCacheCatalogo = {}, spCacheExtrato = {};
 
@@ -7814,6 +7850,68 @@
       return '<div class="sp-loading"><span class="sp-spinner"></span><span>' + spEsc(texto) + "</span></div>";
     }
 
+    /* ---------- Presença "online agora na rede" (Shopping/Portal) ----------
+       Heartbeat gravado por Shopping (cliente) e Portal (lojista) em
+       usuarios/{uid}: online + ultimoVisto/ultimoPing + paginaAtual.
+       Contador separado do "Online Agora" das oficinas (outro projeto). */
+    function spEstaOnline(u) {
+      if (!u || u.online !== true) return false;
+      const d = spDataDe(u.ultimoVisto || u.ultimoPing || u.ultimoAcesso);
+      if (!d) return true; // serverTimestamp ainda pendente no listener
+      return (Date.now() - d.getTime()) <= SP_ONLINE_JANELA_MS;
+    }
+    function spNomeOnline(u) {
+      if (u.tipo === "lojista") {
+        const loja = spLojaPorId(u.lojaId || u.id);
+        return (loja && loja.nome) || u.responsavel || u.email || "Loja parceira";
+      }
+      const cli = spClientes.find(c => c.id === u.clienteId || (u.id && c.authUid === u.id));
+      return (cli && cli.nome) || u.nome || u.email || "Cliente da rede";
+    }
+    function spOnlineRede() {
+      const lojas = [], clientes = [], vistos = {};
+      (spPresenca || []).forEach(u => {
+        if (!u || !u.id || vistos[u.id] || !spEstaOnline(u)) return;
+        if (spEhAdmin(u.email)) return; // admin não conta na rede
+        vistos[u.id] = true;
+        const item = { nome: spNomeOnline(u), pagina: u.paginaAtual || "", email: u.email || "" };
+        if (u.tipo === "lojista") lojas.push(item);
+        else if (u.tipo === "cliente") clientes.push(item);
+      });
+      const porNome = (a, b) => String(a.nome).localeCompare(String(b.nome), "pt-BR");
+      return { lojas: lojas.sort(porNome), clientes: clientes.sort(porNome) };
+    }
+    function spPararPresenca() {
+      if (spPresencaUnsub) { try { spPresencaUnsub(); } catch (e) {} spPresencaUnsub = null; }
+      if (spPresencaTimer) { clearInterval(spPresencaTimer); spPresencaTimer = null; }
+      spPresenca = [];
+    }
+    function spOuvirPresenca() {
+      spPararPresenca();
+      try {
+        spPresencaUnsub = onSnapshot(collection(spDb, "usuarios"), (snap) => {
+          spPresenca = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+          if (spUser && spViewAtual === "dashboard") spRender();
+        }, (e) => {
+          if (window.console && console.warn) console.warn("Presença da rede não carregou:", e && e.code);
+        });
+      } catch (e) {
+        if (window.console && console.warn) console.warn("Presença da rede indisponível:", e && e.code);
+      }
+      // Quem fechou a aba sem gravar offline expira sozinho da contagem.
+      spPresencaTimer = setInterval(() => {
+        if (spUser && spViewAtual === "dashboard") spRender();
+      }, 20000);
+    }
+    function spListaOnlineHtml(titulo, lista, vazio) {
+      if (!lista.length) return '<p class="sp-sub" style="margin:6px 0 0">' + spEsc(vazio) + "</p>";
+      return '<div class="sp-list" style="margin-top:8px">' + lista.map(i =>
+        '<div class="sp-row" style="cursor:default"><span><h5><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:#10b981;margin-right:7px"></span>'
+        + spEsc(i.nome) + '</h5><span class="sp-meta">'
+        + spEsc([i.pagina ? "em " + i.pagina : "", i.email].filter(Boolean).join(" · ") || "online agora")
+        + "</span></span></div>").join("") + "</div>";
+    }
+
     /* ---------- Dashboard da rede ---------- */
     function spRenderDashboard() {
       const ativas = spLojas.filter(l => spStatusLoja(l) === "ativa");
@@ -7846,7 +7944,11 @@
         + '<span class="sp-track"><span class="sp-fill" style="display:block;width:' + Math.round(qtd / totalLojas * 100) + "%;background:" + cor + '"></span></span>'
         + "<b>" + qtd + "</b></div>";
 
+      const onlineRede = spOnlineRede();
+      const totalOnlineRede = onlineRede.lojas.length + onlineRede.clientes.length;
       return '<div class="sp-kpis">'
+        + '<div class="sp-kpi"><small>Online agora na rede</small><strong class="verde">' + totalOnlineRede + "</strong><span>"
+        + onlineRede.lojas.length + " loja(s) · " + onlineRede.clientes.length + " cliente(s) no Shopping/Portal</span></div>"
         + '<div class="sp-kpi"><small>Lojas ativas</small><strong class="verde">' + ativas.length + "</strong><span>" + pendentes.length + " pendente(s) · " + bloqueadas.length + " bloqueada(s)</span></div>"
         + '<div class="sp-kpi"><small>Clientes da rede</small><strong>' + spClientes.length + "</strong><span>cadastro único, grátis</span></div>"
         + '<div class="sp-kpi"><small>Pontos em circulação</small><strong>' + spBrl(pontos) + "</strong><span>soma dos saldos (desconto)</span></div>"
@@ -7857,6 +7959,13 @@
         + '<div class="sp-kpi"><small>Previsto no mês</small><strong>' + spBrl(somaMens(ativas)) + "</strong><span>mensalidades das lojas ativas</span></div>"
         + "</div>"
         + '<div class="sp-grid2" style="margin-top:14px">'
+        + '<div class="sp-card"><h4>Online agora na rede (' + totalOnlineRede + ')</h4>'
+        + '<p class="sp-sub">Tempo real do Shopping de Pontos e do Portal do Parceiro — separado do “Online Agora” das oficinas. Sem sinal há 75 segundos, sai da contagem.</p>'
+        + '<h5 style="margin:10px 0 0">Lojas online (' + onlineRede.lojas.length + ')</h5>'
+        + spListaOnlineHtml("Lojas", onlineRede.lojas, "Nenhuma loja online agora.")
+        + '<h5 style="margin:14px 0 0">Clientes online (' + onlineRede.clientes.length + ')</h5>'
+        + spListaOnlineHtml("Clientes", onlineRede.clientes, "Nenhum cliente online agora.")
+        + "</div>"
         + '<div class="sp-card"><h4>Vendas dos últimos 7 dias</h4><p class="sp-sub">Valor pago nas lojas parceiras, por dia.</p>'
         + (qtdVendas ? '<div class="sp-bars">' + porDia.map((v, i) =>
             '<div class="sp-bar-col"><b>' + (v > 0 ? spBrl(v) : "") + '</b><div class="sp-bar" style="height:' + Math.max(3, Math.round(v / maxDia * 100)) + '%"></div><small>' + spEsc(diasRotulo[i]) + "</small></div>").join("") + "</div>"
@@ -8259,6 +8368,7 @@
 
     /* ---------- login admin da seção (sessão separada) ---------- */
     function spMostrarLogin() {
+      spPararPresenca();
       spUser = null;
       $sp("spLoginBox").style.display = "";
       $sp("spAppBox").style.display = "none";
@@ -8271,6 +8381,7 @@
       $sp("spAppBox").style.display = "";
       $sp("spSessaoBox").style.display = "";
       $sp("spSessaoEmail").textContent = user.email || "";
+      spOuvirPresenca();
       spCarregarTudo();
     }
     function spIniciar() {
@@ -8282,6 +8393,7 @@
         b.addEventListener("click", () => spIrPara(b.getAttribute("data-sp-view"))));
       $sp("spBtnAtualizar").addEventListener("click", spCarregarTudo);
       $sp("spBtnSairSecao").addEventListener("click", async () => {
+        spPararPresenca();
         await signOut(spAuth).catch(() => {});
         spLojas = []; spClientes = []; spLojaAbertaId = null; spClienteAbertoId = null;
         spMostrarLogin();

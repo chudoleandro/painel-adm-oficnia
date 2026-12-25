@@ -7642,6 +7642,11 @@
     let spVinculosPorLoja = {};  // lojas/{id}/clientes -> [clienteId]
     let spErrosCarga = [];
     let spBuscaLoja = "", spBuscaCliente = "";
+    let spFiltroStatusLoja = "todas"; // todas | ativa | pendente | bloqueada
+    let spLojasRaw = [];         // documentos crus de lojas (listener)
+    let spDadosUnsubs = [];      // listeners lojas + clientes
+    let spSubUnsubsPorLoja = {}; // listeners vendas/pagamentos/vinculos por loja
+    let spLojasOuvidas = false, spClientesOuvidos = false;
     let spPresenca = [];         // usuarios do Shopping (presença online, só admin)
     let spPresencaUnsub = null;  // listener em tempo real da presença
     let spPresencaTimer = null;  // expira quem parou de pingar
@@ -7772,56 +7777,108 @@
         .then(v => v === "ok");
     }
 
-    /* ---------- carga dos dados reais do Shopping ---------- */
-    async function spColecao(caminho, rotulo) {
-      try {
-        const snap = await getDocs(collection(spDb, ...caminho));
-        return snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-      } catch (e) {
-        spErrosCarga.push(rotulo + ": " + spMsgErro(e));
-        return null;
-      }
+    /* ---------- dados reais do Shopping EM TEMPO REAL ----------
+       Lojas e clientes sao ouvidos com onSnapshot enquanto o admin esta
+       logado na secao: loja nova criada no Portal (pendente) aparece na
+       lista, no dashboard e na busca sem recarregar a pagina. Antes a
+       carga era unica (getDocs ao entrar) e loja criada com o painel ja
+       aberto so aparecia online (presenca) mas nao na lista p/ aprovar. */
+    function spErroCarga(rotulo, e) {
+      spErrosCarga = spErrosCarga.filter(x => !x.startsWith(rotulo + ":"));
+      if (e) spErrosCarga.push(rotulo + ": " + spMsgErro(e));
     }
-    async function spCarregarTudo() {
-      if (spCarregando || !spUser) return;
+    function spMapearLojas() {
+      const donoPorLoja = {};
+      (spPresenca || []).forEach(u => {
+        if (u.tipo === "lojista") donoPorLoja[u.lojaId || u.id] = u;
+      });
+      spLojas = (spLojasRaw || []).map(l => {
+        const dono = donoPorLoja[l.id] || {};
+        return Object.assign({}, l, {
+          responsavel: l.responsavel || dono.responsavel || "",
+          email: l.email || dono.email || ""
+        });
+      }).sort((a, b) => {
+        const ordem = { pendente: 0, ativa: 1, bloqueada: 2 };
+        const d = ordem[spStatusLoja(a)] - ordem[spStatusLoja(b)];
+        return d !== 0 ? d : String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR");
+      });
+    }
+    function spOuvirSubcolecoesLoja(loja) {
+      if (spSubUnsubsPorLoja[loja.id]) return;
+      const ouvir = (sub, rotulo, aplicar) => {
+        try {
+          return onSnapshot(collection(spDb, "lojas", loja.id, sub), (snap) => {
+            aplicar(snap.docs.map(d => Object.assign({ id: d.id }, d.data())));
+            spErroCarga(rotulo, null);
+            if (spUser) spRender();
+          }, (e) => { spErroCarga(rotulo, e); if (spUser) spRender(); });
+        } catch (e) { spErroCarga(rotulo, e); return null; }
+      };
+      const nome = loja.nome || loja.id;
+      spSubUnsubsPorLoja[loja.id] = [
+        ouvir("vendas", "Vendas de " + nome, docs => { spVendasPorLoja[loja.id] = docs; }),
+        ouvir("pagamentosAdmin", "Pagamentos de " + nome, docs => {
+          spPagamentosPorLoja[loja.id] = docs.sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")));
+        }),
+        ouvir("clientes", "Clientes vinculados de " + nome, docs => {
+          spVinculosPorLoja[loja.id] = docs.map(v => v.id);
+        })
+      ].filter(Boolean);
+    }
+    function spPararDados() {
+      spDadosUnsubs.forEach(u => { try { u(); } catch (e) {} });
+      spDadosUnsubs = [];
+      Object.values(spSubUnsubsPorLoja).forEach(lista =>
+        lista.forEach(u => { try { u(); } catch (e) {} }));
+      spSubUnsubsPorLoja = {};
+      spLojasOuvidas = false; spClientesOuvidos = false;
+    }
+    function spCarregarTudo(forcar) {
+      if (!spUser) return;
+      if (spDadosUnsubs.length && !forcar) { spRender(); return; }
+      spPararDados();
       spCarregando = true;
       spErrosCarga = [];
       spRender();
+      const conferirCarga = () => {
+        if (spLojasOuvidas && spClientesOuvidos) spCarregando = false;
+      };
       try {
-        const [lojas, clientes, usuarios] = await Promise.all([
-          spColecao(["lojas"], "Lojas"),
-          spColecao(["clientes"], "Clientes da rede"),
-          spColecao(["usuarios"], "Usuários")
-        ]);
-        const donoPorLoja = {};
-        (usuarios || []).forEach(u => {
-          if (u.tipo === "lojista") donoPorLoja[u.lojaId || u.id] = u;
-        });
-        spLojas = (lojas || []).map(l => {
-          const dono = donoPorLoja[l.id] || {};
-          return Object.assign({}, l, {
-            responsavel: l.responsavel || dono.responsavel || "",
-            email: l.email || dono.email || ""
+        spDadosUnsubs.push(onSnapshot(collection(spDb, "lojas"), (snap) => {
+          spLojasRaw = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+          spMapearLojas();
+          const ids = new Set(spLojas.map(l => l.id));
+          Object.keys(spSubUnsubsPorLoja).forEach(id => {
+            if (!ids.has(id)) {
+              spSubUnsubsPorLoja[id].forEach(u => { try { u(); } catch (e) {} });
+              delete spSubUnsubsPorLoja[id];
+              delete spVendasPorLoja[id]; delete spPagamentosPorLoja[id]; delete spVinculosPorLoja[id];
+            }
           });
-        }).sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
-        spClientes = (clientes || []).sort((a, b) =>
-          String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
-
-        spVendasPorLoja = {}; spPagamentosPorLoja = {}; spVinculosPorLoja = {};
-        await Promise.all(spLojas.map(async (loja) => {
-          const [vendas, pagamentos, vinculos] = await Promise.all([
-            spColecao(["lojas", loja.id, "vendas"], "Vendas de " + (loja.nome || loja.id)),
-            spColecao(["lojas", loja.id, "pagamentosAdmin"], "Pagamentos de " + (loja.nome || loja.id)),
-            spColecao(["lojas", loja.id, "clientes"], "Clientes vinculados de " + (loja.nome || loja.id))
-          ]);
-          spVendasPorLoja[loja.id] = vendas || [];
-          spPagamentosPorLoja[loja.id] = (pagamentos || []).sort((a, b) =>
-            String(b.data || "").localeCompare(String(a.data || "")));
-          spVinculosPorLoja[loja.id] = vinculos ? vinculos.map(v => v.id)
-            : spClientes.filter(c => Array.isArray(c.lojasIds) && c.lojasIds.includes(loja.id)).map(c => c.id);
+          spLojas.forEach(spOuvirSubcolecoesLoja);
+          if (spLojaAbertaId && ids.has(spLojaAbertaId)) {
+            delete spCacheCatalogo[spLojaAbertaId];
+            spCarregarCatalogo(spLojaAbertaId);
+          }
+          spLojasOuvidas = true; spErroCarga("Lojas", null); conferirCarga();
+          if (spUser) spRender();
+        }, (e) => {
+          spLojasOuvidas = true; spErroCarga("Lojas", e); conferirCarga();
+          if (spUser) spRender();
         }));
-      } finally {
+        spDadosUnsubs.push(onSnapshot(collection(spDb, "clientes"), (snap) => {
+          spClientes = snap.docs.map(d => Object.assign({ id: d.id }, d.data()))
+            .sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
+          spClientesOuvidos = true; spErroCarga("Clientes da rede", null); conferirCarga();
+          if (spUser) spRender();
+        }, (e) => {
+          spClientesOuvidos = true; spErroCarga("Clientes da rede", e); conferirCarga();
+          if (spUser) spRender();
+        }));
+      } catch (e) {
         spCarregando = false;
+        spErroCarga("Lojas", e);
         spRender();
       }
     }
@@ -7881,6 +7938,10 @@
       const porNome = (a, b) => String(a.nome).localeCompare(String(b.nome), "pt-BR");
       return { lojas: lojas.sort(porNome), clientes: clientes.sort(porNome) };
     }
+    function spLojaOnline(lojaId) {
+      return (spPresenca || []).some(u => u.tipo === "lojista"
+        && (u.lojaId || u.id) === lojaId && spEstaOnline(u) && !spEhAdmin(u.email));
+    }
     function spPararPresenca() {
       if (spPresencaUnsub) { try { spPresencaUnsub(); } catch (e) {} spPresencaUnsub = null; }
       if (spPresencaTimer) { clearInterval(spPresencaTimer); spPresencaTimer = null; }
@@ -7891,7 +7952,8 @@
       try {
         spPresencaUnsub = onSnapshot(collection(spDb, "usuarios"), (snap) => {
           spPresenca = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-          if (spUser && spViewAtual === "dashboard") spRender();
+          spMapearLojas(); // responsavel/e-mail da loja nova chegam junto
+          if (spUser) spRender();
         }, (e) => {
           if (window.console && console.warn) console.warn("Presença da rede não carregou:", e && e.code);
         });
@@ -7900,7 +7962,7 @@
       }
       // Quem fechou a aba sem gravar offline expira sozinho da contagem.
       spPresencaTimer = setInterval(() => {
-        if (spUser && spViewAtual === "dashboard") spRender();
+        if (spUser && (spViewAtual === "dashboard" || spViewAtual === "lojas")) spRender();
       }, 20000);
     }
     function spListaOnlineHtml(titulo, lista, vazio) {
@@ -7946,7 +8008,13 @@
 
       const onlineRede = spOnlineRede();
       const totalOnlineRede = onlineRede.lojas.length + onlineRede.clientes.length;
-      return '<div class="sp-kpis">'
+      const alertaPendentes = pendentes.length
+        ? '<button type="button" class="sp-alert aviso" data-sp-pendentes style="display:block;width:100%;text-align:left;cursor:pointer;margin-bottom:14px">'
+          + "<b>⏳ " + pendentes.length + " loja(s) aguardando aprovação:</b> "
+          + spEsc(pendentes.map(l => l.nome || "Loja parceira").join(", "))
+          + ". Toque aqui para ver e aprovar.</button>"
+        : "";
+      return alertaPendentes + '<div class="sp-kpis">'
         + '<div class="sp-kpi"><small>Online agora na rede</small><strong class="verde">' + totalOnlineRede + "</strong><span>"
         + onlineRede.lojas.length + " loja(s) · " + onlineRede.clientes.length + " cliente(s) no Shopping/Portal</span></div>"
         + '<div class="sp-kpi"><small>Lojas ativas</small><strong class="verde">' + ativas.length + "</strong><span>" + pendentes.length + " pendente(s) · " + bloqueadas.length + " bloqueada(s)</span></div>"
@@ -7988,16 +8056,31 @@
     function spRenderLojas() {
       if (spLojaAbertaId && spLojaPorId(spLojaAbertaId)) return spRenderFichaLoja(spLojaPorId(spLojaAbertaId));
       const q = spNorm(spBuscaLoja);
-      const lista = spLojas.filter(l => !q || spNorm([l.nome, l.responsavel, l.email, l.categoria].join(" ")).includes(q));
+      const conta = st => spLojas.filter(l => spStatusLoja(l) === st).length;
+      const lista = spLojas.filter(l =>
+        (spFiltroStatusLoja === "todas" || spStatusLoja(l) === spFiltroStatusLoja)
+        && (!q || spNorm([l.nome, l.responsavel, l.email, l.categoria].join(" ")).includes(q)));
+      const opcao = (valor, rotulo) => '<option value="' + valor + '"'
+        + (spFiltroStatusLoja === valor ? " selected" : "") + ">" + rotulo + "</option>";
       let html = '<div class="sp-card"><h4>Lojas parceiras (' + spLojas.length + ')</h4>'
-        + '<p class="sp-sub">Toque numa loja para ver a ficha, aprovar, bloquear/liberar, editar a mensalidade e registrar pagamento.</p>'
-        + '<div class="sp-toolbar"><input class="sp-input" id="spBuscaLoja" type="search" placeholder="Buscar por loja, responsável, e-mail ou categoria…" value="' + spEsc(spBuscaLoja) + '" /></div>';
-      if (!spLojas.length) html += spVazio("Nenhuma loja cadastrada ainda", "As lojas aparecem aqui quando o lojista cria a conta no Portal do Parceiro. Nada é inventado: a lista vem direto do Firestore do Shopping.");
-      else if (!lista.length) html += spVazio("Nada encontrado", "Nenhuma loja bate com essa busca. Limpe o campo para ver todas.");
+        + '<p class="sp-sub">Toque numa loja para ver a ficha, aprovar, bloquear/liberar, editar a mensalidade e registrar pagamento. '
+        + "Loja nova criada no Portal aparece aqui na hora, sem recarregar.</p>"
+        + '<div class="sp-toolbar"><input class="sp-input" id="spBuscaLoja" type="search" placeholder="Buscar por loja, responsável, e-mail ou categoria…" value="' + spEsc(spBuscaLoja) + '" />'
+        + '<select class="sp-input" id="spFiltroStatusLoja" style="flex:0 1 230px" aria-label="Filtrar por status">'
+        + opcao("todas", "Todas (" + spLojas.length + ")")
+        + opcao("pendente", "⏳ Pendentes (" + conta("pendente") + ")")
+        + opcao("ativa", "Ativas (" + conta("ativa") + ")")
+        + opcao("bloqueada", "Bloqueadas (" + conta("bloqueada") + ")")
+        + "</select>"
+        + '<button type="button" class="sp-btn" id="spBtnAtualizarLojas">↻ Atualizar</button></div>';
+      if (spCarregando && !spLojas.length) html += spCarregandoHtml("Carregando as lojas parceiras…");
+      else if (!spLojas.length) html += spVazio("Nenhuma loja cadastrada ainda", "As lojas aparecem aqui quando o lojista cria a conta no Portal do Parceiro. Nada é inventado: a lista vem direto do Firestore do Shopping.");
+      else if (!lista.length) html += spVazio("Nada encontrado", "Nenhuma loja bate com essa busca/filtro. Limpe a busca ou escolha “Todas” para ver a lista inteira.");
       else html += '<div class="sp-list">' + lista.map(l => {
         const venc = spParseISO(l.mensalidadeVencimento);
         return '<button type="button" class="sp-row" data-sp-loja="' + spEsc(l.id) + '">'
-          + "<span><h5>" + spEsc(l.nome || "Loja parceira") + " " + spBadgeStatus(l) + "</h5>"
+          + "<span><h5>" + spEsc(l.nome || "Loja parceira") + " " + spBadgeStatus(l)
+          + (spLojaOnline(l.id) ? ' <span class="sp-badge ativa">● Online agora</span>' : "") + "</h5>"
           + '<span class="sp-meta">' + spEsc([l.responsavel, l.email, l.categoria].filter(Boolean).join(" · ") || "Sem responsável/e-mail informado") + "</span></span>"
           + '<span class="sp-nums">'
           + "<span>Clientes<b>" + (spVinculosPorLoja[l.id] || []).length + "</b></span>"
@@ -8018,7 +8101,8 @@
       const catalogo = spCacheCatalogo[loja.id];
       let html = '<div class="sp-card">'
         + '<button type="button" class="sp-link" data-sp-voltar-lojas>← Voltar para as lojas</button>'
-        + "<h4 style=\"margin-top:6px\">" + spEsc(loja.nome || "Loja parceira") + " " + spBadgeStatus(loja) + " " + spBadgeMensalidade(loja) + "</h4>"
+        + "<h4 style=\"margin-top:6px\">" + spEsc(loja.nome || "Loja parceira") + " " + spBadgeStatus(loja) + " " + spBadgeMensalidade(loja)
+        + (spLojaOnline(loja.id) ? ' <span class="sp-badge ativa">● Online agora</span>' : "") + "</h4>"
         + '<p class="sp-sub">' + spEsc(loja.descricao || "Sem descrição da vitrine.") + "</p>"
         + '<div class="sp-detalhes">'
         + "<div><small>Responsável</small><strong>" + spEsc(loja.responsavel || "—") + "</strong></div>"
@@ -8147,7 +8231,7 @@
           });
           spToast("Pagamento registrado. Novo vencimento: " + spFmtData(spParseISO(novoVenc)) + ".");
         }
-        await spCarregarTudo();
+        // O listener de lojas atualiza lista/ficha/dashboard sozinho.
       } catch (e) {
         spToast(spMsgErro(e), true);
       }
@@ -8298,12 +8382,15 @@
     function spRender() {
       const box = $sp("spView");
       if (!box || !spUser) return;
+      const ativo = document.activeElement;
+      const focoId = ativo && box.contains(ativo) ? ativo.id : "";
+      const focoPos = focoId && typeof ativo.selectionStart === "number" ? ativo.selectionStart : null;
       $sp("spErrosBox").innerHTML = spErrosCarga.length
         ? '<div class="sp-alert erro"><b>Parte dos dados não carregou.</b><br>' + spErrosCarga.map(spEsc).join("<br>")
           + '<br><button type="button" class="sp-link" id="spBtnRetry">Tentar de novo</button></div>'
         : "";
       const retry = $sp("spBtnRetry");
-      if (retry) retry.addEventListener("click", spCarregarTudo);
+      if (retry) retry.addEventListener("click", () => spCarregarTudo(true));
       document.querySelectorAll("[data-sp-view]").forEach(b =>
         b.classList.toggle("active", b.getAttribute("data-sp-view") === spViewAtual));
       const pill = $sp("navCountShopping");
@@ -8319,6 +8406,10 @@
         spViewAtual === "config" ? spRenderConfig() :
         spRenderDashboard();
       spLigarEventosView();
+      if (focoId) {
+        const novo = $sp(focoId);
+        if (novo) { novo.focus(); if (focoPos !== null && novo.setSelectionRange) { try { novo.setSelectionRange(focoPos, focoPos); } catch (e) {} } }
+      }
     }
     function spIrPara(view) {
       spViewAtual = view;
@@ -8329,21 +8420,28 @@
     function spLigarEventosView() {
       document.querySelectorAll("[data-sp-ir]").forEach(b =>
         b.addEventListener("click", () => spIrPara(b.getAttribute("data-sp-ir"))));
+      document.querySelectorAll("[data-sp-pendentes]").forEach(b =>
+        b.addEventListener("click", () => {
+          spFiltroStatusLoja = "pendente"; spBuscaLoja = ""; spLojaAbertaId = null;
+          spIrPara("lojas");
+        }));
+      const filtroStatus = $sp("spFiltroStatusLoja");
+      if (filtroStatus) filtroStatus.addEventListener("change", () => {
+        spFiltroStatusLoja = filtroStatus.value; spRender();
+      });
+      const btnAtualizarLojas = $sp("spBtnAtualizarLojas");
+      if (btnAtualizarLojas) btnAtualizarLojas.addEventListener("click", () => {
+        spCarregarTudo(true); spToast("Atualizando as lojas parceiras…");
+      });
       const buscaLoja = $sp("spBuscaLoja");
       if (buscaLoja) buscaLoja.addEventListener("input", () => {
         spBuscaLoja = buscaLoja.value;
-        const pos = buscaLoja.selectionStart;
-        spRender();
-        const novo = $sp("spBuscaLoja");
-        if (novo) { novo.focus(); novo.setSelectionRange(pos, pos); }
+        spRender(); // foco/cursor preservados no spRender
       });
       const buscaCliente = $sp("spBuscaCliente");
       if (buscaCliente) buscaCliente.addEventListener("input", () => {
         spBuscaCliente = buscaCliente.value;
-        const pos = buscaCliente.selectionStart;
         spRender();
-        const novo = $sp("spBuscaCliente");
-        if (novo) { novo.focus(); novo.setSelectionRange(pos, pos); }
       });
       document.querySelectorAll("[data-sp-loja]").forEach(b => b.addEventListener("click", () => {
         spLojaAbertaId = b.getAttribute("data-sp-loja");
@@ -8369,6 +8467,7 @@
     /* ---------- login admin da seção (sessão separada) ---------- */
     function spMostrarLogin() {
       spPararPresenca();
+      spPararDados();
       spUser = null;
       $sp("spLoginBox").style.display = "";
       $sp("spAppBox").style.display = "none";
@@ -8391,11 +8490,14 @@
       $sp("spSdkErro").style.display = "none";
       document.querySelectorAll("[data-sp-view]").forEach(b =>
         b.addEventListener("click", () => spIrPara(b.getAttribute("data-sp-view"))));
-      $sp("spBtnAtualizar").addEventListener("click", spCarregarTudo);
+      $sp("spBtnAtualizar").addEventListener("click", () => {
+        spCarregarTudo(true); spToast("Atualizando os dados da rede…");
+      });
       $sp("spBtnSairSecao").addEventListener("click", async () => {
         spPararPresenca();
+        spPararDados();
         await signOut(spAuth).catch(() => {});
-        spLojas = []; spClientes = []; spLojaAbertaId = null; spClienteAbertoId = null;
+        spLojas = []; spLojasRaw = []; spClientes = []; spLojaAbertaId = null; spClienteAbertoId = null;
         spMostrarLogin();
         spAvisoLogin("Você saiu da seção Shopping de Pontos. O Painel Nexus continua aberto normalmente.", "ok");
       });

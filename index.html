@@ -2170,6 +2170,96 @@
       #editForm { padding: 16px 18px 0; }
     }
 </style>
+  <!-- ===== Shopping de Pontos (seção admin dentro do Painel Nexus) ===== -->
+  <style id="sp-style">
+    #panel-shopping .sp-wrap{display:flex;flex-direction:column;gap:18px}
+    #panel-shopping .sp-hero{border-radius:20px;padding:22px;color:#f2fff6;background:linear-gradient(120deg,#0b2a5b,#065f46 70%,#07854c);box-shadow:var(--shadow-sm);position:relative;overflow:hidden}
+    #panel-shopping .sp-hero::after{content:"";position:absolute;right:-50px;top:-70px;width:200px;height:200px;border-radius:50%;border:28px solid rgba(255,255,255,.08)}
+    #panel-shopping .sp-hero h3{font-size:1.35rem;font-weight:800;letter-spacing:-.02em;position:relative;z-index:1}
+    #panel-shopping .sp-hero p{opacity:.92;font-size:.92rem;max-width:640px;margin-top:4px;position:relative;z-index:1}
+    #panel-shopping .sp-hero-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;position:relative;z-index:1}
+    #panel-shopping .sp-subnav{display:flex;flex-wrap:wrap;gap:8px}
+    #panel-shopping .sp-subnav button{border:1px solid var(--border);background:rgba(255,255,255,.04);color:var(--text-soft);padding:9px 15px;border-radius:999px;font-weight:700;font-size:.88rem;cursor:pointer}
+    #panel-shopping .sp-subnav button.active{background:linear-gradient(90deg,#2563eb,#10b981);color:#fff;border-color:transparent}
+    #panel-shopping .sp-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px}
+    #panel-shopping .sp-kpi{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;box-shadow:var(--shadow-sm)}
+    #panel-shopping .sp-kpi small{display:block;color:var(--text-muted);font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+    #panel-shopping .sp-kpi strong{display:block;font-size:1.45rem;font-weight:800;margin-top:4px;letter-spacing:-.02em}
+    #panel-shopping .sp-kpi span{color:var(--text-soft);font-size:.82rem}
+    #panel-shopping .sp-kpi .verde{color:#34d399}#panel-shopping .sp-kpi .ambar{color:#fbbf24}#panel-shopping .sp-kpi .vermelho{color:#f87171}
+    #panel-shopping .sp-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:20px;box-shadow:var(--shadow-sm)}
+    #panel-shopping .sp-card h4{font-size:1.02rem;font-weight:800}
+    #panel-shopping .sp-card .sp-sub{color:var(--text-soft);font-size:.86rem;margin-top:2px}
+    #panel-shopping .sp-grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    @media(max-width:900px){#panel-shopping .sp-grid2{grid-template-columns:1fr}}
+    #panel-shopping .sp-bars{display:flex;align-items:flex-end;gap:10px;height:150px;margin-top:16px}
+    #panel-shopping .sp-bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end;min-width:0}
+    #panel-shopping .sp-bar{width:100%;max-width:44px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#38bdf8,#10b981);min-height:3px}
+    #panel-shopping .sp-bar-col small{color:var(--text-muted);font-size:.7rem;font-weight:700}
+    #panel-shopping .sp-bar-col b{font-size:.72rem;color:var(--text-soft);white-space:nowrap}
+    #panel-shopping .sp-status-row{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:.9rem}
+    #panel-shopping .sp-status-row .sp-track{flex:1;height:10px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+    #panel-shopping .sp-status-row .sp-fill{height:100%;border-radius:99px}
+    #panel-shopping .sp-toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+    #panel-shopping .sp-input{flex:1;min-width:200px;background:rgba(255,255,255,.05);border:1px solid var(--border);border-radius:12px;color:var(--text);padding:11px 14px;font-size:.95rem}
+    #panel-shopping .sp-input:focus{outline:2px solid rgba(16,185,129,.55);border-color:transparent}
+    #panel-shopping .sp-list{display:flex;flex-direction:column;gap:10px}
+    #panel-shopping .sp-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:14px;padding:14px 16px;text-align:left;width:100%;color:var(--text)}
+    button.sp-row{cursor:pointer}button.sp-row:hover{border-color:rgba(52,211,153,.5)}
+    #panel-shopping .sp-row h5{font-size:.98rem;font-weight:800}
+    #panel-shopping .sp-row .sp-meta{color:var(--text-soft);font-size:.83rem;margin-top:2px}
+    #panel-shopping .sp-row .sp-nums{display:flex;gap:18px;flex-wrap:wrap;font-size:.85rem;color:var(--text-soft)}
+    #panel-shopping .sp-row .sp-nums b{color:var(--text);display:block;font-size:.95rem}
+    #panel-shopping .sp-badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.03em}
+    #panel-shopping .sp-badge.ativa,#panel-shopping .sp-badge.emdia{background:rgba(16,185,129,.18);color:#34d399}
+    #panel-shopping .sp-badge.pendente,#panel-shopping .sp-badge.avencer{background:rgba(245,158,11,.18);color:#fbbf24}
+    #panel-shopping .sp-badge.bloqueada,#panel-shopping .sp-badge.vencido{background:rgba(239,68,68,.18);color:#f87171}
+    #panel-shopping .sp-badge.neutro{background:rgba(148,163,184,.18);color:#cbd5e1}
+    #panel-shopping .sp-empty{border:1px dashed var(--border);border-radius:14px;padding:26px 18px;text-align:center;color:var(--text-soft)}
+    #panel-shopping .sp-empty h5{color:var(--text);font-size:1rem;margin-bottom:4px}
+    #panel-shopping .sp-alert{border-radius:14px;padding:14px 16px;font-size:.9rem;line-height:1.5}
+    #panel-shopping .sp-alert.erro{background:rgba(239,68,68,.14);border:1px solid rgba(239,68,68,.45);color:#fecaca}
+    #panel-shopping .sp-alert.aviso{background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.45);color:#fde68a}
+    #panel-shopping .sp-alert.ok{background:rgba(16,185,129,.13);border:1px solid rgba(16,185,129,.45);color:#a7f3d0}
+    #panel-shopping .sp-login{max-width:440px;margin:6px auto;width:100%}
+    #panel-shopping .sp-field{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+    #panel-shopping .sp-field label{font-size:.85rem;font-weight:700;color:var(--text-soft)}
+    #panel-shopping .sp-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+    #panel-shopping .sp-btn{border:1px solid var(--border);background:rgba(255,255,255,.05);color:var(--text);padding:10px 16px;border-radius:12px;font-weight:700;font-size:.9rem;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:7px}
+    #panel-shopping .sp-btn:hover{border-color:rgba(52,211,153,.55)}
+    #panel-shopping .sp-btn.primary{background:linear-gradient(90deg,#2563eb,#10b981);color:#fff;border-color:transparent}
+    #panel-shopping .sp-btn.danger{background:rgba(239,68,68,.15);color:#fca5a5;border-color:rgba(239,68,68,.45)}
+    #panel-shopping .sp-btn.small{padding:7px 12px;font-size:.82rem;border-radius:10px}
+    #panel-shopping .sp-btn:disabled{opacity:.55;cursor:wait}
+    #panel-shopping .sp-link{background:none;border:0;color:#34d399;font-weight:700;cursor:pointer;font-size:.9rem;padding:4px 0}
+    #panel-shopping .sp-detalhes{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:14px}
+    #panel-shopping .sp-detalhes div{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:12px;padding:12px}
+    #panel-shopping .sp-detalhes small{display:block;color:var(--text-muted);font-size:.7rem;font-weight:800;text-transform:uppercase;letter-spacing:.05em}
+    #panel-shopping .sp-detalhes strong{font-size:.95rem;word-break:break-word}
+    #panel-shopping .sp-mov{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--border);font-size:.9rem}
+    #panel-shopping .sp-mov:last-child{border-bottom:0}
+    #panel-shopping .sp-mov small{display:block;color:var(--text-muted)}
+    #panel-shopping .sp-mov .mais{color:#34d399;font-weight:800;white-space:nowrap}
+    #panel-shopping .sp-mov .menos{color:#fbbf24;font-weight:800;white-space:nowrap}
+    #panel-shopping .sp-loading{display:flex;align-items:center;gap:12px;color:var(--text-soft);padding:22px 4px}
+    #panel-shopping .sp-spinner{width:22px;height:22px;border-radius:50%;border:3px solid rgba(255,255,255,.15);border-top-color:#34d399;animation:sp-spin .8s linear infinite;flex:none}
+    @keyframes sp-spin{to{transform:rotate(360deg)}}
+    .sp-modal-back{position:fixed;inset:0;background:rgba(2,8,20,.72);backdrop-filter:blur(4px);z-index:400;display:flex;align-items:center;justify-content:center;padding:16px}
+    .sp-modal{background:#0b1730;border:1px solid rgba(96,165,250,.4);border-radius:20px;max-width:560px;width:100%;max-height:92vh;overflow:auto;padding:22px;color:#f3f7ff;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+    .sp-modal h4{font-size:1.12rem;font-weight:800}
+    .sp-modal .sp-modal-body{color:#a4b8d6;font-size:.92rem;line-height:1.55;margin-top:8px}
+    .sp-modal .sp-field{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+    .sp-modal .sp-field label{font-size:.85rem;font-weight:700;color:#a4b8d6}
+    .sp-modal .sp-input{background:rgba(255,255,255,.05);border:1px solid rgba(96,165,250,.35);border-radius:12px;color:#f3f7ff;padding:11px 14px;font-size:.95rem;width:100%}
+    .sp-modal .sp-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:20px;justify-content:flex-end}
+    .sp-modal .sp-btn{border:1px solid rgba(96,165,250,.4);background:rgba(255,255,255,.05);color:#f3f7ff;padding:10px 16px;border-radius:12px;font-weight:700;font-size:.9rem;cursor:pointer}
+    .sp-modal .sp-btn.primary{background:linear-gradient(90deg,#2563eb,#10b981);color:#fff;border-color:transparent}
+    .sp-modal .sp-btn.danger{background:rgba(239,68,68,.16);color:#fca5a5;border-color:rgba(239,68,68,.5)}
+    #spToast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#0b2a1e;border:1px solid rgba(52,211,153,.55);color:#d1fae5;padding:13px 20px;border-radius:14px;font-weight:700;font-size:.92rem;z-index:500;opacity:0;pointer-events:none;transition:.25s;max-width:min(92vw,560px);text-align:center}
+    #spToast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    #spToast.erro{background:#2a0b0b;border-color:rgba(248,113,113,.6);color:#fecaca}
+    @media(max-width:640px){#panel-shopping .sp-hero{padding:18px}#panel-shopping .sp-card{padding:16px}#panel-shopping .sp-row .sp-nums{gap:12px}}
+  </style>
 </head>
 <body>
   <div class="mobile-drawer-backdrop" id="mobileDrawerBackdrop" onclick="fecharMenuMobile()"></div>
@@ -2218,6 +2308,10 @@
           <button type="button" class="nav-btn" data-tab="sucataflow">
             <span>SucataFlow</span>
             <span class="nav-pill" id="navCountSucata">0</span>
+          </button>
+          <button type="button" class="nav-btn" data-tab="shopping">
+            <span>Shopping de Pontos</span>
+            <span class="nav-pill" id="navCountShopping">0</span>
           </button>
           <button type="button" class="nav-btn" data-tab="configuracoes">
             <span>Configurações</span>
@@ -3099,6 +3193,61 @@
             </div>
           </div>
         </section>
+
+        <!-- ABA SHOPPING DE PONTOS (controle da rede, projeto shopping-de-pontos) -->
+        <section id="panel-shopping" class="tab-panel">
+          <div class="sp-wrap">
+            <div class="sp-hero">
+              <div class="sp-hero-row">
+                <div>
+                  <h3>🛍️ Shopping de Pontos — controle da rede</h3>
+                  <p>Lojas parceiras, clientes da rede, pontos em circulação e mensalidades dos lojistas. O cliente usa grátis; quem paga é a loja (mensalidade + implantação).</p>
+                </div>
+                <div id="spSessaoBox" style="display:none;text-align:right">
+                  <div id="spSessaoEmail" style="font-size:.85rem;font-weight:700"></div>
+                  <button type="button" class="sp-btn small" id="spBtnSairSecao" style="margin-top:8px;background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35)">Sair da seção</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="spSdkErro" class="sp-alert erro" style="display:none">Não foi possível carregar o Firebase do Shopping de Pontos (sem internet ou CDN bloqueada). Confira a conexão e recarregue a página. O restante do Painel Nexus não é afetado.</div>
+
+            <!-- Login admin do Shopping (sessão separada do painel) -->
+            <div id="spLoginBox" class="sp-card sp-login">
+              <h4>Entrar como administrador da rede</h4>
+              <p class="sp-sub">Login do projeto <code>shopping-de-pontos</code>, separado do Painel Nexus. Sair da seção não desloga o painel.</p>
+              <div id="spLoginAviso" style="margin-top:14px"></div>
+              <form id="spLoginForm">
+                <div class="sp-field">
+                  <label for="spEmail">E-mail do administrador</label>
+                  <input class="sp-input" type="email" id="spEmail" autocomplete="username" required placeholder="seu-email@exemplo.com" />
+                </div>
+                <div class="sp-field">
+                  <label for="spSenha">Senha</label>
+                  <input class="sp-input" type="password" id="spSenha" autocomplete="current-password" required placeholder="••••••••" />
+                </div>
+                <div class="sp-actions">
+                  <button type="submit" class="sp-btn primary" id="spBtnEntrar" style="flex:1;justify-content:center">Entrar no Shopping de Pontos</button>
+                </div>
+                <button type="button" class="sp-link" id="spBtnEsqueci">Esqueci minha senha</button>
+              </form>
+            </div>
+
+            <!-- Área logada -->
+            <div id="spAppBox" style="display:none">
+              <div class="sp-subnav" role="tablist" aria-label="Shopping de Pontos">
+                <button type="button" data-sp-view="dashboard" class="active">Dashboard</button>
+                <button type="button" data-sp-view="lojas">Lojas parceiras</button>
+                <button type="button" data-sp-view="clientes">Clientes da rede</button>
+                <button type="button" data-sp-view="financeiro">Financeiro</button>
+                <button type="button" data-sp-view="config">Configurações / Ajuda</button>
+                <button type="button" id="spBtnAtualizar" style="margin-left:auto">↻ Atualizar dados</button>
+              </div>
+              <div id="spErrosBox" style="margin-top:14px"></div>
+              <div id="spView" style="margin-top:16px"></div>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   </div>
@@ -3373,7 +3522,8 @@
       configuracoes: ["Configurações do Painel", "Configure nome, logo, capa, cor do sistema, dados da empresa e cobranças."],
       oficinas: ["Oficinas (Tenants)", "Visão consolidada de cada oficina isolada no banco de dados."],
       pdv: ["PDV Mensal", "Gerencie assinaturas mensais, vencimentos e bloqueio no projeto erp-mercado-70be6."],
-      sucataflow: ["SucataFlow", "Cadastre clientes no Auth e gerencie mensalidades em users/{uid} no projeto sucataflow-saas."]
+      sucataflow: ["SucataFlow", "Cadastre clientes no Auth e gerencie mensalidades em users/{uid} no projeto sucataflow-saas."],
+      shopping: ["Shopping de Pontos", "Controle da rede: lojas parceiras, clientes, pontos em circulação e mensalidades dos lojistas."]
     };
 
     window.mudarAba = (nomeAba) => {
@@ -6401,10 +6551,10 @@
       function nav() {
         var icons = {
           inicio: "⌂", clientes: "👥", financeiro: "📊", vencimentos: "⏰",
-          oficinas: "🏢", pdv: "🛒", sucataflow: "♻️", configuracoes: "⚙️"
+          oficinas: "🏢", pdv: "🛒", sucataflow: "♻️", shopping: "🛍️", configuracoes: "⚙️"
         };
-        var labels = { inicio: "Visão geral" };
-        var order = { inicio: 1, clientes: 2, financeiro: 3, vencimentos: 5, oficinas: 6, pdv: 7, sucataflow: 8, configuracoes: 9 };
+        var labels = { inicio: "Visão geral", shopping: "Shopping Pontos" };
+        var order = { inicio: 1, clientes: 2, financeiro: 3, vencimentos: 5, oficinas: 6, pdv: 7, sucataflow: 8, shopping: 9, configuracoes: 10 };
         document.querySelectorAll(".sidebar-nav .nav-btn").forEach(function (btn) {
           var tab = btn.dataset.tab;
           btn.style.order = String(order[tab] || 10);
@@ -7407,6 +7557,799 @@
         if (window.console && console.warn) console.warn("Nexus V3: correção não carregou.", err);
       }
     })();
+  </script>
+
+  <!-- ===== Shopping de Pontos: app Firebase nomeado, isolado do painel ===== -->
+  <script type="module">
+    import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, sendPasswordResetEmail, onAuthStateChanged, setPersistence, browserLocalPersistence }
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getFirestore, collection, doc, getDocs, getDoc, updateDoc, addDoc, serverTimestamp }
+      from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    /* ================================================================
+       ADMIN DO SHOPPING DE PONTOS — CONFIGURE AQUI
+       Coloque entre as aspas o(s) e-mail(s) de administrador da rede
+       (conta criada no Firebase Authentication do projeto
+       shopping-de-pontos). Exemplo: ["seu-email@exemplo.com"]
+       Enquanto a lista estiver vazia, ninguém entra nesta seção.
+       O mesmo e-mail precisa estar liberado como isAdmin nas regras
+       do Firestore do projeto shopping-de-pontos.
+       ================================================================ */
+    const ADMIN_EMAILS_SHOPPING = ['nexusautomacoesapp@gmail.com'];
+
+    const SHOPPING_URL = "https://chudoleandro.github.io/shopping-de-pontos/";
+    const PORTAL_URL = "https://chudoleandro.github.io/portal-do-parceiro/";
+
+    // Mesma firebaseConfig do Shopping cliente (projeto shopping-de-pontos).
+    const firebaseShoppingConfig = {
+  apiKey: "AIzaSyBmIZ1xnhVAYFapbzy_MyZ70nMtelzW5Bk",
+  authDomain: "shopping-de-pontos.firebaseapp.com",
+  projectId: "shopping-de-pontos",
+  storageBucket: "shopping-de-pontos.firebasestorage.app",
+  messagingSenderId: "135644247563",
+  appId: "1:135644247563:web:3c7da9feda00d524d4790e"
+};
+
+    const spApp = getApps().some(a => a.name === "shoppingPontos")
+      ? getApp("shoppingPontos")
+      : initializeApp(firebaseShoppingConfig, "shoppingPontos");
+    const spAuth = getAuth(spApp);
+    const spDb = getFirestore(spApp);
+    setPersistence(spAuth, browserLocalPersistence).catch(() => {});
+
+    /* ---------- estado (só desta seção; nada fictício) ---------- */
+    let spUser = null;
+    let spIniciado = false;
+    let spCarregando = false;
+    let spViewAtual = "dashboard";
+    let spLojas = [];            // lojas/{uid} + responsavel/email de usuarios
+    let spClientes = [];         // clientes/{id} (sem CPF: nunca lê clientesPrivado)
+    let spVendasPorLoja = {};    // lojas/{id}/vendas
+    let spPagamentosPorLoja = {};// lojas/{id}/pagamentosAdmin
+    let spVinculosPorLoja = {};  // lojas/{id}/clientes -> [clienteId]
+    let spErrosCarga = [];
+    let spBuscaLoja = "", spBuscaCliente = "";
+    let spLojaAbertaId = null, spClienteAbertoId = null;
+    const spCacheCatalogo = {}, spCacheExtrato = {};
+
+    const $sp = (id) => document.getElementById(id);
+    const spEsc = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    const spNum = (v) => { const n = Number(v); return isFinite(n) ? n : 0; };
+    const spBrl = (v) => spNum(v).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    const spDigitos = (v) => String(v || "").replace(/\D/g, "");
+    const spNorm = (v) => String(v || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+
+    function spDataDe(ts) {
+      if (!ts) return null;
+      if (ts.toDate) { try { return ts.toDate(); } catch (e) { return null; } }
+      const d = new Date(ts);
+      return isNaN(d) ? null : d;
+    }
+    function spFmtData(ts) {
+      const d = spDataDe(ts);
+      return d ? d.toLocaleDateString("pt-BR") : "—";
+    }
+    function spFmtDataHora(ts) {
+      const d = spDataDe(ts);
+      return d ? d.toLocaleDateString("pt-BR") + " · " + d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) : "—";
+    }
+    // Vencimento guardado como ISO yyyy-mm-dd em lojas/{id}.mensalidadeVencimento
+    function spParseISO(iso) {
+      const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ""));
+      return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null;
+    }
+    function spISO(d) {
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    function spHoje() { const a = new Date(); return new Date(a.getFullYear(), a.getMonth(), a.getDate()); }
+    function spAddUmMes(iso) {
+      const base = spParseISO(iso) || spHoje();
+      const dia = base.getDate();
+      const alvo = new Date(base.getFullYear(), base.getMonth() + 1, 1);
+      const ultimoDia = new Date(alvo.getFullYear(), alvo.getMonth() + 1, 0).getDate();
+      alvo.setDate(Math.min(dia, ultimoDia));
+      return spISO(alvo);
+    }
+    function spStatusLoja(loja) {
+      const s = spNorm(loja.status);
+      if (s === "pendente") return "pendente";
+      if (s === "bloqueada" || s === "bloqueado" || s === "inativa") return "bloqueada";
+      if (s === "ativa" || s === "ativo") return "ativa";
+      return loja.ativa === false ? "bloqueada" : "ativa"; // status ausente = ativa
+    }
+    // Regra do financeiro (exibida na tela): vencido se vencimento < hoje;
+    // a vencer se vence em até 7 dias; em dia nos demais casos (registrar
+    // pagamento avança o vencimento, então "em dia" = pago até o vencimento).
+    function spStatusMensalidade(loja) {
+      const venc = spParseISO(loja.mensalidadeVencimento);
+      if (!venc) return { chave: "neutro", rotulo: "Sem vencimento definido", dias: null };
+      const dias = Math.round((venc - spHoje()) / 86400000);
+      if (dias < 0) return { chave: "vencido", rotulo: "Vencido há " + Math.abs(dias) + (Math.abs(dias) === 1 ? " dia" : " dias"), dias };
+      if (dias === 0) return { chave: "avencer", rotulo: "Vence hoje", dias };
+      if (dias <= 7) return { chave: "avencer", rotulo: "A vencer em " + dias + (dias === 1 ? " dia" : " dias"), dias };
+      return { chave: "emdia", rotulo: "Em dia", dias };
+    }
+    function spMsgErro(e) {
+      const code = (e && e.code) || "";
+      if (!navigator.onLine || code === "auth/network-request-failed" || code === "unavailable")
+        return "Sem conexão com a internet. Confira o Wi-Fi/dados e tente de novo.";
+      switch (code) {
+        case "permission-denied":
+          return "Sem permissão no Firestore do Shopping. Confira se o seu e-mail está em ADMIN_EMAILS_SHOPPING neste painel e liberado como isAdmin nas regras do projeto shopping-de-pontos.";
+        case "auth/invalid-credential": case "auth/wrong-password": case "auth/user-not-found":
+          return "E-mail ou senha incorretos para o Shopping de Pontos. Confira e tente de novo.";
+        case "auth/invalid-email": return "Esse e-mail não parece válido. Confira e tente de novo.";
+        case "auth/too-many-requests": return "Muitas tentativas seguidas. Aguarde alguns minutos e tente de novo.";
+        case "auth/operation-not-allowed":
+          return "O login por e-mail ainda não está ativado no Firebase do Shopping (Authentication → Sign-in method → E-mail/senha).";
+        default:
+          return "Algo deu errado (" + (code || "erro desconhecido") + "). Tente de novo; se continuar, confira as regras do Firestore do Shopping.";
+      }
+    }
+    let spToastTimer = null;
+    function spToast(msg, erro) {
+      let t = $sp("spToast");
+      if (!t) { t = document.createElement("div"); t.id = "spToast"; document.body.appendChild(t); }
+      t.textContent = msg;
+      t.className = "show" + (erro ? " erro" : "");
+      clearTimeout(spToastTimer);
+      spToastTimer = setTimeout(() => { t.className = ""; }, 4200);
+    }
+    function spAvisoLogin(msg, tipo) {
+      $sp("spLoginAviso").innerHTML = msg ? '<div class="sp-alert ' + (tipo || "erro") + '">' + spEsc(msg) + "</div>" : "";
+    }
+    const SP_MSG_SEM_ADMIN = "Esta seção ainda não foi configurada: a lista ADMIN_EMAILS_SHOPPING está vazia no código do Painel Nexus. "
+      + "Para liberar, coloque o e-mail do administrador nessa constante (no index do painel) e libere o mesmo e-mail como isAdmin nas regras do Firestore do projeto shopping-de-pontos. "
+      + "A conta precisa existir no Firebase Authentication desse projeto.";
+    function spEhAdmin(email) {
+      return ADMIN_EMAILS_SHOPPING.map(e => String(e).trim().toLowerCase())
+        .includes(String(email || "").trim().toLowerCase());
+    }
+
+    /* ---------- modal próprio da seção ---------- */
+    function spModal(html) {
+      return new Promise((resolve) => {
+        const back = document.createElement("div");
+        back.className = "sp-modal-back";
+        back.innerHTML = '<div class="sp-modal" role="dialog" aria-modal="true">' + html + "</div>";
+        document.body.appendChild(back);
+        const fechar = (valor) => { back.remove(); resolve(valor); };
+        back.addEventListener("click", (ev) => { if (ev.target === back) fechar(null); });
+        back.querySelectorAll("[data-sp-fechar]").forEach(b =>
+          b.addEventListener("click", () => fechar(b.getAttribute("data-sp-fechar") === "ok" ? "ok" : null)));
+        const form = back.querySelector("form");
+        if (form) form.addEventListener("submit", (ev) => {
+          ev.preventDefault();
+          const dados = {};
+          form.querySelectorAll("[name]").forEach(i => { dados[i.name] = i.value; });
+          fechar(dados);
+        });
+        const primeiro = back.querySelector("input,button.primary,button");
+        if (primeiro) primeiro.focus();
+      });
+    }
+    function spConfirmar(titulo, corpo, rotuloOk, perigo) {
+      return spModal("<h4>" + spEsc(titulo) + '</h4><div class="sp-modal-body">' + corpo + "</div>"
+        + '<div class="sp-actions"><button type="button" class="sp-btn" data-sp-fechar="cancelar">Cancelar</button>'
+        + '<button type="button" class="sp-btn ' + (perigo ? "danger" : "primary") + '" data-sp-fechar="ok">' + spEsc(rotuloOk) + "</button></div>")
+        .then(v => v === "ok");
+    }
+
+    /* ---------- carga dos dados reais do Shopping ---------- */
+    async function spColecao(caminho, rotulo) {
+      try {
+        const snap = await getDocs(collection(spDb, ...caminho));
+        return snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+      } catch (e) {
+        spErrosCarga.push(rotulo + ": " + spMsgErro(e));
+        return null;
+      }
+    }
+    async function spCarregarTudo() {
+      if (spCarregando || !spUser) return;
+      spCarregando = true;
+      spErrosCarga = [];
+      spRender();
+      try {
+        const [lojas, clientes, usuarios] = await Promise.all([
+          spColecao(["lojas"], "Lojas"),
+          spColecao(["clientes"], "Clientes da rede"),
+          spColecao(["usuarios"], "Usuários")
+        ]);
+        const donoPorLoja = {};
+        (usuarios || []).forEach(u => {
+          if (u.tipo === "lojista") donoPorLoja[u.lojaId || u.id] = u;
+        });
+        spLojas = (lojas || []).map(l => {
+          const dono = donoPorLoja[l.id] || {};
+          return Object.assign({}, l, {
+            responsavel: l.responsavel || dono.responsavel || "",
+            email: l.email || dono.email || ""
+          });
+        }).sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
+        spClientes = (clientes || []).sort((a, b) =>
+          String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
+
+        spVendasPorLoja = {}; spPagamentosPorLoja = {}; spVinculosPorLoja = {};
+        await Promise.all(spLojas.map(async (loja) => {
+          const [vendas, pagamentos, vinculos] = await Promise.all([
+            spColecao(["lojas", loja.id, "vendas"], "Vendas de " + (loja.nome || loja.id)),
+            spColecao(["lojas", loja.id, "pagamentosAdmin"], "Pagamentos de " + (loja.nome || loja.id)),
+            spColecao(["lojas", loja.id, "clientes"], "Clientes vinculados de " + (loja.nome || loja.id))
+          ]);
+          spVendasPorLoja[loja.id] = vendas || [];
+          spPagamentosPorLoja[loja.id] = (pagamentos || []).sort((a, b) =>
+            String(b.data || "").localeCompare(String(a.data || "")));
+          spVinculosPorLoja[loja.id] = vinculos ? vinculos.map(v => v.id)
+            : spClientes.filter(c => Array.isArray(c.lojasIds) && c.lojasIds.includes(loja.id)).map(c => c.id);
+        }));
+      } finally {
+        spCarregando = false;
+        spRender();
+      }
+    }
+    function spVendasLoja(id) { return spVendasPorLoja[id] || []; }
+    function spTotalVendasLoja(id) {
+      return spVendasLoja(id).reduce((s, v) => s + spNum(v.valorPago != null ? v.valorPago : v.valorCompra), 0);
+    }
+    function spDescontoLoja(id) {
+      return spVendasLoja(id).reduce((s, v) => s + spNum(v.descontoUsado), 0);
+    }
+    function spClientePorId(id) { return spClientes.find(c => c.id === id) || null; }
+    function spLojaPorId(id) { return spLojas.find(l => l.id === id) || null; }
+    function spBadgeStatus(loja) {
+      const s = spStatusLoja(loja);
+      const rotulo = s === "ativa" ? "Ativa" : s === "pendente" ? "Pendente" : "Bloqueada";
+      return '<span class="sp-badge ' + s + '">' + rotulo + "</span>";
+    }
+    function spBadgeMensalidade(loja) {
+      const m = spStatusMensalidade(loja);
+      return '<span class="sp-badge ' + m.chave + '">' + spEsc(m.rotulo) + "</span>";
+    }
+    function spVazio(titulo, texto) {
+      return '<div class="sp-empty"><h5>' + spEsc(titulo) + "</h5><p>" + spEsc(texto) + "</p></div>";
+    }
+    function spCarregandoHtml(texto) {
+      return '<div class="sp-loading"><span class="sp-spinner"></span><span>' + spEsc(texto) + "</span></div>";
+    }
+
+    /* ---------- Dashboard da rede ---------- */
+    function spRenderDashboard() {
+      const ativas = spLojas.filter(l => spStatusLoja(l) === "ativa");
+      const pendentes = spLojas.filter(l => spStatusLoja(l) === "pendente");
+      const bloqueadas = spLojas.filter(l => spStatusLoja(l) === "bloqueada");
+      const pontos = spClientes.reduce((s, c) => s + spNum(c.saldoPontos), 0);
+      let totalVendas = 0, qtdVendas = 0, desconto = 0;
+      const porDia = [0, 0, 0, 0, 0, 0, 0];
+      const hoje = spHoje();
+      spLojas.forEach(l => spVendasLoja(l.id).forEach(v => {
+        const valor = spNum(v.valorPago != null ? v.valorPago : v.valorCompra);
+        totalVendas += valor; qtdVendas += 1; desconto += spNum(v.descontoUsado);
+        const d = spDataDe(v.criadoEm);
+        if (d) {
+          const diff = Math.round((hoje - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+          if (diff >= 0 && diff < 7) porDia[6 - diff] += valor;
+        }
+      }));
+      const vencidas = spLojas.filter(l => spStatusMensalidade(l).chave === "vencido");
+      const aVencer = spLojas.filter(l => spStatusMensalidade(l).chave === "avencer");
+      const somaMens = lista => lista.reduce((s, l) => s + spNum(l.mensalidadeValor), 0);
+      const maxDia = Math.max.apply(null, porDia.concat([1]));
+      const diasRotulo = porDia.map((_, i) => {
+        const d = new Date(hoje); d.setDate(d.getDate() - (6 - i));
+        return d.toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "");
+      });
+      const totalLojas = Math.max(spLojas.length, 1);
+      const barraStatus = (rotulo, qtd, cor) =>
+        '<div class="sp-status-row"><span style="width:96px">' + rotulo + '</span>'
+        + '<span class="sp-track"><span class="sp-fill" style="display:block;width:' + Math.round(qtd / totalLojas * 100) + "%;background:" + cor + '"></span></span>'
+        + "<b>" + qtd + "</b></div>";
+
+      return '<div class="sp-kpis">'
+        + '<div class="sp-kpi"><small>Lojas ativas</small><strong class="verde">' + ativas.length + "</strong><span>" + pendentes.length + " pendente(s) · " + bloqueadas.length + " bloqueada(s)</span></div>"
+        + '<div class="sp-kpi"><small>Clientes da rede</small><strong>' + spClientes.length + "</strong><span>cadastro único, grátis</span></div>"
+        + '<div class="sp-kpi"><small>Pontos em circulação</small><strong>' + spBrl(pontos) + "</strong><span>soma dos saldos (desconto)</span></div>"
+        + '<div class="sp-kpi"><small>Vendas da rede</small><strong>' + spBrl(totalVendas) + "</strong><span>" + qtdVendas + " venda(s) registrada(s)</span></div>"
+        + '<div class="sp-kpi"><small>Desconto concedido</small><strong class="ambar">' + spBrl(desconto) + "</strong><span>pontos usados nas lojas</span></div>"
+        + '<div class="sp-kpi"><small>Mensalidades vencidas</small><strong class="' + (vencidas.length ? "vermelho" : "verde") + '">' + vencidas.length + "</strong><span>" + spBrl(somaMens(vencidas)) + " em aberto</span></div>"
+        + '<div class="sp-kpi"><small>A vencer (7 dias)</small><strong class="' + (aVencer.length ? "ambar" : "verde") + '">' + aVencer.length + "</strong><span>" + spBrl(somaMens(aVencer)) + " previstos</span></div>"
+        + '<div class="sp-kpi"><small>Previsto no mês</small><strong>' + spBrl(somaMens(ativas)) + "</strong><span>mensalidades das lojas ativas</span></div>"
+        + "</div>"
+        + '<div class="sp-grid2" style="margin-top:14px">'
+        + '<div class="sp-card"><h4>Vendas dos últimos 7 dias</h4><p class="sp-sub">Valor pago nas lojas parceiras, por dia.</p>'
+        + (qtdVendas ? '<div class="sp-bars">' + porDia.map((v, i) =>
+            '<div class="sp-bar-col"><b>' + (v > 0 ? spBrl(v) : "") + '</b><div class="sp-bar" style="height:' + Math.max(3, Math.round(v / maxDia * 100)) + '%"></div><small>' + spEsc(diasRotulo[i]) + "</small></div>").join("") + "</div>"
+          : spVazio("Nenhuma venda ainda", "O gráfico começa a preencher na primeira venda registrada no Portal do Parceiro."))
+        + "</div>"
+        + '<div class="sp-card"><h4>Lojas por status</h4><p class="sp-sub">Loja sem campo de status conta como ativa.</p>'
+        + (spLojas.length
+            ? barraStatus("Ativas", ativas.length, "#10b981") + barraStatus("Pendentes", pendentes.length, "#f59e0b") + barraStatus("Bloqueadas", bloqueadas.length, "#ef4444")
+            : spVazio("Nenhuma loja na rede ainda", "Quando um lojista se cadastrar no Portal do Parceiro, a loja aparece aqui para aprovar e cobrar a mensalidade."))
+        + '<div class="sp-actions">'
+        + '<button type="button" class="sp-btn small" data-sp-ir="lojas">Ver lojas parceiras</button>'
+        + '<button type="button" class="sp-btn small" data-sp-ir="clientes">Ver clientes da rede</button>'
+        + '<button type="button" class="sp-btn small" data-sp-ir="financeiro">Ver financeiro</button>'
+        + '<a class="sp-btn small" href="' + SHOPPING_URL + '" target="_blank" rel="noopener">Abrir Shopping ↗</a>'
+        + '<a class="sp-btn small" href="' + PORTAL_URL + '" target="_blank" rel="noopener">Abrir Portal do Parceiro ↗</a>'
+        + "</div></div></div>";
+    }
+
+    /* ---------- Lojas parceiras ---------- */
+    function spRenderLojas() {
+      if (spLojaAbertaId && spLojaPorId(spLojaAbertaId)) return spRenderFichaLoja(spLojaPorId(spLojaAbertaId));
+      const q = spNorm(spBuscaLoja);
+      const lista = spLojas.filter(l => !q || spNorm([l.nome, l.responsavel, l.email, l.categoria].join(" ")).includes(q));
+      let html = '<div class="sp-card"><h4>Lojas parceiras (' + spLojas.length + ')</h4>'
+        + '<p class="sp-sub">Toque numa loja para ver a ficha, aprovar, bloquear/liberar, editar a mensalidade e registrar pagamento.</p>'
+        + '<div class="sp-toolbar"><input class="sp-input" id="spBuscaLoja" type="search" placeholder="Buscar por loja, responsável, e-mail ou categoria…" value="' + spEsc(spBuscaLoja) + '" /></div>';
+      if (!spLojas.length) html += spVazio("Nenhuma loja cadastrada ainda", "As lojas aparecem aqui quando o lojista cria a conta no Portal do Parceiro. Nada é inventado: a lista vem direto do Firestore do Shopping.");
+      else if (!lista.length) html += spVazio("Nada encontrado", "Nenhuma loja bate com essa busca. Limpe o campo para ver todas.");
+      else html += '<div class="sp-list">' + lista.map(l => {
+        const venc = spParseISO(l.mensalidadeVencimento);
+        return '<button type="button" class="sp-row" data-sp-loja="' + spEsc(l.id) + '">'
+          + "<span><h5>" + spEsc(l.nome || "Loja parceira") + " " + spBadgeStatus(l) + "</h5>"
+          + '<span class="sp-meta">' + spEsc([l.responsavel, l.email, l.categoria].filter(Boolean).join(" · ") || "Sem responsável/e-mail informado") + "</span></span>"
+          + '<span class="sp-nums">'
+          + "<span>Clientes<b>" + (spVinculosPorLoja[l.id] || []).length + "</b></span>"
+          + "<span>Vendas<b>" + spBrl(spTotalVendasLoja(l.id)) + "</b></span>"
+          + "<span>Desconto<b>" + spBrl(spDescontoLoja(l.id)) + "</b></span>"
+          + "<span>Mensalidade<b>" + (spNum(l.mensalidadeValor) > 0 ? spBrl(l.mensalidadeValor) : "—") + "</b></span>"
+          + "<span>Vencimento<b>" + (venc ? venc.toLocaleDateString("pt-BR") : "—") + "</b></span>"
+          + "</span>" + spBadgeMensalidade(l) + "</button>";
+      }).join("") + "</div>";
+      return html + "</div>";
+    }
+
+    function spRenderFichaLoja(loja) {
+      const status = spStatusLoja(loja);
+      const venc = spParseISO(loja.mensalidadeVencimento);
+      const pagamentos = spPagamentosPorLoja[loja.id] || [];
+      const vinculos = (spVinculosPorLoja[loja.id] || []).map(spClientePorId).filter(Boolean);
+      const catalogo = spCacheCatalogo[loja.id];
+      let html = '<div class="sp-card">'
+        + '<button type="button" class="sp-link" data-sp-voltar-lojas>← Voltar para as lojas</button>'
+        + "<h4 style=\"margin-top:6px\">" + spEsc(loja.nome || "Loja parceira") + " " + spBadgeStatus(loja) + " " + spBadgeMensalidade(loja) + "</h4>"
+        + '<p class="sp-sub">' + spEsc(loja.descricao || "Sem descrição da vitrine.") + "</p>"
+        + '<div class="sp-detalhes">'
+        + "<div><small>Responsável</small><strong>" + spEsc(loja.responsavel || "—") + "</strong></div>"
+        + "<div><small>E-mail</small><strong>" + spEsc(loja.email || "—") + "</strong></div>"
+        + "<div><small>Categoria</small><strong>" + spEsc(loja.categoria || "—") + "</strong></div>"
+        + "<div><small>Telefone / WhatsApp</small><strong>" + spEsc(loja.whatsapp || loja.telefone || "—") + "</strong></div>"
+        + "<div><small>Endereço</small><strong>" + spEsc(loja.endereco || "—") + "</strong></div>"
+        + "<div><small>Plano</small><strong>" + spEsc(loja.planoNome || "Mensalidade do lojista") + "</strong></div>"
+        + "<div><small>Mensalidade</small><strong>" + (spNum(loja.mensalidadeValor) > 0 ? spBrl(loja.mensalidadeValor) : "Não definida") + "</strong></div>"
+        + "<div><small>Vencimento</small><strong>" + (venc ? venc.toLocaleDateString("pt-BR") : "Não definido") + "</strong></div>"
+        + "<div><small>Clientes vinculados</small><strong>" + vinculos.length + "</strong></div>"
+        + "<div><small>Vendas na rede</small><strong>" + spBrl(spTotalVendasLoja(loja.id)) + " (" + spVendasLoja(loja.id).length + ")</strong></div>"
+        + "<div><small>Desconto concedido</small><strong>" + spBrl(spDescontoLoja(loja.id)) + "</strong></div>"
+        + "<div><small>Devolve em pontos</small><strong>" + spNum(loja.regras && loja.regras.percentualPadrao) + "% (padrão)</strong></div>"
+        + "</div>"
+        + '<div class="sp-actions">'
+        + (status === "pendente" ? '<button type="button" class="sp-btn primary" data-sp-acao="aprovar">✓ Aprovar loja</button>' : "")
+        + (status !== "bloqueada"
+            ? '<button type="button" class="sp-btn danger" data-sp-acao="bloquear">Bloquear loja</button>'
+            : '<button type="button" class="sp-btn primary" data-sp-acao="liberar">Liberar loja</button>')
+        + '<button type="button" class="sp-btn" data-sp-acao="editar-mensalidade">Editar mensalidade / vencimento</button>'
+        + '<button type="button" class="sp-btn primary" data-sp-acao="registrar-pagamento">Registrar pagamento</button>'
+        + '<a class="sp-btn" href="' + SHOPPING_URL + '" target="_blank" rel="noopener">Shopping ↗</a>'
+        + '<a class="sp-btn" href="' + PORTAL_URL + '" target="_blank" rel="noopener">Portal do Parceiro ↗</a>'
+        + "</div></div>";
+
+      html += '<div class="sp-grid2" style="margin-top:14px">'
+        + '<div class="sp-card"><h4>Catálogo da loja</h4><p class="sp-sub">Itens da vitrine no Shopping (somente leitura aqui).</p>'
+        + (catalogo === undefined ? spCarregandoHtml("Carregando catálogo…")
+          : catalogo === null ? spVazio("Não foi possível carregar", "Sem permissão ou sem conexão para ler o catálogo desta loja.")
+          : !catalogo.length ? spVazio("Catálogo vazio", "A loja ainda não cadastrou produtos/serviços no Portal do Parceiro.")
+          : catalogo.map(i => '<div class="sp-mov"><span><b>' + spEsc(i.nome || "Item") + "</b><small>"
+              + spEsc(i.tipo || "produto") + " · devolve " + spNum(i.percentualPontos) + "% em pontos"
+              + (i.ativo === false ? " · pausado" : "") + '</small></span><span class="mais">' + spBrl(i.preco) + "</span></div>").join(""))
+        + "</div>"
+        + '<div class="sp-card"><h4>Clientes vinculados (' + vinculos.length + ')</h4><p class="sp-sub">Quem já comprou nesta loja. CPF nunca é exibido neste painel.</p>'
+        + (!vinculos.length ? spVazio("Nenhum cliente vinculado", "Na primeira compra, o cliente entra para a base da loja e da rede.")
+          : vinculos.map(c => '<div class="sp-mov"><span><b>' + spEsc(c.nome || "Cliente") + "</b><small>"
+              + spEsc(c.telefone || c.email || "") + '</small></span><span class="mais">' + spBrl(c.saldoPontos) + "</span></div>").join(""))
+        + "</div></div>";
+
+      html += '<div class="sp-card" style="margin-top:14px"><h4>Histórico de pagamentos da mensalidade</h4>'
+        + '<p class="sp-sub">Pagamentos registrados por você nesta seção (lojas/{id}/pagamentosAdmin).</p>'
+        + (!pagamentos.length ? spVazio("Nenhum pagamento registrado", "Use “Registrar pagamento” na ficha: o vencimento avança 1 mês e o registro fica aqui.")
+          : pagamentos.map(p => '<div class="sp-mov"><span><b>' + spBrl(p.valor) + "</b><small>Pago em "
+              + spEsc(spFmtData(spParseISO(p.data) || p.data)) + " · vencimento " + spEsc(spFmtData(spParseISO(p.vencimentoAnterior)))
+              + " → " + spEsc(spFmtData(spParseISO(p.novoVencimento))) + '</small></span></div>').join(""))
+        + "</div>";
+      return html;
+    }
+
+    async function spCarregarCatalogo(lojaId) {
+      if (spCacheCatalogo[lojaId] !== undefined) return;
+      try {
+        const snap = await getDocs(collection(spDb, "lojas", lojaId, "catalogo"));
+        spCacheCatalogo[lojaId] = snap.docs.map(d => Object.assign({ id: d.id }, d.data()))
+          .sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
+      } catch (e) { spCacheCatalogo[lojaId] = null; }
+      if (spViewAtual === "lojas" && spLojaAbertaId === lojaId) spRender();
+    }
+
+    async function spAcaoLoja(acao) {
+      const loja = spLojaPorId(spLojaAbertaId);
+      if (!loja) return;
+      const nome = loja.nome || "esta loja";
+      try {
+        if (acao === "aprovar" || acao === "liberar") {
+          const ok = await spConfirmar(acao === "aprovar" ? "Aprovar loja?" : "Liberar loja?",
+            "<p><b>" + spEsc(nome) + "</b> volta a aparecer no Shopping de Pontos e a vender na rede.</p>",
+            acao === "aprovar" ? "Aprovar" : "Liberar", false);
+          if (!ok) return;
+          await updateDoc(doc(spDb, "lojas", loja.id), { status: "ativa", ativa: true, aprovadoEm: serverTimestamp(), atualizadoEm: serverTimestamp() });
+          spToast("Loja " + nome + " ativa na rede.");
+        } else if (acao === "bloquear") {
+          const ok = await spConfirmar("Bloquear loja?",
+            "<p><b>" + spEsc(nome) + "</b> sai do Shopping de Pontos e para de vender na rede até você liberar. "
+            + "Os clientes e saldos da rede não são apagados.</p>", "Bloquear", true);
+          if (!ok) return;
+          await updateDoc(doc(spDb, "lojas", loja.id), { status: "bloqueada", ativa: false, bloqueadoEm: serverTimestamp(), atualizadoEm: serverTimestamp() });
+          spToast("Loja " + nome + " bloqueada.");
+        } else if (acao === "editar-mensalidade") {
+          const dados = await spModal("<h4>Mensalidade de " + spEsc(nome) + "</h4>"
+            + '<div class="sp-modal-body">Valor e vencimento que você cobra do lojista. Fica salvo na ficha da loja.</div>'
+            + '<form><div class="sp-field"><label>Valor da mensalidade (R$)</label>'
+            + '<input class="sp-input" name="valor" type="number" step="0.01" min="0" required value="' + spNum(loja.mensalidadeValor) + '" /></div>'
+            + '<div class="sp-field"><label>Vencimento</label>'
+            + '<input class="sp-input" name="vencimento" type="date" required value="' + spEsc(loja.mensalidadeVencimento || spISO(spHoje())) + '" /></div>'
+            + '<div class="sp-field"><label>Plano (opcional)</label>'
+            + '<input class="sp-input" name="plano" type="text" placeholder="Ex.: Mensalidade + implantação" value="' + spEsc(loja.planoNome || "") + '" /></div>'
+            + '<div class="sp-actions"><button type="button" class="sp-btn" data-sp-fechar="cancelar">Cancelar</button>'
+            + '<button type="submit" class="sp-btn primary">Salvar</button></div></form>');
+          if (!dados) return;
+          await updateDoc(doc(spDb, "lojas", loja.id), {
+            mensalidadeValor: spNum(dados.valor),
+            mensalidadeVencimento: dados.vencimento,
+            planoNome: dados.plano.trim(),
+            atualizadoEm: serverTimestamp()
+          });
+          spToast("Mensalidade de " + nome + " atualizada.");
+        } else if (acao === "registrar-pagamento") {
+          const vencAtual = loja.mensalidadeVencimento || spISO(spHoje());
+          const novoVenc = spAddUmMes(vencAtual);
+          const dados = await spModal("<h4>Registrar pagamento — " + spEsc(nome) + "</h4>"
+            + '<div class="sp-modal-body">Confirme o valor recebido. O vencimento avança de <b>'
+            + spEsc(spFmtData(spParseISO(vencAtual))) + "</b> para <b>" + spEsc(spFmtData(spParseISO(novoVenc)))
+            + "</b> e o pagamento fica no histórico da loja.</div>"
+            + '<form><div class="sp-field"><label>Valor recebido (R$)</label>'
+            + '<input class="sp-input" name="valor" type="number" step="0.01" min="0" required value="' + spNum(loja.mensalidadeValor) + '" /></div>'
+            + '<div class="sp-field"><label>Data do pagamento</label>'
+            + '<input class="sp-input" name="data" type="date" required value="' + spISO(spHoje()) + '" /></div>'
+            + '<div class="sp-actions"><button type="button" class="sp-btn" data-sp-fechar="cancelar">Cancelar</button>'
+            + '<button type="submit" class="sp-btn primary">Confirmar pagamento</button></div></form>');
+          if (!dados) return;
+          await addDoc(collection(spDb, "lojas", loja.id, "pagamentosAdmin"), {
+            valor: spNum(dados.valor),
+            data: dados.data,
+            vencimentoAnterior: vencAtual,
+            novoVencimento: novoVenc,
+            registradoPor: spUser ? spUser.email : "",
+            registradoEm: serverTimestamp()
+          });
+          await updateDoc(doc(spDb, "lojas", loja.id), {
+            mensalidadeValor: spNum(dados.valor),
+            mensalidadeVencimento: novoVenc,
+            atualizadoEm: serverTimestamp()
+          });
+          spToast("Pagamento registrado. Novo vencimento: " + spFmtData(spParseISO(novoVenc)) + ".");
+        }
+        await spCarregarTudo();
+      } catch (e) {
+        spToast(spMsgErro(e), true);
+      }
+    }
+
+    /* ---------- Clientes da rede (sem CPF, sem ajuste manual) ---------- */
+    function spRenderClientes() {
+      if (spClienteAbertoId && spClientePorId(spClienteAbertoId)) return spRenderFichaCliente(spClientePorId(spClienteAbertoId));
+      const q = spNorm(spBuscaCliente), qd = spDigitos(spBuscaCliente);
+      const lista = spClientes.filter(c => !q
+        || spNorm([c.nome, c.email, c.idRede, c.id].join(" ")).includes(q)
+        || (qd && spDigitos(c.telefone).includes(qd)));
+      const pontos = spClientes.reduce((s, c) => s + spNum(c.saldoPontos), 0);
+      let html = '<div class="sp-card"><h4>Clientes da rede (' + spClientes.length + ')</h4>'
+        + '<p class="sp-sub">Base única da rede: ' + spClientes.length + " cliente(s), " + spBrl(pontos)
+        + " em pontos. CPF nunca é exibido aqui e o saldo não é ajustado manualmente — ele muda nas compras.</p>"
+        + '<div class="sp-toolbar"><input class="sp-input" id="spBuscaCliente" type="search" placeholder="Buscar por nome ou telefone…" value="' + spEsc(spBuscaCliente) + '" /></div>';
+      if (!spClientes.length) html += spVazio("Nenhum cliente na rede ainda", "O cliente entra grátis pelo Shopping ou é cadastrado pela loja na primeira compra — um cadastro só para todas as lojas.");
+      else if (!lista.length) html += spVazio("Nada encontrado", "Nenhum cliente bate com essa busca. Limpe o campo para ver a base toda.");
+      else html += '<div class="sp-list">' + lista.map(c =>
+        '<button type="button" class="sp-row" data-sp-cliente="' + spEsc(c.id) + '">'
+        + "<span><h5>" + spEsc(c.nome || "Cliente") + "</h5>"
+        + '<span class="sp-meta">' + spEsc([c.telefone, c.email, c.idRede].filter(Boolean).join(" · ") || "Sem contato informado") + "</span></span>"
+        + '<span class="sp-nums"><span>Lojas<b>' + (Array.isArray(c.lojasIds) ? c.lojasIds.length : 0) + "</b></span>"
+        + "<span>Saldo<b>" + spBrl(c.saldoPontos) + "</b></span></span></button>").join("") + "</div>";
+      return html + "</div>";
+    }
+    function spRenderFichaCliente(c) {
+      const lojasDoCliente = (Array.isArray(c.lojasIds) ? c.lojasIds : []).map(spLojaPorId).filter(Boolean);
+      const extrato = spCacheExtrato[c.id];
+      let html = '<div class="sp-card">'
+        + '<button type="button" class="sp-link" data-sp-voltar-clientes>← Voltar para os clientes</button>'
+        + '<h4 style="margin-top:6px">' + spEsc(c.nome || "Cliente") + "</h4>"
+        + '<p class="sp-sub">Ficha da rede sem CPF. Saldo somente leitura.</p>'
+        + '<div class="sp-detalhes">'
+        + "<div><small>ID na rede</small><strong>" + spEsc(c.idRede || c.id) + "</strong></div>"
+        + "<div><small>Telefone</small><strong>" + spEsc(c.telefone || "—") + "</strong></div>"
+        + "<div><small>E-mail</small><strong>" + spEsc(c.email || "—") + "</strong></div>"
+        + "<div><small>Saldo de pontos</small><strong>" + spBrl(c.saldoPontos) + "</strong></div>"
+        + "<div><small>Conta de acesso</small><strong>" + (c.authUid ? "Vinculada" : "Pré-cadastro da loja") + "</strong></div>"
+        + "<div><small>Compras registradas</small><strong>" + spNum(c.totalCompras) + "</strong></div>"
+        + "</div>"
+        + '<h4 style="margin-top:20px">Lojas onde já comprou (' + lojasDoCliente.length + ")</h4>"
+        + (!lojasDoCliente.length ? spVazio("Nenhuma loja ainda", "Na primeira compra, a loja passa a reconhecer este cliente.")
+          : lojasDoCliente.map(l => '<div class="sp-mov"><span><b>' + spEsc(l.nome || "Loja") + "</b><small>"
+              + spEsc(l.categoria || "") + '</small></span>' + spBadgeStatus(l) + "</div>").join(""))
+        + '<h4 style="margin-top:20px">Extrato recente</h4>'
+        + (extrato === undefined ? spCarregandoHtml("Carregando extrato…")
+          : extrato === null ? spVazio("Não foi possível carregar", "Sem permissão ou sem conexão para ler o extrato deste cliente.")
+          : !extrato.length ? spVazio("Sem movimentações", "A conta começa zerada; os pontos aparecem na primeira compra.")
+          : extrato.map(m => {
+              const ganho = spNum(m.pontosGanhos), uso = spNum(m.descontoUsado);
+              const titulo = uso > 0 && ganho <= 0 ? "Desconto usado" : "Pontos ganhos";
+              return '<div class="sp-mov"><span><b>' + titulo + "</b><small>"
+                + spEsc([m.lojaNome, m.itemNome, spFmtDataHora(m.criadoEm)].filter(Boolean).join(" · "))
+                + (spNum(m.valorCompra) > 0 ? " · compra de " + spBrl(m.valorCompra) : "")
+                + '</small></span><span class="' + (ganho > 0 ? "mais" : "menos") + '">'
+                + (ganho > 0 ? "+ " + spBrl(ganho) : uso > 0 ? "− " + spBrl(uso) : spBrl(0)) + "</span></div>";
+            }).join(""))
+        + "</div>";
+      return html;
+    }
+    async function spCarregarExtrato(clienteId) {
+      if (spCacheExtrato[clienteId] !== undefined) return;
+      try {
+        const snap = await getDocs(collection(spDb, "clientes", clienteId, "extrato"));
+        spCacheExtrato[clienteId] = snap.docs.map(d => Object.assign({ id: d.id }, d.data()))
+          .sort((a, b) => (spDataDe(b.criadoEm) || 0) - (spDataDe(a.criadoEm) || 0)).slice(0, 20);
+      } catch (e) { spCacheExtrato[clienteId] = null; }
+      if (spViewAtual === "clientes" && spClienteAbertoId === clienteId) spRender();
+    }
+
+    /* ---------- Financeiro das mensalidades ---------- */
+    function spRenderFinanceiro() {
+      const ativas = spLojas.filter(l => spStatusLoja(l) === "ativa");
+      const previsto = ativas.reduce((s, l) => s + spNum(l.mensalidadeValor), 0);
+      const vencidas = spLojas.filter(l => spStatusMensalidade(l).chave === "vencido");
+      const aVencer = spLojas.filter(l => spStatusMensalidade(l).chave === "avencer");
+      const soma = lista => lista.reduce((s, l) => s + spNum(l.mensalidadeValor), 0);
+      const ordenadas = spLojas.slice().sort((a, b) =>
+        String(a.mensalidadeVencimento || "9999").localeCompare(String(b.mensalidadeVencimento || "9999")));
+      const historico = [];
+      spLojas.forEach(l => (spPagamentosPorLoja[l.id] || []).forEach(p =>
+        historico.push(Object.assign({ lojaNome: l.nome || "Loja" }, p))));
+      historico.sort((a, b) => String(b.data || "").localeCompare(String(a.data || "")));
+
+      let html = '<div class="sp-kpis">'
+        + '<div class="sp-kpi"><small>Previsto no mês</small><strong>' + spBrl(previsto) + "</strong><span>mensalidades das lojas ativas</span></div>"
+        + '<div class="sp-kpi"><small>Vencido</small><strong class="' + (vencidas.length ? "vermelho" : "verde") + '">' + spBrl(soma(vencidas)) + "</strong><span>" + vencidas.length + " loja(s)</span></div>"
+        + '<div class="sp-kpi"><small>A vencer (7 dias)</small><strong class="' + (aVencer.length ? "ambar" : "verde") + '">' + spBrl(soma(aVencer)) + "</strong><span>" + aVencer.length + " loja(s)</span></div>"
+        + '<div class="sp-kpi"><small>Recebido (histórico)</small><strong class="verde">' + spBrl(historico.reduce((s, p) => s + spNum(p.valor), 0)) + "</strong><span>" + historico.length + " pagamento(s) registrado(s)</span></div>"
+        + "</div>"
+        + '<div class="sp-card" style="margin-top:14px"><h4>Mensalidades por loja</h4>'
+        + '<p class="sp-sub">Regra do status: <b>vencido</b> se o vencimento já passou; <b>a vencer</b> se vence em até 7 dias; '
+        + "<b>em dia</b> nos demais casos — registrar o pagamento avança o vencimento em 1 mês, então “em dia” é o período já pago. "
+        + "Toque numa loja para registrar pagamento ou editar valor/vencimento.</p>";
+      if (!spLojas.length) html += spVazio("Nenhuma loja para cobrar ainda", "Quando as lojas entrarem na rede, as mensalidades aparecem aqui com valor, vencimento e status.");
+      else html += '<div class="sp-list" style="margin-top:14px">' + ordenadas.map(l => {
+        const venc = spParseISO(l.mensalidadeVencimento);
+        return '<button type="button" class="sp-row" data-sp-loja-fin="' + spEsc(l.id) + '">'
+          + "<span><h5>" + spEsc(l.nome || "Loja parceira") + " " + spBadgeStatus(l) + "</h5>"
+          + '<span class="sp-meta">' + spEsc(l.planoNome || "Mensalidade do lojista") + "</span></span>"
+          + '<span class="sp-nums"><span>Valor<b>' + (spNum(l.mensalidadeValor) > 0 ? spBrl(l.mensalidadeValor) : "—") + "</b></span>"
+          + "<span>Vencimento<b>" + (venc ? venc.toLocaleDateString("pt-BR") : "Não definido") + "</b></span></span>"
+          + spBadgeMensalidade(l) + "</button>";
+      }).join("") + "</div>";
+      html += "</div>"
+        + '<div class="sp-card" style="margin-top:14px"><h4>Histórico de pagamentos</h4>'
+        + '<p class="sp-sub">Tudo que foi registrado nesta seção, da loja mais recente para a mais antiga.</p>'
+        + (!historico.length ? spVazio("Nenhum pagamento registrado", "Registre pela ficha da loja ou tocando numa mensalidade acima.")
+          : historico.map(p => '<div class="sp-mov"><span><b>' + spEsc(p.lojaNome) + " — " + spBrl(p.valor) + "</b><small>Pago em "
+              + spEsc(spFmtData(spParseISO(p.data) || p.data)) + " · vencimento " + spEsc(spFmtData(spParseISO(p.vencimentoAnterior)))
+              + " → " + spEsc(spFmtData(spParseISO(p.novoVencimento))) + "</small></span></div>").join(""))
+        + "</div>";
+      return html;
+    }
+
+    /* ---------- Configurações / Ajuda ---------- */
+    function spRenderConfig() {
+      const admins = ADMIN_EMAILS_SHOPPING.length
+        ? ADMIN_EMAILS_SHOPPING.map(e => "<code>" + spEsc(e) + "</code>").join(" ")
+        : '<span class="sp-badge pendente">Nenhum e-mail configurado</span>';
+      return '<div class="sp-card"><h4>Administradores da rede</h4>'
+        + '<p class="sp-sub">Somente estes e-mails entram nesta seção (constante <code>ADMIN_EMAILS_SHOPPING</code> no código do Painel Nexus, somente leitura aqui):</p>'
+        + '<p style="margin-top:10px">' + admins + "</p>"
+        + '<p class="sp-sub" style="margin-top:10px">Para trocar/adicionar: edite a constante no index do painel, suba o arquivo no repositório existente '
+        + "<code>painel-adm-oficnia</code> (sem repositório novo) e libere o mesmo e-mail como <code>isAdmin</code> nas regras do Firestore do projeto "
+        + "<code>shopping-de-pontos</code>. A conta precisa existir no Firebase Authentication desse projeto (e-mail/senha).</p></div>"
+        + '<div class="sp-grid2" style="margin-top:14px">'
+        + '<div class="sp-card"><h4>Sistemas da rede</h4><p class="sp-sub">Endereços previstos no GitHub Pages.</p>'
+        + '<div class="sp-actions"><a class="sp-btn" href="' + SHOPPING_URL + '" target="_blank" rel="noopener">Shopping do cliente ↗</a>'
+        + '<a class="sp-btn" href="' + PORTAL_URL + '" target="_blank" rel="noopener">Portal do Parceiro ↗</a></div>'
+        + '<p class="sp-sub" style="margin-top:12px">Cliente entra grátis e acumula pontos; lojista paga mensalidade (+ implantação combinada fora do sistema). '
+        + "Ponto é desconto concedido pela própria loja, não é dinheiro nem fundo.</p></div>"
+        + '<div class="sp-card"><h4>Como a cobrança da loja funciona aqui</h4>'
+        + '<p class="sp-sub" style="margin-top:8px">1. Na ficha da loja, defina <b>mensalidade</b> e <b>vencimento</b> (campos <code>mensalidadeValor</code>, '
+        + "<code>mensalidadeVencimento</code> e <code>planoNome</code> em <code>lojas/{id}</code>).<br>"
+        + "2. Quando o lojista pagar (Pix fora do sistema), toque em <b>Registrar pagamento</b>: grava em <code>lojas/{id}/pagamentosAdmin</code> "
+        + "e avança o vencimento em 1 mês.<br>"
+        + "3. Loja inadimplente: <b>Bloquear</b> na ficha — ela sai do Shopping até você liberar. Clientes e saldos não são apagados.<br>"
+        + "4. Loja nova pendente: <b>Aprovar</b> na ficha para entrar na rede.</p></div></div>"
+        + '<div class="sp-card" style="margin-top:14px"><h4>Privacidade e segurança</h4>'
+        + '<p class="sp-sub" style="margin-top:8px">Esta seção nunca lê o CPF dos clientes (coleções restritas <code>clientesPrivado</code>/<code>cpfIndex</code> ficam fora daqui) '
+        + "e não ajusta saldo manualmente. A sessão do Shopping é separada: sair da seção não desloga o Painel Nexus, e o login do painel não abre esta seção sozinho.</p></div>";
+    }
+
+    /* ---------- render geral + eventos ---------- */
+    function spRender() {
+      const box = $sp("spView");
+      if (!box || !spUser) return;
+      $sp("spErrosBox").innerHTML = spErrosCarga.length
+        ? '<div class="sp-alert erro"><b>Parte dos dados não carregou.</b><br>' + spErrosCarga.map(spEsc).join("<br>")
+          + '<br><button type="button" class="sp-link" id="spBtnRetry">Tentar de novo</button></div>'
+        : "";
+      const retry = $sp("spBtnRetry");
+      if (retry) retry.addEventListener("click", spCarregarTudo);
+      document.querySelectorAll("[data-sp-view]").forEach(b =>
+        b.classList.toggle("active", b.getAttribute("data-sp-view") === spViewAtual));
+      const pill = $sp("navCountShopping");
+      if (pill) pill.textContent = String(spLojas.length);
+      if (spCarregando && !spLojas.length && !spClientes.length) {
+        box.innerHTML = '<div class="sp-card">' + spCarregandoHtml("Carregando a rede do Shopping de Pontos…") + "</div>";
+        return;
+      }
+      box.innerHTML =
+        spViewAtual === "lojas" ? spRenderLojas() :
+        spViewAtual === "clientes" ? spRenderClientes() :
+        spViewAtual === "financeiro" ? spRenderFinanceiro() :
+        spViewAtual === "config" ? spRenderConfig() :
+        spRenderDashboard();
+      spLigarEventosView();
+    }
+    function spIrPara(view) {
+      spViewAtual = view;
+      if (view !== "lojas") spLojaAbertaId = null;
+      if (view !== "clientes") spClienteAbertoId = null;
+      spRender();
+    }
+    function spLigarEventosView() {
+      document.querySelectorAll("[data-sp-ir]").forEach(b =>
+        b.addEventListener("click", () => spIrPara(b.getAttribute("data-sp-ir"))));
+      const buscaLoja = $sp("spBuscaLoja");
+      if (buscaLoja) buscaLoja.addEventListener("input", () => {
+        spBuscaLoja = buscaLoja.value;
+        const pos = buscaLoja.selectionStart;
+        spRender();
+        const novo = $sp("spBuscaLoja");
+        if (novo) { novo.focus(); novo.setSelectionRange(pos, pos); }
+      });
+      const buscaCliente = $sp("spBuscaCliente");
+      if (buscaCliente) buscaCliente.addEventListener("input", () => {
+        spBuscaCliente = buscaCliente.value;
+        const pos = buscaCliente.selectionStart;
+        spRender();
+        const novo = $sp("spBuscaCliente");
+        if (novo) { novo.focus(); novo.setSelectionRange(pos, pos); }
+      });
+      document.querySelectorAll("[data-sp-loja]").forEach(b => b.addEventListener("click", () => {
+        spLojaAbertaId = b.getAttribute("data-sp-loja");
+        spRender(); spCarregarCatalogo(spLojaAbertaId);
+      }));
+      document.querySelectorAll("[data-sp-loja-fin]").forEach(b => b.addEventListener("click", () => {
+        spViewAtual = "lojas";
+        spLojaAbertaId = b.getAttribute("data-sp-loja-fin");
+        spRender(); spCarregarCatalogo(spLojaAbertaId);
+      }));
+      document.querySelectorAll("[data-sp-cliente]").forEach(b => b.addEventListener("click", () => {
+        spClienteAbertoId = b.getAttribute("data-sp-cliente");
+        spRender(); spCarregarExtrato(spClienteAbertoId);
+      }));
+      document.querySelectorAll("[data-sp-voltar-lojas]").forEach(b =>
+        b.addEventListener("click", () => { spLojaAbertaId = null; spRender(); }));
+      document.querySelectorAll("[data-sp-voltar-clientes]").forEach(b =>
+        b.addEventListener("click", () => { spClienteAbertoId = null; spRender(); }));
+      document.querySelectorAll("[data-sp-acao]").forEach(b =>
+        b.addEventListener("click", () => spAcaoLoja(b.getAttribute("data-sp-acao"))));
+    }
+
+    /* ---------- login admin da seção (sessão separada) ---------- */
+    function spMostrarLogin() {
+      spUser = null;
+      $sp("spLoginBox").style.display = "";
+      $sp("spAppBox").style.display = "none";
+      $sp("spSessaoBox").style.display = "none";
+      if (!ADMIN_EMAILS_SHOPPING.length) spAvisoLogin(SP_MSG_SEM_ADMIN, "aviso");
+    }
+    function spMostrarApp(user) {
+      spUser = user;
+      $sp("spLoginBox").style.display = "none";
+      $sp("spAppBox").style.display = "";
+      $sp("spSessaoBox").style.display = "";
+      $sp("spSessaoEmail").textContent = user.email || "";
+      spCarregarTudo();
+    }
+    function spIniciar() {
+      if (spIniciado) return;
+      spIniciado = true;
+      window.__spReady = true;
+      $sp("spSdkErro").style.display = "none";
+      document.querySelectorAll("[data-sp-view]").forEach(b =>
+        b.addEventListener("click", () => spIrPara(b.getAttribute("data-sp-view"))));
+      $sp("spBtnAtualizar").addEventListener("click", spCarregarTudo);
+      $sp("spBtnSairSecao").addEventListener("click", async () => {
+        await signOut(spAuth).catch(() => {});
+        spLojas = []; spClientes = []; spLojaAbertaId = null; spClienteAbertoId = null;
+        spMostrarLogin();
+        spAvisoLogin("Você saiu da seção Shopping de Pontos. O Painel Nexus continua aberto normalmente.", "ok");
+      });
+      $sp("spLoginForm").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        const email = $sp("spEmail").value.trim().toLowerCase();
+        const senha = $sp("spSenha").value;
+        const btn = $sp("spBtnEntrar");
+        btn.disabled = true; btn.textContent = "Entrando…";
+        spAvisoLogin("");
+        try {
+          const cred = await signInWithEmailAndPassword(spAuth, email, senha);
+          if (!spEhAdmin(cred.user.email)) {
+            await signOut(spAuth).catch(() => {});
+            spMostrarLogin();
+            spAvisoLogin(!ADMIN_EMAILS_SHOPPING.length ? SP_MSG_SEM_ADMIN
+              : "O e-mail " + email + " não está na lista de administradores da rede (ADMIN_EMAILS_SHOPPING). "
+                + "Se você é o administrador, coloque esse e-mail na constante no código do painel e libere o mesmo e-mail como isAdmin nas regras do Firestore do Shopping.", "erro");
+          }
+          // se é admin, o onAuthStateChanged abre a seção
+        } catch (e) {
+          spAvisoLogin(spMsgErro(e), "erro");
+        } finally {
+          btn.disabled = false; btn.textContent = "Entrar no Shopping de Pontos";
+        }
+      });
+      $sp("spBtnEsqueci").addEventListener("click", async () => {
+        const email = $sp("spEmail").value.trim().toLowerCase();
+        if (!email) { spAvisoLogin("Preencha o e-mail acima e toque em “Esqueci minha senha” de novo.", "aviso"); $sp("spEmail").focus(); return; }
+        try {
+          await sendPasswordResetEmail(spAuth, email);
+          spAvisoLogin("Enviamos o link de redefinição de senha para " + email + ". Confira a caixa de entrada e o spam.", "ok");
+        } catch (e) { spAvisoLogin(spMsgErro(e), "erro"); }
+      });
+      onAuthStateChanged(spAuth, async (user) => {
+        if (!user) { if (!spUser) spMostrarLogin(); return; }
+        if (!spEhAdmin(user.email)) {
+          await signOut(spAuth).catch(() => {});
+          spMostrarLogin();
+          spAvisoLogin(!ADMIN_EMAILS_SHOPPING.length ? SP_MSG_SEM_ADMIN
+            : "A conta " + (user.email || "") + " não é administradora da rede e foi desconectada desta seção. "
+              + "Configure ADMIN_EMAILS_SHOPPING no painel e o isAdmin nas regras do Firestore do Shopping.", "erro");
+          return;
+        }
+        if (!spUser || spUser.uid !== user.uid) spMostrarApp(user);
+      });
+      spMostrarLogin();
+    }
+    // Inicializa só quando a aba é aberta pela primeira vez (zero interferência no painel).
+    const spPainel = $sp("panel-shopping");
+    if (spPainel) {
+      if (spPainel.classList.contains("active")) spIniciar();
+      else new MutationObserver(() => {
+        if (spPainel.classList.contains("active")) spIniciar();
+      }).observe(spPainel, { attributes: true, attributeFilter: ["class"] });
+    }
+  </script>
+  <script>
+    // Se o CDN do Firebase não carregar, avisa só dentro da seção Shopping.
+    setTimeout(function () {
+      if (!window.__spReady) {
+        var el = document.getElementById("spSdkErro");
+        var painel = document.getElementById("panel-shopping");
+        if (el && painel && painel.classList.contains("active")) el.style.display = "";
+      }
+    }, 6000);
   </script>
 
 </body>

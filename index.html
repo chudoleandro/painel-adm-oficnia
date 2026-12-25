@@ -2113,6 +2113,51 @@
       #nxCircuits .nx-pulse { animation: none !important; }
       body.nx2 .nx2-bar-fill { transition: none !important; }
     }
+
+    /* ============================================================
+       MODAL EDITAR CLIENTE — rolagem + botão sempre visível
+       (25/12/2026) O modal não tinha altura máxima: em janela
+       baixa/celular o formulário passava da tela, a página atrás
+       não rolava o modal e o "Salvar Alterações" ficava abaixo
+       da dobra, inalcançável. Agora o modal cabe na tela, o
+       formulário rola por dentro e Cancelar/Salvar ficam num
+       rodapé fixo do modal. Mesmo padrão no modal de cobrança.
+       Cadastro e registrar pagamento são seções da página (rolam
+       com ela), não modais — sem o defeito.
+       ============================================================ */
+    .modal-backdrop { overscroll-behavior: contain; }
+    .modal {
+      display: flex; flex-direction: column;
+      max-height: calc(100dvh - 40px); overflow: hidden; padding: 0;
+    }
+    body.nx2 .modal { padding: 0; }
+    .modal-head { flex: 0 0 auto; padding: 24px 27px 14px; margin-bottom: 0; }
+    #editForm {
+      overflow-y: auto; min-height: 0; overscroll-behavior: contain;
+      scrollbar-gutter: stable; padding: 18px 27px 0;
+    }
+    #editForm .edit-actions {
+      position: sticky; bottom: 0; z-index: 2; flex-direction: row;
+      padding: 14px 0 20px;
+      background: linear-gradient(180deg, rgba(10,22,45,.86), rgba(7,16,34,.98));
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(94,190,255,.18);
+    }
+    .nx3-modal-box { padding-bottom: 0; overscroll-behavior: contain; }
+    .nx3-modal-actions {
+      position: sticky; bottom: 0; z-index: 2;
+      padding: 14px 0 22px;
+      background: linear-gradient(180deg, rgba(10,22,45,.86), rgba(7,16,34,.98));
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid rgba(94,190,255,.18);
+    }
+    #editForm .edit-actions .btn { flex: 1 1 0; }
+    @media (max-width: 640px) {
+      .modal-backdrop { padding: 12px; }
+      .modal { max-height: calc(100dvh - 24px); }
+      .modal-head { padding: 20px 18px 12px; }
+      #editForm { padding: 16px 18px 0; }
+    }
 </style>
 </head>
 <body>
@@ -3095,7 +3140,7 @@
           <label for="editDataVencimento">Data de Vencimento</label>
           <input type="date" id="editDataVencimento" required />
         </div>
-        <div class="field full" style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">
+        <div class="field full edit-actions" style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">
           <button type="button" class="btn btn-secondary" onclick="fecharModalEdicao()">Cancelar</button>
           <button type="submit" class="btn btn-primary" id="btnSalvarEdicao">Salvar Alterações</button>
         </div>
@@ -4167,11 +4212,22 @@
       const dtVenc = cli.dataVencimento?.toDate ? cli.dataVencimento.toDate() : new Date();
       document.getElementById("editDataVencimento").value = formatDateInput(dtVenc);
       editModalBackdrop.classList.add("open");
+      document.body.style.overflow = "hidden";
+      const formEdicao = document.getElementById("editForm");
+      if (formEdicao) formEdicao.scrollTop = 0;
     };
 
     window.fecharModalEdicao = () => {
       editModalBackdrop.classList.remove("open");
+      document.body.style.overflow = "";
     };
+
+    editModalBackdrop.addEventListener("click", (e) => {
+      if (e.target === editModalBackdrop) window.fecharModalEdicao();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && editModalBackdrop.classList.contains("open")) window.fecharModalEdicao();
+    });
 
     editForm.addEventListener("submit", async (e) => {
       e.preventDefault();

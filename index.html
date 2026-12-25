@@ -2439,13 +2439,14 @@
                     <th>Presença</th>
                     <th>Contato &amp; Endereço</th>
                     <th>Oficina / Plano</th>
+                    <th>Funcionários liberados</th>
                     <th>Vencimento</th>
                     <th>Status</th>
                     <th>Ações</th>
                   </tr>
                 </thead>
                 <tbody id="clientesTbody">
-                  <tr><td colspan="7" style="color: var(--text-soft);">Carregando clientes...</td></tr>
+                  <tr><td colspan="8" style="color: var(--text-soft);">Carregando clientes...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -2510,6 +2511,12 @@
               <div class="field">
                 <label for="valorMensal">Valor Base / Parcela (R$)</label>
                 <input type="number" id="valorMensal" step="0.01" min="0" value="99.90" required />
+              </div>
+
+              <div class="field">
+                <label for="funcionariosLiberados">Funcionários liberados</label>
+                <input type="number" id="funcionariosLiberados" step="1" min="0" value="0" required />
+                <small style="color: var(--text-soft); font-size: 0.76rem;">Quantos funcionários o cliente pode cadastrar além do dono. Ex.: 3 = dono + até 3 funcionários; o 4º não cadastra. 0 = só o dono.</small>
               </div>
 
               <div class="field">
@@ -2835,12 +2842,13 @@
                     <th>Nome da Oficina</th>
                     <th>Identificador (idOficina)</th>
                     <th>Usuários</th>
+                    <th>Funcionários liberados</th>
                     <th>Online Agora</th>
                     <th>Status</th>
                   </tr>
                 </thead>
                 <tbody id="oficinasTbody">
-                  <tr><td colspan="5" style="color: var(--text-soft);">Carregando oficinas...</td></tr>
+                  <tr><td colspan="6" style="color: var(--text-soft);">Carregando oficinas...</td></tr>
                 </tbody>
               </table>
             </div>
@@ -3079,6 +3087,11 @@
           <input type="number" id="editValorMensal" step="0.01" min="0" required />
         </div>
         <div class="field">
+          <label for="editFuncionariosLiberados">Funcionários liberados</label>
+          <input type="number" id="editFuncionariosLiberados" step="1" min="0" placeholder="Não definido" />
+          <small style="color: var(--text-soft); font-size: 0.76rem;">Funcionários que o cliente pode cadastrar além do dono. Aumente aqui quando ele contratar mais um. Vazio = não definido.</small>
+        </div>
+        <div class="field">
           <label for="editDataVencimento">Data de Vencimento</label>
           <input type="date" id="editDataVencimento" required />
         </div>
@@ -3186,6 +3199,7 @@
     let cfgPainel = { ...cfgPadrao };
     let abaAtual = "inicio";
     let cacheClientes = [];
+    let cacheOficinas = {}; // idOficina -> documento de oficinas/{idOficina} (inclui funcionariosLiberados)
     let cachePagamentos = [];
     let cacheLicencasPdv = [];
     let cacheUsuariosSucata = [];
@@ -3860,6 +3874,14 @@
       const role = document.getElementById("role").value;
       const dataAtivacaoStr = dataAtivacaoInput.value;
       const ativo = ativoCheckbox.checked;
+      const funcionariosLiberadosBruto = document.getElementById("funcionariosLiberados").value;
+      const funcionariosLiberados = normalizarFuncionariosLiberados(funcionariosLiberadosBruto);
+      if (funcionariosLiberados === null || Number(funcionariosLiberadosBruto) !== funcionariosLiberados) {
+        notificar("err", "Funcionários liberados precisa ser um número inteiro maior ou igual a 0 (0 = só o dono).");
+        btnCadastrar.disabled = false;
+        btnCadastrar.textContent = "Cadastrar Cliente e Liberar Acesso";
+        return;
+      }
 
       try {
         const cred = await createUserWithEmailAndPassword(secondaryAuth, email, senha);
@@ -3873,6 +3895,7 @@
           idOficina,
           nomeOficina,
           ativa: ativo,
+          funcionariosLiberados,
           atualizadoEm: serverTimestamp()
         }, { merge: true });
 
@@ -4139,6 +4162,8 @@
       document.getElementById("editNomeOficina").value = cli.nomeOficina || "";
       document.getElementById("editPlano").value = cli.plano || "mensal";
       document.getElementById("editValorMensal").value = String(obterValorPlano(cli));
+      const limiteAtual = funcionariosLiberadosDaOficina(cli.idOficina);
+      document.getElementById("editFuncionariosLiberados").value = limiteAtual === null ? "" : String(limiteAtual);
       const dtVenc = cli.dataVencimento?.toDate ? cli.dataVencimento.toDate() : new Date();
       document.getElementById("editDataVencimento").value = formatDateInput(dtVenc);
       editModalBackdrop.classList.add("open");
@@ -4158,6 +4183,12 @@
       const nomeOficina = document.getElementById("editNomeOficina").value.trim();
       const plano = document.getElementById("editPlano").value;
       const valorMensal = Number(document.getElementById("editValorMensal").value || 0);
+      const funcionariosLiberadosBruto = document.getElementById("editFuncionariosLiberados").value.trim();
+      const funcionariosLiberados = normalizarFuncionariosLiberados(funcionariosLiberadosBruto);
+      if (funcionariosLiberadosBruto !== "" && (funcionariosLiberados === null || Number(funcionariosLiberadosBruto) !== funcionariosLiberados)) {
+        notificar("err", "Funcionários liberados precisa ser um número inteiro maior ou igual a 0, ou vazio para não definido.");
+        return;
+      }
       const dtVenc = parseDateInput(document.getElementById("editDataVencimento").value);
       dtVenc.setHours(23, 59, 59);
 
@@ -4177,6 +4208,7 @@
         await setDoc(doc(db, "oficinas", idOficina), {
           idOficina,
           nomeOficina,
+          funcionariosLiberados,
           atualizadoEm: serverTimestamp()
         }, { merge: true });
 
@@ -4186,6 +4218,25 @@
         notificar("err", `Erro ao salvar edição: ${err.message}`);
       }
     });
+
+    // Limite de funcionários liberados (além do dono), definido no painel e
+    // salvo em oficinas/{idOficina}.funcionariosLiberados. null = não definido
+    // (cadastro antigo): a oficina não trava até o Leandro definir aqui.
+    function normalizarFuncionariosLiberados(valor) {
+      if (valor === null || valor === undefined || valor === "") return null;
+      const n = Number(valor);
+      if (!Number.isFinite(n) || n < 0) return null;
+      return Math.floor(n);
+    }
+    function funcionariosLiberadosDaOficina(idOficina) {
+      if (!idOficina) return null;
+      const docOficina = cacheOficinas[idOficina];
+      return normalizarFuncionariosLiberados(docOficina ? docOficina.funcionariosLiberados : undefined);
+    }
+    function textoFuncionariosLiberados(idOficina) {
+      const limite = funcionariosLiberadosDaOficina(idOficina);
+      return limite === null ? "— (não definido)" : `${limite} funcionário(s)`;
+    }
 
     function escapeHtml(str) {
       return String(str)
@@ -4312,7 +4363,8 @@
             nomeOficina: c.nomeOficina || c.idOficina,
             total: 0,
             ativos: 0,
-            online: 0
+            online: 0,
+            funcionariosLiberados: funcionariosLiberadosDaOficina(c.idOficina)
           };
           item.total += 1;
           if (isAtivo) item.ativos += 1;
@@ -4381,13 +4433,14 @@
 
       const oficinasArr = Array.from(oficinasMap.values());
       if (!oficinasArr.length) {
-        oficinasTbody.innerHTML = `<tr><td colspan="5" style="color: var(--text-soft);">Nenhuma oficina vinculada ainda.</td></tr>`;
+        oficinasTbody.innerHTML = `<tr><td colspan="6" style="color: var(--text-soft);">Nenhuma oficina vinculada ainda.</td></tr>`;
       } else {
         oficinasTbody.innerHTML = oficinasArr.map((of) => `
           <tr>
             <td style="font-weight: 700;">${escapeHtml(of.nomeOficina)}</td>
             <td><span class="mono-chip" onclick="copiarTexto('${escapeHtml(of.idOficina)}')">${escapeHtml(of.idOficina)}</span></td>
             <td>${of.total} usuário(s) (${of.ativos} ativo(s))</td>
+            <td>${of.funcionariosLiberados === null ? "— (não definido)" : `${of.funcionariosLiberados} funcionário(s)`}</td>
             <td>
               <span class="badge ${of.online > 0 ? "ok" : "offline"}">
                 <span class="${of.online > 0 ? "dot-live" : "dot-offline"}"></span>
@@ -4406,7 +4459,7 @@
 
     function renderClientes(lista) {
       if (!lista.length) {
-        clientesTbody.innerHTML = `<tr><td colspan="7" style="color: var(--text-soft);">Nenhum cliente encontrado.</td></tr>`;
+        clientesTbody.innerHTML = `<tr><td colspan="8" style="color: var(--text-soft);">Nenhum cliente encontrado.</td></tr>`;
         return;
       }
 
@@ -4440,6 +4493,7 @@
               <div style="font-weight: 600;">${escapeHtml(cli.nomeOficina || "-")} <span style="color:var(--text-soft);font-weight:400;">(${escapeHtml(cli.plano || "mensal")})</span></div>
               ${idOf ? `<span class="mono-chip" onclick="copiarTexto('${escapeHtml(idOf)}')">${escapeHtml(idOf)}</span>` : `<span style="color:var(--text-muted);font-size:0.76rem;">Sem idOficina</span>`}
             </td>
+            <td>${escapeHtml(textoFuncionariosLiberados(idOf))}</td>
             <td>
               <div style="font-weight: 700;">${formatDateBR(dtVenc)}</div>
               ${infoVenc.categoria !== "em_dia" ? `<span class="badge ${infoVenc.badgeClass}" style="margin-top:4px;">${escapeHtml(infoVenc.label)}</span>` : `<div style="font-size:0.75rem;color:var(--text-soft);">Dia ${cli.diaVencimento ?? "-"}</div>`}
@@ -4785,6 +4839,13 @@
     }, (err) => {
       notificar("err", `Erro ao sincronizar Firestore: ${err.message}`);
     });
+
+    onSnapshot(collection(db, "oficinas"), (snapshot) => {
+      cacheOficinas = {};
+      snapshot.docs.forEach((d) => { cacheOficinas[d.id] = { id: d.id, ...d.data() }; });
+      atualizarResumo(cacheClientes);
+      aplicarFiltros();
+    }, () => {});
 
     onSnapshot(collection(db, "pagamentos_saas"), (snapshot) => {
       cachePagamentos = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
@@ -6449,6 +6510,12 @@
         };
       }
       function alreadyRegistered() {
+        /* Só esconde o externo se existir registro REAL do Lucas/BR Sucatas.
+           Nome "lucas" sozinho NÃO conta: desde 24/12/2026 há registros de
+           teste chamados "lucas" (R$ 99,90, sem data) e eles escondiam o
+           cliente real. Casamento forte: "sucatas" no nome/sistema/empresa,
+           o e-mail do Lucas, ou SucataFlow em nome dele com valor > 0 e
+           vencimento definido. */
         var found = false;
         ["vencimentosTbody", "clientesTbody"].forEach(function (id) {
           var tbody = $(id);
@@ -6456,7 +6523,13 @@
           Array.prototype.forEach.call(tbody.rows, function (row) {
             if (found || row.id === "nx3ExtRow") return;
             var t = norm(row.textContent);
-            if (/br\s*sucatas/.test(t) || /\blucas\b/.test(t)) found = true;
+            if (/\bsucatas\b/.test(t)) { found = true; return; }
+            if (t.indexOf("lb508433@gmail.com") >= 0) { found = true; return; }
+            if (/sucataflow/.test(t) && /\blucas\b/.test(t) && /\d{2}\/\d{2}\/\d{4}/.test(t)) {
+              var vm = t.match(/r\$\s*([\d.,]+)/);
+              var valor = vm ? parseNum(vm[1]) : null;
+              if (valor !== null && valor > 0) found = true;
+            }
           });
         });
         return found;

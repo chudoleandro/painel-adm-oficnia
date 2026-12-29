@@ -373,6 +373,33 @@
     #painelBarSub { display: none; }
     #painelNexus .sidebar { height: 100dvh; }
   }
+
+  /* ---------- recolher o menu e a Visão do CEO (mostrar mais o escritório) ---------- */
+  .collapse-toggle {
+    position: fixed; z-index: 22; display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(9,12,20,.88); color: #f3d98a; border: 1px solid rgba(212,175,55,.55);
+    padding: 8px 13px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
+    min-height: 38px; backdrop-filter: blur(10px); box-shadow: 0 10px 26px rgba(0,0,0,.45);
+  }
+  .collapse-toggle:hover { background: rgba(38,31,12,.92); border-color: rgba(232,199,102,.85); }
+  .collapse-toggle .arr { color: #e8c766; font-size: 13px; line-height: 1; }
+  .collapse-toggle .pt-short { display: none; }
+  #menuToggle { left: 14px; top: calc(68px + env(safe-area-inset-top, 0px)); }
+  #panelToggle { right: 14px; top: calc(68px + env(safe-area-inset-top, 0px)); }
+  nav#menu { top: 116px; max-height: calc(100dvh - 140px); }
+  aside#panel { top: 116px; max-height: calc(100dvh - 214px); }
+  body.menu-collapsed nav#menu, body.panel-collapsed aside#panel { display: none; }
+  @media (max-width: 760px) {
+    #menuToggle { left: 8px; top: calc(64px + env(safe-area-inset-top, 0px)); }
+    #panelToggle {
+      right: auto; left: 8px; top: auto; min-height: 42px;
+      bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    }
+    .collapse-toggle .pt-full { display: none; }
+    .collapse-toggle .pt-short { display: inline; }
+    nav#menu { top: 110px; max-height: 26dvh; }
+    aside#panel { top: auto; max-height: 27dvh; }
+  }
 </style>
 <style id="painelNexusCss">
 /* CSS do painel Nexus, limitado ao contêiner do painel para não mexer no escritório. */
@@ -1874,7 +1901,7 @@ body.nx2 #painelNexus .modal{padding: 0;}
 }
 </style>
 </head>
-<body>
+<body class="menu-collapsed panel-collapsed">
 
 <canvas id="scene" aria-label="Escritório virtual Nexus em vista isométrica interativa"></canvas>
 
@@ -1931,13 +1958,16 @@ body.nx2 #painelNexus .modal{padding: 0;}
 
 <aside id="panel" aria-live="polite"></aside>
 
+<button class="collapse-toggle" id="menuToggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Mostrar o menu do CEO">☰ Menu <span class="arr" aria-hidden="true">▾</span></button>
+<button class="collapse-toggle" id="panelToggle" type="button" aria-expanded="false" aria-controls="panel" aria-label="Mostrar a Visão do CEO">👑 <span class="pt-full">Visão do CEO</span><span class="pt-short">Visão CEO</span> <span class="arr" aria-hidden="true">▴</span></button>
+
 <div id="controls">
   <button class="ctl" id="zoomOut" type="button" aria-label="Diminuir zoom">−</button>
   <button class="ctl" id="zoomIn" type="button" aria-label="Aumentar zoom">+</button>
   <button class="ctl wide" id="resetView" type="button">Visão geral</button>
 </div>
 
-<div id="hint">Toque na gerente Nexus, num computador ou num andar do menu</div>
+<div id="hint">Toque na gerente Nexus, num computador ou numa sala do escritório</div>
 <div id="tooltip"></div>
 <div id="toast" role="status"></div>
 
@@ -3680,6 +3710,42 @@ function currentWalkers(){
 }
 
 
+/* ================= recolher menu / Visão do CEO =================
+   Começa com os dois recolhidos pra mostrar mais o escritório;
+   as setinhas abrem e fecham, e tocar numa sala, pessoa ou andar
+   reabre a Visão do CEO sozinha com os detalhes. */
+var menuCollapsed = true, panelCollapsed = true;
+var uiOpen = { menu:0, panel:0 };   /* 0 = recolhido, 1 = aberto (animado no frame) */
+function updateCollapseToggles(){
+  var mt = document.getElementById("menuToggle"), pt = document.getElementById("panelToggle");
+  if (mt){
+    mt.setAttribute("aria-expanded", menuCollapsed ? "false" : "true");
+    mt.setAttribute("aria-label", menuCollapsed ? "Mostrar o menu do CEO" : "Recolher o menu do CEO");
+    mt.querySelector(".arr").textContent = menuCollapsed ? "▾" : "▴";
+  }
+  if (pt){
+    pt.setAttribute("aria-expanded", panelCollapsed ? "false" : "true");
+    pt.setAttribute("aria-label", panelCollapsed ? "Mostrar a Visão do CEO" : "Recolher a Visão do CEO");
+    /* no celular o painel abre pra cima; no computador, pra baixo */
+    var up = window.innerWidth <= 760;
+    pt.querySelector(".arr").textContent = panelCollapsed ? (up ? "▴" : "▾") : (up ? "▾" : "▴");
+  }
+}
+function setMenuCollapsed(v){
+  menuCollapsed = !!v;
+  document.body.classList.toggle("menu-collapsed", menuCollapsed);
+  updateCollapseToggles();
+}
+function setPanelCollapsed(v){
+  panelCollapsed = !!v;
+  document.body.classList.toggle("panel-collapsed", panelCollapsed);
+  updateCollapseToggles();
+}
+document.getElementById("menuToggle").onclick = function(){ setMenuCollapsed(!menuCollapsed); };
+document.getElementById("panelToggle").onclick = function(){ setPanelCollapsed(!panelCollapsed); };
+window.addEventListener("resize", updateCollapseToggles);
+updateCollapseToggles();
+
 /* ================= canvas / câmera ================= */
 var canvas = document.getElementById("scene");
 var ctx = canvas.getContext("2d");
@@ -3696,13 +3762,22 @@ function resize(){
 window.addEventListener("resize", resize); resize();
 
 function baseScale(){
-  var reserveX = VW > 760 ? 520 : 16;
-  var reserveY = VW > 760 ? 150 : 470;
+  var reserveX, reserveY;
+  if (VW > 760){
+    reserveX = 520 - 200*(1 - uiOpen.menu) - 320*(1 - uiOpen.panel);
+    reserveY = 130 + 20*Math.max(uiOpen.menu, uiOpen.panel);
+  } else {
+    reserveX = 16;
+    reserveY = 470 - 190*(1 - uiOpen.menu) - 190*(1 - uiOpen.panel);
+  }
   return Math.max(9, Math.min((VW - reserveX) / 36.5, (VH - reserveY) / 23.5));
 }
 function viewCenter(){
-  if (VW > 760) return [VW/2 - 60, VH/2 + 26];
-  return [VW/2 - 28, VH*0.46];
+  if (VW > 760){
+    var cx = VW/2 + ((14 + 214*uiOpen.menu) - (14 + 330*uiOpen.panel)) / 2;
+    return [cx, VH/2 + 10 + 16*Math.max(uiOpen.menu, uiOpen.panel)];
+  }
+  return [VW/2 - 28, VH*(0.52 - 0.10*uiOpen.panel + 0.06*uiOpen.menu)];
 }
 function proj(x, y, z){
   var s = baseScale() * cam.mul;
@@ -3728,7 +3803,9 @@ function updateMenuActive(){
       " · " + per.icon + " " + (per.plantao ? "plantão " + per.plantao.label : per.label);
   }
 }
-function focusRoom(id){
+function focusRoom(id, keepPanel){
+  if (!keepPanel) setPanelCollapsed(false);
+  if (VW <= 760) setMenuCollapsed(true);
   document.body.classList.remove("building-mode");
   view.mode = "office"; view.clientId = null;
   selectedRoom = id; selectedObj = null;
@@ -3748,12 +3825,16 @@ function focusRoom(id){
 }
 function enterFloor(clientId){
   var c = clientById(clientId); if (!c) return;
+  setPanelCollapsed(false);
+  if (VW <= 760) setMenuCollapsed(true);
   document.body.classList.remove("building-mode");
   view.mode = "floor"; view.clientId = clientId; selectedObj = null;
   cam.tMul = 1; cam.tOx = 0; cam.tOy = 0;
   updateMenuActive(); renderPanel(); hideHint();
 }
 function showBuilding(){
+  setPanelCollapsed(false);
+  if (VW <= 760) setMenuCollapsed(true);
   document.body.classList.add("building-mode");
   view.mode = "building"; view.clientId = null; selectedObj = null;
   cam.tMul = 1; cam.tOx = 0; cam.tOy = 0;
@@ -4515,21 +4596,25 @@ function drawBuildingScene(t){
                accent:"#e8c766", floorColor:"#1b2133" }]);
   var n = floors.length;
   var zoom = Math.max(0.7, Math.min(2.2, cam.mul));
-  var W0 = VW > 760 ? 520 : Math.min(VW*0.9, 430);
+  var W0 = VW > 760 ? 520 + 120*(1 - uiOpen.menu) + 240*(1 - uiOpen.panel) : Math.min(VW*0.9, 430);
   var D0 = W0*0.30, FH0 = D0*0.84, wallH0 = FH0*0.58;
   /* faixa visível da tela (entre o menu e o painel no celular) */
-  var bandTop = 86, bandBottom = VH - 26;
+  var bandTop = 112, bandBottom = VH - 26;
   if (VW <= 760){
     var menuEl = document.getElementById("menu"), panelEl = document.getElementById("panel");
-    if (menuEl) bandTop = menuEl.getBoundingClientRect().bottom + 10;
-    if (panelEl) bandBottom = panelEl.getBoundingClientRect().top - 10;
+    var openTop = !menuCollapsed && menuEl ? menuEl.getBoundingClientRect().bottom + 10 : 120 + VH*0.26;
+    var openBottom = !panelCollapsed && panelEl ? panelEl.getBoundingClientRect().top - 10 : VH*0.73 - 72;
+    bandTop = 110 + uiOpen.menu * (openTop - 110);
+    bandBottom = (VH - 62) + uiOpen.panel * (openBottom - (VH - 62));
     if (bandBottom - bandTop < 190){ bandTop = VH*0.30; bandBottom = VH*0.68; }
   }
   var total0 = D0 + (n-1)*FH0 + wallH0 + 64;
   var fit = Math.min(1, (bandBottom - bandTop) / total0);
   var W = W0*fit*zoom, D = D0*fit*zoom, FH = FH0*fit*zoom, wallH = wallH0*fit*zoom;
   var slab = Math.max(6, FH*0.1);
-  var cx = (VW > 760 ? VW/2 - 170 : VW/2) + cam.ox;
+  var cx = (VW > 760
+    ? VW/2 + ((14 + 214*uiOpen.menu) - (14 + 330*uiOpen.panel)) / 2 - 112*Math.min(uiOpen.menu, uiOpen.panel)
+    : VW/2) + cam.ox;
   var contentH = D + (n-1)*FH + wallH + 64;
   var topContent = bandTop + Math.max(0, (bandBottom - bandTop - contentH)/2) + cam.oy;
   var baseY = topContent + 52 + wallH + D/2 + (n-1)*FH;
@@ -4834,6 +4919,9 @@ function drawRoomLabels(){
 var lastT = 0;
 function frame(t){
   var dt = Math.min(50, t - lastT || 16); lastT = t;
+  var uiK = reduceMotion ? 1 : 0.14;
+  uiOpen.menu += ((menuCollapsed ? 0 : 1) - uiOpen.menu) * uiK;
+  uiOpen.panel += ((panelCollapsed ? 0 : 1) - uiOpen.panel) * uiK;
   cam.mul += (cam.tMul - cam.mul) * 0.07;
   cam.ox += (cam.tOx - cam.ox) * 0.07;
   cam.oy += (cam.tOy - cam.oy) * 0.07;
@@ -4959,7 +5047,7 @@ canvas.addEventListener("pointerup", function(e){
     for (var bi=buildingHits.length-1; bi>=0; bi--){
       if (pointInPoly(p[0], p[1], buildingHits[bi].pts)){
         if (buildingHits[bi].kind === "floor") enterFloor(buildingHits[bi].clientId);
-        else focusRoom("geral");
+        else focusRoom("geral", true);
         return;
       }
     }
@@ -5026,6 +5114,7 @@ function pickRoom(px, py){
   return null;
 }
 function selectObject(o){
+  setPanelCollapsed(false);
   selectedObj = o;
   if (PENDING.indexOf(o) >= 0){
     selectedRoom = "espera"; updateMenuActive();
@@ -5158,6 +5247,7 @@ window.confirmarNoEscritorio = function(msg){
 };
 var painelCamadasLigadas = false;
 function openPainel(tab, scrollId){
+  if (VW <= 760) setMenuCollapsed(true);
   var layer = document.getElementById("painelLayer");
   if (!layer) return;
   layer.classList.add("open");
@@ -5733,7 +5823,7 @@ document.getElementById("menuTelao").onclick = function(){ openModal("modalClien
 document.getElementById("menuMelhorias").onclick = function(){ openModal("modalMelhorias"); };
 document.getElementById("zoomIn").onclick = function(){ cam.tMul = Math.min(3.2, cam.tMul*1.25); };
 document.getElementById("zoomOut").onclick = function(){ cam.tMul = Math.max(0.7, cam.tMul*0.8); };
-document.getElementById("resetView").onclick = function(){ focusRoom("geral"); };
+document.getElementById("resetView").onclick = function(){ focusRoom("geral", true); };
 
 /* ================= modais ================= */
 function openModal(id){

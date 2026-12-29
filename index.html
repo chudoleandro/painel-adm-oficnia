@@ -14,7 +14,7 @@
    escritório/painel e recarrega UMA vez (com trava na sessão, sem loop),
    pra garantir que o index novo é o que está rodando. A versão aparece
    na tela de login e no diagnóstico do pátio do Henrique. */
-window.__NEXUS_INDEX_VERSAO = "patio-direto v3 · 29/12/2026 19:36";
+window.__NEXUS_INDEX_VERSAO = "patio-animado v4 · 29/12/2026 20:22";
 window.__nexusCacheInfo = "conferindo service worker/cache…";
 (function(){
   var versao = window.__NEXUS_INDEX_VERSAO;
@@ -2294,7 +2294,7 @@ body.nx2 #painelNexus .modal{padding: 0;}
     <div class="mark" aria-hidden="true">N</div>
     <span class="ceo-pill">👑 Acesso do CEO</span>
     <h2 id="ceoLoginTitle">Entrada do CEO</h2>
-    <p class="ceo-sub">O escritório e o painel só abrem com o seu login, leandro. Entrando como <b>CEO</b>, o pátio real do Henrique também é liberado no andar dele.</p>
+    <p class="ceo-sub">O escritório e o painel só abrem com o seu login, leandro. Entrando como <b>CEO</b>, o andar do Henrique aparece animado, com os carros fictícios no pátio dele.</p>
     <form id="ceoLoginForm" novalidate>
       <label class="ceo-field" for="ceoEmail">E-mail
         <input id="ceoEmail" name="email" type="email" value="nexusautomacoesapp@gmail.com"
@@ -2313,7 +2313,7 @@ body.nx2 #painelNexus .modal{padding: 0;}
     </form>
     <p class="ceo-status" id="ceoLoginStatus">Conferindo se você já está logado neste aparelho…</p>
     <p class="ceo-note">Você entra uma vez e fica logado neste aparelho até tocar em <b>Sair</b>. A conta precisa já existir no Firebase Authentication — esta tela não cria usuário novo.</p>
-    <p class="ceo-note">Versão do index: <b id="ceoVersaoValor">patio-direto v3 · 29/12/2026 19:36</b> · pátio do Henrique lido direto de <b>oficinas/henrique_auto_me_dk15v/patio</b></p>
+    <p class="ceo-note">Versão do index: <b id="ceoVersaoValor">patio-animado v4 · 29/12/2026 20:22</b> · andar do Henrique animado com carros fictícios (demonstração)</p>
   </div>
 </div>
 
@@ -3922,13 +3922,17 @@ function areaInfo(c){
   if (kind === "oficina") return { kind:kind, icon:"🔧", label:"Oficina e pátio",
     sign:"OFICINA · ELEVADORES E PÁTIO", place:"na oficina",
     desc: c.id === "henrique"
-      ? "A oficina do Henrique com o pátio REAL ligado no Firebase (" + PATIO_CAMINHO + "): " +
-        patioResumoTexto() + ". Entrou carro no sistema, aparece aqui; deu baixa, some daqui. " +
-        "Toque num carro pra ver modelo, placa, cliente e serviço."
+      ? (patioDemoAtivo()
+        ? "A oficina do Henrique cheia de vida: " + patioResumoTexto() + ". " +
+          "São carros de demonstração pra animar o andar — elevador subindo e descendo, capô aberto com mecânico e carro pronto piscando o alerta. " +
+          "Toque num carro pra ver o serviço fictício dele. Se o pátio real entregar carros do Firebase, eles tomam o lugar dos fictícios na hora."
+        : "A oficina do Henrique com o pátio REAL ligado no Firebase (" + PATIO_CAMINHO + "): " +
+          patioResumoTexto() + ". Entrou carro no sistema, aparece aqui; deu baixa, some daqui. " +
+          "Toque num carro pra ver modelo, placa, cliente e serviço.")
       : "A oficina do " + c.name + " montada no andar dele: dois elevadores com carro levantado, " +
         "pátio com carros aguardando, bancada de ferramentas, peças e recepção com o sistema. " +
         "Toque num carro, num elevador ou na recepção pra ver cada detalhe.",
-    hint: c.id === "henrique" ? "carros reais do pátio, ao vivo" : "carros no pátio e nos elevadores" };
+    hint: c.id === "henrique" ? (patioDemoAtivo() ? "carros fictícios animando o pátio" : "carros reais do pátio, ao vivo") : "carros no pátio e nos elevadores" };
   if (kind === "sucata") return { kind:kind, icon:"♻️", label:"Pátio de sucata",
     sign:"SUCATAS · BALANÇA E PÁTIO", place:"no pátio",
     desc:"O pátio de sucata do " + c.name + " montado no andar dele: pilhas separadas por material " +
@@ -3944,12 +3948,15 @@ function areaInfo(c){
 function floorTelaoObj(c, th){
   var lines = [["Cliente",c.name + " — " + c.store,""],["Sistema",c.system,""],["Mensalidade",c.value,"gold"],["Vence",dueStr(c),""],["Status",c.status || "Em dia","green"]];
   if (c.id === "henrique")
-    lines.push(["🚗 Carros na oficina (real)", patioResumoTexto(), PATIO_HENRIQUE.estado === "ok" ? "green" : "gold"]);
+    lines.push([patioDemoAtivo() ? "🚗 Carros no andar (fictícios)" : "🚗 Carros na oficina (real)",
+      patioResumoTexto(), "green"]);
   return { type:"telao", x:12, y:0.4, theme:th, title:"Monitoramento do andar " + ("0"+c.floor).slice(-2),
     desc:"Você monitorando o andar do " + c.name + " em tempo real: sistema, vencimento e movimento da área dele." +
-      (c.id === "henrique" ? " O contador de carros vem ao vivo de " + PATIO_CAMINHO + "." : ""),
+      (c.id === "henrique" ? (patioDemoAtivo()
+        ? " Os carros do andar são fictícios, só pra animar a oficina do Henrique."
+        : " O contador de carros vem ao vivo de " + PATIO_CAMINHO + ".") : ""),
     screenTitle:"Monitoramento — andar " + ("0"+c.floor).slice(-2),
-    chip: c.id === "henrique" ? "Pátio ao vivo · Firebase" : "Monitorando ao vivo",
+    chip: c.id === "henrique" ? (patioDemoAtivo() ? "Pátio animado · demonstração" : "Pátio ao vivo · Firebase") : "Monitorando ao vivo",
     screenLines:lines };
 }
 function floorDeskObj(c, th, title, desc){
@@ -3973,8 +3980,11 @@ function floorCounterObj(c, th, label, title, desc){
    fica no script do login de CEO (mesmo app Firebase do login) e chama
    window.__patioHenriqueAtualizou a cada mudança. Sem leitura ou com a
    lista vazia, o andar mostra o diagnóstico (versão do index, caminho,
-   contagem, IDs recebidos, origem cache/servidor e o erro exato) —
-   nenhum carro fictício no lugar dos reais. */
+   contagem, IDs recebidos, origem cache/servidor e o erro exato).
+   A pedido do Leandro (29/12), enquanto o pátio real não entrega carro
+   nenhum, o andar fica animado com carros FICTÍCIOS de demonstração,
+   rotulados como fictícios em todo lugar — nunca como se fossem reais.
+   Chegou carro real do Firebase, ele toma o lugar dos fictícios. */
 var PATIO_CAMINHO = "oficinas/henrique_auto_me_dk15v/patio";
 var PATIO_HENRIQUE = { estado:"conectando", carros:[], erro:"", erroCodigo:"",
   atualizadoEm:null, _avisou:false,
@@ -3983,6 +3993,46 @@ var PATIO_HENRIQUE = { estado:"conectando", carros:[], erro:"", erroCodigo:"",
   ultimaTentativa:null, versao:(window.__NEXUS_INDEX_VERSAO || ""),
   origem:"", fonte:"", idsRecebidos:[], servidorDocs:null, servidorErro:"",
   probeTexto:"", cacheInfo:"", appInfo:"" };
+/* frota fictícia que anima o andar do Henrique (demonstração, a pedido
+   do Leandro): 2 nos elevadores, 4 no pátio e 1 pronto pra retirada */
+var PATIO_DEMO = [
+  { id:"demo-1", ficticio:true, modelo:"Sedã vermelho", placa:"DEMO", cliente:"Cliente fictício",
+    servicos:["Troca de óleo e filtro"], mecanico:"Mecânico (demonstração)",
+    situacao:"elevador", cor:"#c0392b", tipo:"sedan", statusBruto:"demonstração" },
+  { id:"demo-2", ficticio:true, modelo:"Hatch prata", placa:"DEMO", cliente:"Cliente fictício",
+    servicos:["Revisão de freios"], mecanico:"Mecânico (demonstração)",
+    situacao:"elevador", cor:"#b8c4d4", tipo:"hatch", statusBruto:"demonstração" },
+  { id:"demo-3", ficticio:true, modelo:"Sedã azul", placa:"DEMO", cliente:"Cliente fictício",
+    servicos:["Conferindo o motor"], mecanico:"Mecânico (demonstração)",
+    situacao:"patio", cor:"#2563eb", tipo:"sedan", statusBruto:"demonstração", hood:true, mechanic:true },
+  { id:"demo-4", ficticio:true, modelo:"SUV branco", placa:"DEMO", cliente:"Cliente fictício",
+    servicos:["Aguardando vaga no elevador"], mecanico:"",
+    situacao:"patio", cor:"#e5e7eb", tipo:"suv", statusBruto:"demonstração" },
+  { id:"demo-5", ficticio:true, modelo:"Caminhonete verde", placa:"DEMO", cliente:"Cliente fictício",
+    servicos:["Troca de correia"], mecanico:"",
+    situacao:"patio", cor:"#14532d", tipo:"pickup", statusBruto:"demonstração" },
+  { id:"demo-6", ficticio:true, modelo:"Hatch amarelo", placa:"DEMO", cliente:"Cliente fictício",
+    servicos:["Alinhamento e balanceamento"], mecanico:"",
+    situacao:"patio", cor:"#eab308", tipo:"hatch", statusBruto:"demonstração" },
+  { id:"demo-7", ficticio:true, modelo:"Sedã grafite", placa:"DEMO", cliente:"Cliente fictício",
+    servicos:["Serviço concluído"], mecanico:"",
+    situacao:"pronto", cor:"#374151", tipo:"sedan", statusBruto:"demonstração" }
+];
+function patioDemoAtivo(){
+  return !(PATIO_HENRIQUE.estado === "ok" && PATIO_HENRIQUE.carros.length > 0);
+}
+function patioCarrosExibidos(){
+  return patioDemoAtivo() ? PATIO_DEMO : PATIO_HENRIQUE.carros;
+}
+function patioEstadoRealTexto(){
+  if (PATIO_HENRIQUE.estado === "ok")
+    return "a leitura real de " + PATIO_CAMINHO + " entregou " +
+      PATIO_HENRIQUE.docsRecebidos + " documento(s)";
+  if (PATIO_HENRIQUE.estado === "conectando")
+    return "a leitura real de " + PATIO_CAMINHO + " ainda está ligando";
+  return "a leitura real de " + PATIO_CAMINHO + " está sem resposta agora" +
+    (PATIO_HENRIQUE.erroCodigo ? " (" + PATIO_HENRIQUE.erroCodigo + ")" : "");
+}
 function patioIdsTexto(){
   var ids = PATIO_HENRIQUE.idsRecebidos || [];
   if (PATIO_HENRIQUE.estado !== "ok") return "nenhum ainda";
@@ -4003,7 +4053,9 @@ function patioDiagLinhas(){
     ["Documentos recebidos", p.docsRecebidos == null ? "nenhum ainda" : String(p.docsRecebidos),
       p.estado === "ok" ? "green" : "gold"],
     ["IDs recebidos (cada um é um carro)", patioIdsTexto(), ""],
-    ["Carros desenhados", p.estado === "ok" ? String(p.carros.length) : "0 (sem leitura ainda)", ""],
+    ["Carros no andar", patioDemoAtivo()
+      ? PATIO_DEMO.length + " fictícios (demonstração, animando o andar)"
+      : p.carros.length + " reais do Firebase", patioDemoAtivo() ? "gold" : "green"],
     ["Origem da leitura", p.origem || "aguardando a primeira leitura…", ""]
   ];
   if (p.fonte && p.fonte !== "listener ao vivo")
@@ -4139,11 +4191,17 @@ function patioNormalizar(d, indice){
   };
 }
 function patioResumo(){
-  var r = { total:PATIO_HENRIQUE.carros.length, elevador:0, patio:0, pronto:0 };
-  PATIO_HENRIQUE.carros.forEach(function(c){ r[c.situacao]++; });
+  var exibidos = patioCarrosExibidos();
+  var r = { total:exibidos.length, elevador:0, patio:0, pronto:0 };
+  exibidos.forEach(function(c){ r[c.situacao]++; });
   return r;
 }
 function patioResumoTexto(){
+  if (patioDemoAtivo()){
+    var rd = patioResumo();
+    return rd.total + " carros fictícios animando a oficina · " + rd.elevador +
+      " nos elevadores · " + rd.patio + " no pátio · " + rd.pronto + " pronto pra retirada";
+  }
   if (PATIO_HENRIQUE.estado === "conectando") return "Lendo o pátio do Henrique no Firebase (" + PATIO_CAMINHO + ")…";
   if (PATIO_HENRIQUE.estado === "sem-permissao") return "Sem leitura no Firebase — liberar " + PATIO_CAMINHO;
   if (PATIO_HENRIQUE.estado === "sem-conexao") return "Sem conexão com o Firebase agora";
@@ -4157,6 +4215,7 @@ function patioResumoTexto(){
   return partes.join(" · ");
 }
 function patioCurto(){
+  if (patioDemoAtivo()) return PATIO_DEMO.length + " carros fictícios no pátio";
   if (PATIO_HENRIQUE.estado === "ok"){
     var n = PATIO_HENRIQUE.carros.length;
     return n === 0 ? "pátio vazio agora" : n + (n === 1 ? " carro" : " carros") + " no pátio agora";
@@ -4175,14 +4234,18 @@ function patioCarObject(carro, spot, th, vagaLabel){
   var titulo = nome + (carro.placa ? " · " + carro.placa : "") +
     (carro.situacao === "elevador" ? " — no elevador"
      : carro.situacao === "pronto" ? " — pronto pra retirada" : " — no pátio");
-  var desc = "Carro real do pátio do Henrique, lido ao vivo do Firebase (" + PATIO_CAMINHO + "). " +
+  var desc = (carro.ficticio
+    ? "Carro fictício, só pra dar animação no andar do Henrique — não é um carro real da oficina. "
+    : "Carro real do pátio do Henrique, lido ao vivo do Firebase (" + PATIO_CAMINHO + "). ") +
     patioSituacaoLabel(carro.situacao, carro) + (vagaLabel ? " · " + vagaLabel : "") + "." +
     (carro.cliente ? " Cliente: " + carro.cliente + "." : "") +
     (carro.servicos.length ? " Serviço: " + carro.servicos.join(", ") + "." : "") +
     (carro.entrada ? " Entrou em " + carro.entrada + "." : "") +
-    " Saiu do sistema, sai do andar na hora.";
+    (carro.ficticio ? " Se um carro real chegar do Firebase, ele toma o lugar deste."
+                    : " Saiu do sistema, sai do andar na hora.");
   var lines = [["Situação", patioSituacaoLabel(carro.situacao, carro), carro.situacao === "pronto" ? "green" : "gold"],
-    ["Documento no pátio", String(carro.id) + " · " + PATIO_CAMINHO, ""]];
+    carro.ficticio ? ["Origem", "Carro fictício · demonstração pra animar o andar", "gold"]
+                   : ["Documento no pátio", String(carro.id) + " · " + PATIO_CAMINHO, ""]];
   if (carro.cliente) lines.push(["Cliente", carro.cliente, ""]);
   if (carro.placa) lines.push(["Placa", carro.placa, ""]);
   if (carro.modelo) lines.push(["Veículo", carro.modelo + (carro.ano ? " · " + carro.ano : ""), ""]);
@@ -4194,8 +4257,10 @@ function patioCarObject(carro, spot, th, vagaLabel){
   return { type: spot.lift ? "liftcar" : "car", x:spot.x, y:spot.y, w:spot.w, d:spot.d,
     theme:th, color:carro.cor, model:carro.tipo, label:vagaLabel || "",
     patioId:carro.id, placaTag:carro.placa, pronto:carro.situacao === "pronto",
-    title:titulo, desc:desc,
-    screenTitle:"Pátio real — Henrique", chip:patioSituacaoLabel(carro.situacao, carro),
+    hood:!!carro.hood, mechanic:!!carro.mechanic, demoAnim:!!carro.ficticio,
+    title:(carro.ficticio ? "🚗 " + titulo + " (fictício)" : titulo), desc:desc,
+    screenTitle:carro.ficticio ? "Pátio animado — Henrique (demonstração)" : "Pátio real — Henrique",
+    chip:carro.ficticio ? "Carro fictício · animação do andar" : patioSituacaoLabel(carro.situacao, carro),
     screenLines:lines };
 }
 function patioAvisoObject(th){
@@ -4204,7 +4269,15 @@ function patioAvisoObject(th){
   var estado = PATIO_HENRIQUE.estado;
   var n = PATIO_HENRIQUE.carros.length;
   var titulo, desc;
-  if (estado === "ok" && n > 0){
+  if (patioDemoAtivo()){
+    titulo = "🚗 Pátio animado — " + PATIO_DEMO.length + " carros fictícios (demonstração)";
+    desc = "A seu pedido, leandro: o andar do Henrique está animado com " + PATIO_DEMO.length +
+      " carros fictícios — 2 nos elevadores subindo e descendo, 4 no pátio (um de capô aberto com o mecânico) " +
+      "e 1 pronto piscando o alerta. Eles são só demonstração, não são carros reais da oficina: " +
+      patioEstadoRealTexto() + ". A leitura continua ligada em " + PATIO_CAMINHO +
+      " — chegou carro real do Firebase, ele toma o lugar dos fictícios na hora. " +
+      "O diagnóstico completo da leitura real está nas linhas abaixo.";
+  } else if (estado === "ok" && n > 0){
     titulo = "🚗 Pátio ao vivo — " + n + (n === 1 ? " carro" : " carros") + " (diagnóstico da leitura)";
     desc = "Leitura direta de " + PATIO_CAMINHO + " no projeto " + PATIO_HENRIQUE.projeto +
       ", logado como " + (PATIO_HENRIQUE.email || "CEO") + " (index " +
@@ -4229,7 +4302,7 @@ function patioAvisoObject(th){
     desc = "Ouvindo direto " + PATIO_CAMINHO + " no projeto " + PATIO_HENRIQUE.projeto +
       (PATIO_HENRIQUE.email ? ", logado como " + PATIO_HENRIQUE.email : "") +
       " (index " + (PATIO_HENRIQUE.versao || window.__NEXUS_INDEX_VERSAO || "—") +
-      "). Tudo que estiver dentro de patio é carro — enquanto a leitura não volta, nenhum carro fictício ocupa o pátio.";
+      "). Tudo que estiver dentro de patio é carro.";
   } else if (estado === "sem-permissao"){
     titulo = "⚠ Pátio sem leitura — o Firestore negou";
     desc = "Logado como " + (PATIO_HENRIQUE.email || "CEO") + ", o Firestore do projeto " +
@@ -4242,15 +4315,16 @@ function patioAvisoObject(th){
     titulo = "⚠ Não consegui ler o pátio agora";
     desc = "A leitura direta de " + PATIO_CAMINHO + " falhou" +
       (PATIO_HENRIQUE.erro ? " — erro exato: " + (PATIO_HENRIQUE.erroCodigo ? PATIO_HENRIQUE.erroCodigo + " — " : "") + PATIO_HENRIQUE.erro : "") +
-      ". O resto do escritório segue normal e nenhum carro fictício ocupa o pátio. " +
+      ". O resto do escritório segue normal. " +
       "Confere a internet e toca em “Ler o pátio de novo agora” no painel deste andar.";
   }
-  var comCarros = estado === "ok" && n > 0;
+  var comCarros = patioCarrosExibidos().length > 0;
   return { type:"patioaviso",
     x: 9.9, y: comCarros ? 7.45 : 9.7, w:5.3, d: comCarros ? 1.2 : 2.4, theme:th,
     title:titulo, desc:desc,
     screenTitle:"Diagnóstico do pátio — Henrique",
-    chip: estado === "ok" ? (n ? n + (n === 1 ? " carro" : " carros") + " · ao vivo" : "Pátio vazio · ao vivo")
+    chip: patioDemoAtivo() ? PATIO_DEMO.length + " carros fictícios · demonstração"
+      : estado === "ok" ? (n ? n + (n === 1 ? " carro" : " carros") + " · ao vivo" : "Pátio vazio · ao vivo")
       : estado === "conectando" ? "Lendo o pátio…" : "⚠ Sem leitura",
     screenLines: patioDiagLinhas() };
 }
@@ -4264,7 +4338,7 @@ function patioObjectsHenrique(c, th){
     { x:2.7, y:12.75, w:5.3, d:2.4 }, { x:9.9, y:12.75, w:5.3, d:2.4 }, { x:17.1, y:12.75, w:5.3, d:2.4 }
   ];
   var objs = [];
-  var carros = PATIO_HENRIQUE.estado === "ok" ? PATIO_HENRIQUE.carros.slice() : [];
+  var carros = patioCarrosExibidos().slice();
   var elev = carros.filter(function(x){ return x.situacao === "elevador"; });
   var prontos = carros.filter(function(x){ return x.situacao === "pronto"; });
   var fila = carros.filter(function(x){ return x.situacao === "patio"; });
@@ -4274,7 +4348,7 @@ function patioObjectsHenrique(c, th){
       title:spot.label + " — livre",
       desc: PATIO_HENRIQUE.estado === "ok"
         ? "Elevador livre agora: nenhum carro em serviço nele no pátio real do Henrique. Carro que entrar em serviço no sistema sobe pra cá."
-        : "Elevador aguardando a leitura do pátio real (" + PATIO_CAMINHO + "). Sem leitura, nenhum carro fictício sobe no elevador." });
+        : "Elevador livre agora na oficina do Henrique." });
   });
   fila = elev.slice(2).concat(fila);
   var vagasLivres = patioSpots.slice();
@@ -7254,6 +7328,17 @@ function drawNicheObject(o, t){
     var ctr = drawCarIso(o.x, o.y, o.w, o.d, o.color, o.model, 0, { hood:o.hood });
     if (o.mechanic)
       drawHuman(o.x+o.w+0.5, o.y+o.d-0.5, t, "#166534", null, false, { still:true, hairStyle:"short" });
+    if (o.demoAnim && o.pronto && (reduceMotion || Math.sin(t*0.008) > 0)){
+      /* alerta piscando no carro pronto pra retirada */
+      [[o.x+o.w-0.15, o.y+0.35],[o.x+o.w-0.15, o.y+o.d-0.35],
+       [o.x+0.15, o.y+0.35],[o.x+0.15, o.y+o.d-0.35]].forEach(function(lz){
+        var lp2 = proj(lz[0], lz[1], 0.72);
+        var lg2 = ctx.createRadialGradient(lp2[0], lp2[1], 1, lp2[0], lp2[1], u*0.42);
+        lg2.addColorStop(0,"rgba(251,191,36,.95)"); lg2.addColorStop(1,"rgba(251,191,36,0)");
+        ctx.fillStyle = lg2;
+        ctx.beginPath(); ctx.arc(lp2[0], lp2[1], u*0.42, 0, Math.PI*2); ctx.fill();
+      });
+    }
     drawCarTag(o, ctr);
     o._sx = ctr[0]; o._sy = ctr[1];
   }
@@ -7282,9 +7367,12 @@ function drawNicheObject(o, t){
     var bp = proj(cxA, cyA, 1.55);
     var estadoA = PATIO_HENRIQUE.estado;
     var nA = PATIO_HENRIQUE.carros.length;
-    var linha1 = estadoA === "ok" ? (nA ? "🚗 " + nA + (nA === 1 ? " CARRO" : " CARROS") + " · AO VIVO" : "PÁTIO VAZIO · 0 DOCS")
+    var demoA = patioDemoAtivo();
+    var linha1 = demoA ? "🚗 " + PATIO_DEMO.length + " CARROS FICTÍCIOS · ANIMAÇÃO"
+      : estadoA === "ok" ? (nA ? "🚗 " + nA + (nA === 1 ? " CARRO" : " CARROS") + " · AO VIVO" : "PÁTIO VAZIO · 0 DOCS")
       : estadoA === "conectando" ? "CONECTANDO…" : "⚠ PÁTIO SEM LEITURA";
-    var linha2 = estadoA === "ok" ? ("docs recebidos: " + PATIO_HENRIQUE.docsRecebidos + " · toque p/ diagnóstico")
+    var linha2 = demoA ? "demonstração pra animar o andar · toque p/ detalhes"
+      : estadoA === "ok" ? ("docs recebidos: " + PATIO_HENRIQUE.docsRecebidos + " · toque p/ diagnóstico")
       : estadoA === "conectando" ? "ligando no Firebase · " + PATIO_CAMINHO.split("/").pop()
       : ((PATIO_HENRIQUE.erroCodigo || "erro") + " · toque p/ diagnóstico");
     ctx.font = "800 " + Math.max(10, u*0.36) + "px Manrope, sans-serif";
@@ -7292,10 +7380,10 @@ function drawNicheObject(o, t){
     var bh = Math.max(34, u*1.05);
     roundRect(bp[0]-bw/2, bp[1]-bh/2, bw, bh, u*0.14);
     ctx.fillStyle = "rgba(10,16,28,.94)"; ctx.fill();
-    ctx.strokeStyle = estadoA === "ok" ? "rgba(52,211,153,.9)" : "rgba(245,181,68,.95)";
+    ctx.strokeStyle = (demoA || estadoA === "ok") ? "rgba(52,211,153,.9)" : "rgba(245,181,68,.95)";
     ctx.lineWidth = 1.6; ctx.stroke();
     ctx.textAlign = "center";
-    ctx.fillStyle = estadoA === "ok" ? "#a7f0d2" : "#f5b544";
+    ctx.fillStyle = (demoA || estadoA === "ok") ? "#a7f0d2" : "#f5b544";
     ctx.fillText(linha1, bp[0], bp[1]-u*0.08);
     ctx.font = "700 " + Math.max(8.5, u*0.27) + "px Manrope, sans-serif";
     ctx.fillStyle = "#c7d2e4";
@@ -7306,12 +7394,14 @@ function drawNicheObject(o, t){
     /* elevador de dois postes com braços segurando o carro */
     var postX = o.x + o.w/2;
     softShadowAt(o.x+o.w/2, o.y+o.d/2, o.w*0.62, o.d*0.85, 0.42);
+    /* carro fictício no elevador: sobe e desce devagar, animando o andar */
+    var liftZ = 0.88 + (o.demoAnim && !reduceMotion ? Math.sin(t*0.0011 + o.x*1.7)*0.17 : 0);
     isoBoxZ(postX-0.2, o.y-0.55, 0.4, 0.4, 0, 2.1, "#1d4ed8", "#2563eb");
-    var ctr2 = drawCarIso(o.x, o.y, o.w, o.d, o.color, o.model, 0.88, {});
+    var ctr2 = drawCarIso(o.x, o.y, o.w, o.d, o.color, o.model, liftZ, {});
     isoBoxZ(postX-0.2, o.y+o.d+0.15, 0.4, 0.4, 0, 2.1, "#1d4ed8", "#2563eb");
     [[o.y-0.35, o.y+0.45],[o.y+o.d+0.35, o.y+o.d-0.45]].forEach(function(side){
       [postX-1.05, postX+1.05].forEach(function(armX){
-        linePts([proj(postX, side[0], 0.94), proj(armX, side[1], 0.97)],
+        linePts([proj(postX, side[0], liftZ+0.06), proj(armX, side[1], liftZ+0.09)],
                 "#f5b544", Math.max(3, u*0.085));
       });
     });
@@ -7863,7 +7953,8 @@ function drawFloorScene(c, t){
   ctx.fillText("ANDAR " + ("0"+c.floor).slice(-2) + " · " + c.store.toUpperCase(), tp[0], tp[1]);
   var sp = proj(12.2, 0, 0.82);
   ctx.font = "700 " + Math.max(10, unit()*0.36) + "px Manrope, sans-serif";
-  ctx.fillStyle = c.id === "henrique" && PATIO_HENRIQUE.estado !== "ok" && PATIO_HENRIQUE.estado !== "conectando"
+  ctx.fillStyle = c.id === "henrique" && !patioDemoAtivo() &&
+      PATIO_HENRIQUE.estado !== "ok" && PATIO_HENRIQUE.estado !== "conectando"
     ? "#f5b544" : "#a7f0d2";
   ctx.fillText(c.id === "henrique"
     ? "● " + patioResumoTexto()
@@ -8663,27 +8754,27 @@ function drawBuildingScene(t){
          pátio com carros aguardando e recepção com o sistema */
       shelfUnit(topY, 0.04, 0.06, 0.34, th);
       if (f.client.id === "henrique"){
-        /* mini carros = carros reais do pátio (Firebase), na quantidade real */
+        /* mini carros do andar: reais do Firebase quando chegam; enquanto
+           não chegam, a frota fictícia anima o andar (demonstração) */
         var miniSpots = [[0.17,0.47,0.27,true],[0.5,0.4,0.26,true],
                          [0.14,0.8,0.27,false],[0.52,0.84,0.28,false],
                          [0.84,0.82,0.24,false],[0.33,0.63,0.24,false]];
-        if (PATIO_HENRIQUE.estado === "ok"){
-          var miniElev = PATIO_HENRIQUE.carros.filter(function(x){ return x.situacao === "elevador"; });
-          var miniResto = PATIO_HENRIQUE.carros.filter(function(x){ return x.situacao !== "elevador"; });
-          var miniFila = miniElev.slice(0,2).concat(miniResto);
-          miniFila.slice(0, miniSpots.length).forEach(function(carro, mi){
-            var ms = miniSpots[mi];
-            miniCar(topY, ms[0], ms[1], ms[2], carro.cor, carro.tipo, ms[3] && carro.situacao === "elevador");
-          });
-          miniTag(topY, 0.5, 0.97,
-            PATIO_HENRIQUE.carros.length === 0 ? "PÁTIO VAZIO · AO VIVO"
-              : "🚗 " + PATIO_HENRIQUE.carros.length + (PATIO_HENRIQUE.carros.length === 1 ? " CARRO" : " CARROS") + " · PÁTIO REAL",
-            "rgba(52,211,153,.95)");
-        } else {
-          miniTag(topY, 0.5, 0.97,
-            PATIO_HENRIQUE.estado === "conectando" ? "CONECTANDO NO PÁTIO…" : "⚠ PÁTIO SEM LEITURA",
-            "rgba(245,181,68,.95)");
-        }
+        var miniExibidos = patioCarrosExibidos();
+        var miniElev = miniExibidos.filter(function(x){ return x.situacao === "elevador"; });
+        var miniResto = miniExibidos.filter(function(x){ return x.situacao !== "elevador"; });
+        var miniFila = miniElev.slice(0,2).concat(miniResto);
+        miniFila.slice(0, miniSpots.length).forEach(function(carro, mi){
+          var ms = miniSpots[mi];
+          var sobeDesce = carro.ficticio && ms[3] && !reduceMotion
+            ? Math.sin(t*0.0011 + mi*2.4)*FH*0.022 : 0;
+          miniCar(topY - sobeDesce, ms[0], ms[1], ms[2], carro.cor, carro.tipo,
+                  ms[3] && carro.situacao === "elevador");
+        });
+        miniTag(topY, 0.5, 0.97,
+          patioDemoAtivo()
+            ? "🚗 " + PATIO_DEMO.length + " CARROS FICTÍCIOS · ANIMAÇÃO"
+            : "🚗 " + PATIO_HENRIQUE.carros.length + (PATIO_HENRIQUE.carros.length === 1 ? " CARRO" : " CARROS") + " · PÁTIO REAL",
+          "rgba(52,211,153,.95)");
       } else {
         miniCar(topY, 0.17, 0.47, 0.27, "#c0392b", "sedan", true);
         miniCar(topY, 0.5, 0.4, 0.26, "#b8c4d4", "hatch", true);
@@ -9148,7 +9239,7 @@ function clientRow(c){
     '<span>🏢 Andar ' + ("0"+c.floor).slice(-2) + ' · <b>' + esc(c.store) + '</b><br><small style="color:#8d99b2">' +
     esc(c.name) + ' · ' + areaInfo(c).icon + ' ' + esc(areaInfo(c).label) + ' · ' + c.value +
     ' · vence ' + fmtDate(nextDue(c.dueDay)) +
-    (c.id === "henrique" ? '<br>🚗 Pátio real: ' + esc(patioResumoTexto()) : '') +
+    (c.id === "henrique" ? '<br>🚗 Pátio: ' + esc(patioResumoTexto()) : '') +
     '</small></span><span class="arr">Entrar ›</span></button>';
 }
 function pendingRow(pn){
@@ -9477,11 +9568,13 @@ function renderPanel(){
     if (c.id === "henrique"){
       var pr = patioResumo();
       html += '<div class="stat-grid">' +
-        '<div class="stat"><b class="green">' + (PATIO_HENRIQUE.estado === "ok" ? pr.total : "—") + '</b><span>carros na oficina agora (real)</span></div>' +
-        '<div class="stat"><b>' + (PATIO_HENRIQUE.estado === "ok" ? pr.elevador : "—") + '</b><span>no elevador · em serviço</span></div>' +
-        '<div class="stat"><b>' + (PATIO_HENRIQUE.estado === "ok" ? pr.patio + pr.pronto : "—") + '</b><span>no pátio' + (pr.pronto ? " · " + pr.pronto + " pronto(s)" : "") + '</span></div>' +
+        '<div class="stat"><b class="green">' + pr.total + '</b><span>carros no andar' + (patioDemoAtivo() ? " (fictícios)" : " agora (real)") + '</span></div>' +
+        '<div class="stat"><b>' + pr.elevador + '</b><span>nos elevadores · em serviço</span></div>' +
+        '<div class="stat"><b>' + (pr.patio + pr.pronto) + '</b><span>no pátio' + (pr.pronto ? " · " + pr.pronto + " pronto(s)" : "") + '</span></div>' +
         '<div class="stat"><b class="gold">' + c.value.replace("/mês","") + '</b><span>mensalidade · vence ' + fmtDate(nextDue(c.dueDay)).slice(0,5) + '</span></div></div>';
-      html += '<h3>🚗 Pátio real — Firebase ao vivo</h3>';
+      html += patioDemoAtivo()
+        ? '<h3>🚗 Pátio animado — carros fictícios</h3>'
+        : '<h3>🚗 Pátio real — Firebase ao vivo</h3>';
       /* diagnóstico da leitura direta: versão do index, logado como quem,
          caminho exato, contagem, IDs, origem e o erro exato */
       html += '<dl class="data-list">' +
@@ -9494,8 +9587,9 @@ function renderPanel(){
         '<div class="dl-row"><dt>Documentos recebidos</dt><dd>' +
           (PATIO_HENRIQUE.docsRecebidos == null ? "nenhum ainda" : PATIO_HENRIQUE.docsRecebidos) + '</dd></div>' +
         '<div class="dl-row"><dt>IDs recebidos (cada um é um carro)</dt><dd>' + esc(patioIdsTexto()) + '</dd></div>' +
-        '<div class="dl-row"><dt>Carros desenhados</dt><dd>' +
-          (PATIO_HENRIQUE.estado === "ok" ? PATIO_HENRIQUE.carros.length : "0 (sem leitura ainda)") + '</dd></div>' +
+        '<div class="dl-row"><dt>Carros no andar</dt><dd>' +
+          (patioDemoAtivo() ? PATIO_DEMO.length + ' fictícios (demonstração)'
+                            : PATIO_HENRIQUE.carros.length + ' reais do Firebase') + '</dd></div>' +
         '<div class="dl-row"><dt>Origem da leitura</dt><dd>' + esc(PATIO_HENRIQUE.origem || "aguardando a primeira leitura…") + '</dd></div>' +
         (PATIO_HENRIQUE.fonte && PATIO_HENRIQUE.fonte !== "listener ao vivo"
           ? '<div class="dl-row"><dt>Carros vindos de</dt><dd>' + esc(PATIO_HENRIQUE.fonte) + ' (a lista ao vivo voltou menor/vazia)</dd></div>' : '') +
@@ -9515,7 +9609,20 @@ function renderPanel(){
             esc((PATIO_HENRIQUE.erroCodigo ? PATIO_HENRIQUE.erroCodigo + " — " : "") + PATIO_HENRIQUE.erro) + '</dd></div>' : '') +
         '</dl>';
       html += '<button class="cta ghost" id="patioRetryBtn" type="button">🔄 Ler o pátio de novo agora</button>';
-      if (PATIO_HENRIQUE.estado === "ok"){
+      if (patioDemoAtivo()){
+        html += '<div class="row-line"><div class="grow"><b>' + esc(patioResumoTexto()) + '</b>' +
+          '<small>Carros fictícios só pra dar animação no andar, a seu pedido — não são carros reais da oficina. ' +
+          'A leitura real continua ligada: ' + esc(patioEstadoRealTexto()) +
+          '. Chegou carro real do Firebase, ele toma o lugar dos fictícios.</small></div>' +
+          '<span class="pill wait">demonstração</span></div>';
+        PATIO_DEMO.forEach(function(carro){
+          html += '<button class="item-btn" data-patio="' + esc(carro.id) + '" type="button"><span>🚗 <b>' +
+            esc(carro.modelo) + ' (fictício)</b><br>' +
+            '<small style="color:#8d99b2">' + esc(patioSituacaoLabel(carro.situacao, carro)) +
+            (carro.servicos.length ? " · " + esc(carro.servicos.join(", ")) : "") +
+            '</small></span><span class="arr">›</span></button>';
+        });
+      } else if (PATIO_HENRIQUE.estado === "ok"){
         html += '<div class="row-line"><div class="grow"><b>' + esc(patioResumoTexto()) + '</b>' +
           '<small>Lido de ' + PATIO_CAMINHO + ' · entrou carro aparece, deu baixa some' +
           (PATIO_HENRIQUE.atualizadoEm ? ' · atualizado às ' + nowTime() : '') + '</small></div>' +
@@ -9542,11 +9649,10 @@ function renderPanel(){
           html += '<p class="desc">No desenho cabem 8 vagas (2 elevadores + 6 do pátio); os demais carros estão na lista acima, toque pra ver cada um.</p>';
       } else if (PATIO_HENRIQUE.estado === "conectando"){
         html += '<p class="desc">Ouvindo direto <b>' + esc(PATIO_CAMINHO) + '</b> — tudo que estiver dentro de ' +
-          '<b>patio</b> é carro (documentos numéricos, ex.: 96 e 98). Enquanto a leitura não volta, nenhum carro ' +
-          'fictício ocupa o pátio.</p>';
+          '<b>patio</b> é carro (documentos numéricos, ex.: 96 e 98).</p>';
       } else {
         html += '<div class="row-line"><div class="grow"><b>⚠ Pátio sem leitura no Firebase</b>' +
-          '<small>O andar está sem carro nenhum porque a leitura foi negada — nada de carro fictício como se fosse real.</small></div>' +
+          '<small>A leitura real foi negada pelo Firestore.</small></div>' +
           '<span class="pill wait">liberar leitura</span></div>';
         html += '<p class="desc">O erro exato está no diagnóstico acima. Confere: (1) as regras com <b>isAdminNexus()</b> foram publicadas no projeto <b>' +
           esc(PATIO_HENRIQUE.projeto) + '</b> (é este que a página lê); (2) o e-mail dentro de isAdminNexus() é exatamente <b>' +
@@ -9575,7 +9681,7 @@ function renderPanel(){
     if (c.note) html += '<p class="desc">' + esc(c.note) + '</p>';
     html += '<h3>Detalhes do andar — toque pra ver</h3>';
     floorObjects(c).forEach(function(o, i){
-      if (o.patioId) return; /* carro real já está na lista do pátio acima */
+      if (o.patioId) return; /* carro do pátio já está na lista acima */
       html += '<button class="item-btn" data-fobj="' + i + '" type="button">' + esc(o.title) + '<span class="arr">›</span></button>';
     });
     html += painelBtns(c.id === "lucas"
@@ -10020,7 +10126,7 @@ function renderTelao(){
       esc(c.status || "Sistema liberado e em dia.") + '</small></div>' +
       '<div class="cf-floor">ANDAR<b>' + ("0"+c.floor).slice(-2) + '</b></div></div>' +
       '<p>Abaixo do seu escritório, que fica no topo<br>' + esc(c.system) +
-      (c.id === "henrique" ? '<br>🚗 Pátio real (Firebase): ' + esc(patioResumoTexto()) : '') +
+      (c.id === "henrique" ? '<br>🚗 Pátio: ' + esc(patioResumoTexto()) : '') +
       (c.source ? '<br>Fonte do dado: ' + esc(c.source) : '') + '</p>' +
       '<div class="due"><span>Próximo vencimento<br><b>' + fmtDate(nextDue(c.dueDay)) + '</b></span>' +
       '<span style="text-align:right">Mensalidade<br><b>' + c.value + '</b></span></div>' +

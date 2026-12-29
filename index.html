@@ -3,6 +3,75 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+<script>
+/* Versão visível do index + quebra de cache/service worker antigo.
+   Se uma versão anterior registrou service worker nesta pasta, ele pode
+   continuar servindo o index velho mesmo depois de subir o arquivo novo.
+   Aqui a página remove o service worker DESTA pasta, limpa os caches do
+   escritório/painel e recarrega UMA vez (com trava na sessão, sem loop),
+   pra garantir que o index novo é o que está rodando. A versão aparece
+   na tela de login e no diagnóstico do pátio do Henrique. */
+window.__NEXUS_INDEX_VERSAO = "patio-direto v3 · 29/12/2026 19:36";
+window.__nexusCacheInfo = "conferindo service worker/cache…";
+(function(){
+  var versao = window.__NEXUS_INDEX_VERSAO;
+  function registrar(txt){
+    window.__nexusCacheInfo = txt;
+    try { if (typeof window.renderPanel === "function" && window.__ceoAutenticado) window.renderPanel(); } catch (e) {}
+  }
+  try {
+    var dir = window.location.pathname.replace(/[^/]*$/, "");
+    var controle = (navigator.serviceWorker && navigator.serviceWorker.controller) || null;
+    var controleInfo = "sem service worker controlando esta página";
+    if (controle){
+      try { controleInfo = "controlada pelo service worker " + new URL(controle.scriptURL).pathname; }
+      catch (e) { controleInfo = "controlada por um service worker antigo"; }
+    }
+    var tarefas = [], removidos = 0, cachesLimpos = 0;
+    if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations){
+      tarefas.push(navigator.serviceWorker.getRegistrations().then(function(regs){
+        return Promise.all(regs.filter(function(r){
+          try { return new URL(r.scope).pathname === dir; } catch (e) { return false; }
+        }).map(function(r){
+          return r.unregister().then(function(ok){ if (ok) removidos++; });
+        }));
+      }).catch(function(){}));
+    }
+    if (window.caches && caches.keys){
+      tarefas.push(caches.keys().then(function(nomes){
+        return Promise.all(nomes.filter(function(n){
+          return /nexus|escritorio|painel|oficina/i.test(n);
+        }).map(function(n){
+          return caches.delete(n).then(function(ok){ if (ok) cachesLimpos++; });
+        }));
+      }).catch(function(){}));
+    }
+    if (!tarefas.length){ registrar(controleInfo + " · nada pra limpar neste navegador"); return; }
+    Promise.all(tarefas).then(function(){
+      if (controle || removidos || cachesLimpos){
+        var chave = "nexus-limpeza-" + versao, jaRecarregou = false;
+        try {
+          jaRecarregou = sessionStorage.getItem(chave) === "1";
+          if (!jaRecarregou) sessionStorage.setItem(chave, "1");
+        } catch (e) {}
+        registrar(controleInfo + " · service workers removidos: " + removidos +
+          " · caches limpos: " + cachesLimpos +
+          (controle && !jaRecarregou ? " · recarregando pra pegar o index novo…"
+           : jaRecarregou ? " · já recarregou uma vez nesta sessão" : ""));
+        if (controle && !jaRecarregou) window.location.reload();
+      } else {
+        registrar(controleInfo + " · index servido direto, sem cache antigo no caminho");
+      }
+    });
+  } catch (e) {
+    registrar("não consegui conferir service worker/cache: " + ((e && e.message) || e));
+  }
+})();
+</script>
+
 <meta name="color-scheme" content="dark" />
 <meta name="theme-color" content="#05070d" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -2244,6 +2313,7 @@ body.nx2 #painelNexus .modal{padding: 0;}
     </form>
     <p class="ceo-status" id="ceoLoginStatus">Conferindo se você já está logado neste aparelho…</p>
     <p class="ceo-note">Você entra uma vez e fica logado neste aparelho até tocar em <b>Sair</b>. A conta precisa já existir no Firebase Authentication — esta tela não cria usuário novo.</p>
+    <p class="ceo-note">Versão do index: <b id="ceoVersaoValor">patio-direto v3 · 29/12/2026 19:36</b> · pátio do Henrique lido direto de <b>oficinas/henrique_auto_me_dk15v/patio</b></p>
   </div>
 </div>
 
@@ -3894,37 +3964,29 @@ function floorCounterObj(c, th, label, title, desc){
 }
 
 /* ================= pátio REAL do Henrique (Firebase ao vivo) =================
-   O ID da oficina NÃO é presumido: depois do login de CEO, a página lê a
-   coleção oficinas, localiza o documento do Henrique (id, nomeOficina ou
-   idOficina combinando com Henrique/Auto Mecânica — e confere também o
-   idOficina dos usuários dele) e lê a subcoleção patio DESSE documento
-   exato. Havendo mais de um candidato, todos são ouvidos e o andar usa o
-   que tiver carros no pátio. Cada documento da subcoleção é um carro de
-   verdade: entrou no sistema, aparece no andar 02; deu baixa/saiu, some
-   do andar. O listener fica no script do login de CEO (mesmo app Firebase
-   do login, reinicia após o auth confirmado) e chama
-   window.__patioHenriqueAtualizou a cada mudança. Sem leitura, o andar
-   mostra o diagnóstico (IDs encontrados, candidatos, caminho final e o
-   erro exato) — nenhum carro fictício no lugar dos reais. */
+   Caminho EXATO confirmado pelo Leandro: oficinas/henrique_auto_me_dk15v/patio.
+   Depois do login de CEO, a página ouve DIRETO essa subcoleção — sem
+   descoberta, sem candidatos, sem depender de nome/idOficina gravado em
+   outro documento. Tudo que estiver dentro de patio é carro (os documentos
+   são numéricos, ex.: 96 e 98, sem nome de carro): entrou documento,
+   aparece um carro no andar 02; saiu/deu baixa, some do andar. O listener
+   fica no script do login de CEO (mesmo app Firebase do login) e chama
+   window.__patioHenriqueAtualizou a cada mudança. Sem leitura ou com a
+   lista vazia, o andar mostra o diagnóstico (versão do index, caminho,
+   contagem, IDs recebidos, origem cache/servidor e o erro exato) —
+   nenhum carro fictício no lugar dos reais. */
+var PATIO_CAMINHO = "oficinas/henrique_auto_me_dk15v/patio";
 var PATIO_HENRIQUE = { estado:"conectando", carros:[], erro:"", erroCodigo:"",
   atualizadoEm:null, _avisou:false,
-  /* diagnóstico visível no andar: quem está logado, o que foi descoberto,
-     o caminho final lido e o erro exato */
-  email:"", projeto:"oficina-sistema-18376", docsRecebidos:null, tentativas:0, ultimaTentativa:null,
-  oficinaId:"", oficinasIds:[], candidatos:[], descoberta:"", appInfo:"" };
-var PATIO_CAMINHO = "oficinas/{oficina do Henrique}/patio";
-function patioCandidatosTexto(){
-  var cs = PATIO_HENRIQUE.candidatos || [];
-  if (!cs.length) return "nenhum ainda";
-  return cs.map(function(c){
-    var qtd = c.erro ? "sem leitura (" + c.erro + ")"
-      : c.docs == null ? "lendo…" : c.docs + (c.docs === 1 ? " carro" : " carros") + " no pátio";
-    if (c.origem) qtd += " · origem: " + c.origem;
-    if (c.servidorDocs != null) qtd += " · leitura direta do servidor: " + c.servidorDocs;
-    if (c.probe) qtd += " · conferência docs 96/98: " + c.probe;
-    return c.id + " · " + qtd + (c.motivo ? " · " + c.motivo : "") +
-      (PATIO_HENRIQUE.oficinaId && c.id === PATIO_HENRIQUE.oficinaId ? " ← escolhido" : "");
-  }).join("  |  ");
+  /* diagnóstico visível no andar */
+  email:"", projeto:"oficina-sistema-18376", docsRecebidos:null, tentativas:0,
+  ultimaTentativa:null, versao:(window.__NEXUS_INDEX_VERSAO || ""),
+  origem:"", fonte:"", idsRecebidos:[], servidorDocs:null, servidorErro:"",
+  probeTexto:"", cacheInfo:"", appInfo:"" };
+function patioIdsTexto(){
+  var ids = PATIO_HENRIQUE.idsRecebidos || [];
+  if (PATIO_HENRIQUE.estado !== "ok") return "nenhum ainda";
+  return ids.length ? ids.join(", ") : "nenhum documento";
 }
 function patioHora(d){
   if (!d) return "";
@@ -3933,19 +3995,26 @@ function patioHora(d){
 function patioDiagLinhas(){
   var p = PATIO_HENRIQUE;
   var linhas = [
+    ["Versão do index", p.versao || window.__NEXUS_INDEX_VERSAO || "—", "gold"],
     ["Logado como", p.email || "aguardando login do CEO", p.email ? "green" : "gold"],
     ["Projeto Firebase", p.projeto, ""],
     ["App/banco consultado", p.appInfo || "app padrão do login · banco padrão (default)", ""],
-    ["Oficinas encontradas (IDs)", (p.oficinasIds && p.oficinasIds.length)
-      ? p.oficinasIds.join(", ") : "procurando na coleção oficinas…", ""],
-    ["Candidatos do Henrique", patioCandidatosTexto(), ""],
-    ["Oficina escolhida", p.oficinaId || "ainda procurando…", p.oficinaId ? "green" : "gold"],
-    ["Caminho final lido", PATIO_CAMINHO, "gold"],
+    ["Caminho lido (exato)", PATIO_CAMINHO, "gold"],
     ["Documentos recebidos", p.docsRecebidos == null ? "nenhum ainda" : String(p.docsRecebidos),
       p.estado === "ok" ? "green" : "gold"],
-    ["Carros desenhados", p.estado === "ok" ? String(p.carros.length) : "0 (sem leitura ainda)", ""]
+    ["IDs recebidos (cada um é um carro)", patioIdsTexto(), ""],
+    ["Carros desenhados", p.estado === "ok" ? String(p.carros.length) : "0 (sem leitura ainda)", ""],
+    ["Origem da leitura", p.origem || "aguardando a primeira leitura…", ""]
   ];
-  if (p.descoberta) linhas.push(["Como foi escolhida", p.descoberta, ""]);
+  if (p.fonte && p.fonte !== "listener ao vivo")
+    linhas.push(["Carros vindos de", p.fonte + " (a lista ao vivo voltou menor/vazia)", "gold"]);
+  if (p.servidorDocs != null)
+    linhas.push(["Leitura forçada do servidor", p.servidorDocs + " documento(s) em " + PATIO_CAMINHO, ""]);
+  if (p.servidorErro)
+    linhas.push(["Erro na leitura do servidor", p.servidorErro, "gold"]);
+  if (p.probeTexto)
+    linhas.push(["Conferência direta docs 96/98", p.probeTexto, ""]);
+  linhas.push(["Cache/service worker", p.cacheInfo || window.__nexusCacheInfo || "conferindo…", ""]);
   if (p.tentativas) linhas.push(["Tentativas de leitura", String(p.tentativas) +
     (p.ultimaTentativa ? " · última às " + patioHora(p.ultimaTentativa) : ""), ""]);
   if (p.estado === "ok" && p.atualizadoEm)
@@ -4075,7 +4144,7 @@ function patioResumo(){
   return r;
 }
 function patioResumoTexto(){
-  if (PATIO_HENRIQUE.estado === "conectando") return "Procurando a oficina do Henrique no Firebase…";
+  if (PATIO_HENRIQUE.estado === "conectando") return "Lendo o pátio do Henrique no Firebase (" + PATIO_CAMINHO + ")…";
   if (PATIO_HENRIQUE.estado === "sem-permissao") return "Sem leitura no Firebase — liberar " + PATIO_CAMINHO;
   if (PATIO_HENRIQUE.estado === "sem-conexao") return "Sem conexão com o Firebase agora";
   if (PATIO_HENRIQUE.estado !== "ok") return "Não consegui ler o pátio agora";
@@ -4092,7 +4161,7 @@ function patioCurto(){
     var n = PATIO_HENRIQUE.carros.length;
     return n === 0 ? "pátio vazio agora" : n + (n === 1 ? " carro" : " carros") + " no pátio agora";
   }
-  if (PATIO_HENRIQUE.estado === "conectando") return "procurando a oficina do Henrique…";
+  if (PATIO_HENRIQUE.estado === "conectando") return "lendo o pátio do Henrique…";
   return "pátio sem leitura no Firebase";
 }
 function patioSituacaoLabel(s, carro){
@@ -4102,7 +4171,7 @@ function patioSituacaoLabel(s, carro){
   return (carro && carro.statusBruto) ? base + " (status no sistema: " + carro.statusBruto + ")" : base;
 }
 function patioCarObject(carro, spot, th, vagaLabel){
-  var nome = carro.modelo || ("Carro do pátio · doc " + String(carro.id).slice(0, 8));
+  var nome = carro.modelo || ("Carro " + carro.id);
   var titulo = nome + (carro.placa ? " · " + carro.placa : "") +
     (carro.situacao === "elevador" ? " — no elevador"
      : carro.situacao === "pronto" ? " — pronto pra retirada" : " — no pátio");
@@ -4112,7 +4181,8 @@ function patioCarObject(carro, spot, th, vagaLabel){
     (carro.servicos.length ? " Serviço: " + carro.servicos.join(", ") + "." : "") +
     (carro.entrada ? " Entrou em " + carro.entrada + "." : "") +
     " Saiu do sistema, sai do andar na hora.";
-  var lines = [["Situação", patioSituacaoLabel(carro.situacao, carro), carro.situacao === "pronto" ? "green" : "gold"]];
+  var lines = [["Situação", patioSituacaoLabel(carro.situacao, carro), carro.situacao === "pronto" ? "green" : "gold"],
+    ["Documento no pátio", String(carro.id) + " · " + PATIO_CAMINHO, ""]];
   if (carro.cliente) lines.push(["Cliente", carro.cliente, ""]);
   if (carro.placa) lines.push(["Placa", carro.placa, ""]);
   if (carro.modelo) lines.push(["Veículo", carro.modelo + (carro.ano ? " · " + carro.ano : ""), ""]);
@@ -4136,56 +4206,52 @@ function patioAvisoObject(th){
   var titulo, desc;
   if (estado === "ok" && n > 0){
     titulo = "🚗 Pátio ao vivo — " + n + (n === 1 ? " carro" : " carros") + " (diagnóstico da leitura)";
-    desc = "A página procurou a oficina do Henrique na coleção oficinas do projeto " + PATIO_HENRIQUE.projeto +
-      " (IDs encontrados: " + ((PATIO_HENRIQUE.oficinasIds || []).join(", ") || "—") + "), escolheu o documento " +
-      (PATIO_HENRIQUE.oficinaId || "—") + " e está lendo ao vivo " + PATIO_CAMINHO +
-      ", logado como " + (PATIO_HENRIQUE.email || "CEO") + ": o Firestore entregou " +
-      PATIO_HENRIQUE.docsRecebidos + " documento(s) e " + n + " carro(s) estão desenhados no andar. " +
-      "Entrou carro no sistema do Henrique, aparece aqui; deu baixa, some daqui.";
+    desc = "Leitura direta de " + PATIO_CAMINHO + " no projeto " + PATIO_HENRIQUE.projeto +
+      ", logado como " + (PATIO_HENRIQUE.email || "CEO") + " (index " +
+      (PATIO_HENRIQUE.versao || window.__NEXUS_INDEX_VERSAO || "—") + "): o Firestore entregou " +
+      PATIO_HENRIQUE.docsRecebidos + " documento(s) — IDs: " + patioIdsTexto() + " — e " + n +
+      " carro(s) estão desenhados no andar. Tudo que está dentro de patio é carro: entrou documento " +
+      "no sistema do Henrique, aparece aqui; deu baixa, some daqui.";
   } else if (estado === "ok"){
-    titulo = "Pátio vazio — 0 documentos no caminho final";
-    desc = "A página procurou a oficina do Henrique na coleção oficinas do projeto " + PATIO_HENRIQUE.projeto +
-      " (IDs encontrados: " + ((PATIO_HENRIQUE.oficinasIds || []).join(", ") || "nenhum") +
-      "; candidatos: " + patioCandidatosTexto() + ") e leu ao vivo " + PATIO_CAMINHO +
-      ", logado como " + (PATIO_HENRIQUE.email || "CEO") + ": o Firestore respondeu, mas entregou " +
-      "0 documentos em todos os candidatos. Se no console há carros (ex.: documentos 96 e 98), eles estão sob " +
-      "outro documento pai ou outro projeto — confere o ID exato do documento que guarda a subcoleção patio " +
-      "e compara com os IDs acima. Entrou carro no pátio de um candidato, ele aparece aqui no andar na hora.";
+    titulo = "Pátio vazio — 0 documentos em " + PATIO_CAMINHO;
+    desc = "Leitura direta de " + PATIO_CAMINHO + " no projeto " + PATIO_HENRIQUE.projeto +
+      ", logado como " + (PATIO_HENRIQUE.email || "CEO") + " (index " +
+      (PATIO_HENRIQUE.versao || window.__NEXUS_INDEX_VERSAO || "—") + "): o Firestore respondeu, mas entregou " +
+      "0 documentos" +
+      (PATIO_HENRIQUE.servidorDocs != null ? " — e a leitura forçada do servidor também entregou " +
+        PATIO_HENRIQUE.servidorDocs : "") +
+      (PATIO_HENRIQUE.probeTexto ? "; conferência direta: " + PATIO_HENRIQUE.probeTexto : "") +
+      ". Se no console os documentos 96 e 98 estão neste caminho exato e neste projeto, confere a versão " +
+      "do index no diagnóstico: se não for a versão acima, o aparelho ainda está servindo o index antigo " +
+      "(cache/service worker) — fecha e reabre o app/página. Entrou documento em patio, ele vira carro aqui na hora.";
   } else if (estado === "conectando"){
-    titulo = "Procurando a oficina do Henrique no Firebase…";
-    desc = "Lendo a coleção oficinas do projeto " + PATIO_HENRIQUE.projeto +
+    titulo = "Lendo o pátio do Henrique no Firebase…";
+    desc = "Ouvindo direto " + PATIO_CAMINHO + " no projeto " + PATIO_HENRIQUE.projeto +
       (PATIO_HENRIQUE.email ? ", logado como " + PATIO_HENRIQUE.email : "") +
-      ", pra achar o documento do Henrique (id, nomeOficina ou idOficina) e ler o patio dele — sem presumir ID. " +
-      "Enquanto não acha, nenhum carro fictício ocupa o pátio.";
-  } else if (PATIO_HENRIQUE.erroCodigo === "oficina-nao-encontrada"){
-    titulo = "⚠ Não achei a oficina do Henrique na coleção oficinas";
-    desc = "IDs encontrados em oficinas (projeto " + PATIO_HENRIQUE.projeto + "): " +
-      ((PATIO_HENRIQUE.oficinasIds || []).join(", ") || "nenhum documento") +
-      ". Nenhum deles combinou com Henrique/Auto Mecânica no id, nomeOficina ou idOficina, e nenhum usuário " +
-      "do Henrique apontou um idOficina. Confere no console como está gravado o nome/ID da oficina dele — " +
-      "assim que combinar, o pátio é lido e os carros aparecem aqui. Nenhum carro fictício ocupa o pátio.";
+      " (index " + (PATIO_HENRIQUE.versao || window.__NEXUS_INDEX_VERSAO || "—") +
+      "). Tudo que estiver dentro de patio é carro — enquanto a leitura não volta, nenhum carro fictício ocupa o pátio.";
   } else if (estado === "sem-permissao"){
     titulo = "⚠ Pátio sem leitura — o Firestore negou";
     desc = "Logado como " + (PATIO_HENRIQUE.email || "CEO") + ", o Firestore do projeto " +
       PATIO_HENRIQUE.projeto + " negou a leitura de " + PATIO_CAMINHO +
       (PATIO_HENRIQUE.erro ? " — erro exato: " + (PATIO_HENRIQUE.erroCodigo ? PATIO_HENRIQUE.erroCodigo + " — " : "") + PATIO_HENRIQUE.erro : "") +
       ". Confere se as regras com isAdminNexus() foram publicadas NESTE projeto (" + PATIO_HENRIQUE.projeto +
-      ") e se o e-mail da regra é exatamente o do login acima. A página tenta ler de novo sozinha algumas vezes; " +
-      "no painel deste andar tem o botão pra tentar na hora, sem recarregar.";
+      "), com isAdminNexus() PRIMEIRO na leitura do patio, e se o e-mail da regra é exatamente o do login acima. " +
+      "A página tenta ler de novo sozinha algumas vezes; no painel deste andar tem o botão pra tentar na hora, sem recarregar.";
   } else {
     titulo = "⚠ Não consegui ler o pátio agora";
-    desc = "A leitura de " + PATIO_CAMINHO + " falhou" +
+    desc = "A leitura direta de " + PATIO_CAMINHO + " falhou" +
       (PATIO_HENRIQUE.erro ? " — erro exato: " + (PATIO_HENRIQUE.erroCodigo ? PATIO_HENRIQUE.erroCodigo + " — " : "") + PATIO_HENRIQUE.erro : "") +
       ". O resto do escritório segue normal e nenhum carro fictício ocupa o pátio. " +
-      "Confere a internet e toca em “Procurar a oficina e ler o pátio de novo” no painel deste andar.";
+      "Confere a internet e toca em “Ler o pátio de novo agora” no painel deste andar.";
   }
   var comCarros = estado === "ok" && n > 0;
   return { type:"patioaviso",
-    x: comCarros ? 9.9 : 9.9, y: comCarros ? 7.45 : 9.7, w:5.3, d: comCarros ? 1.2 : 2.4, theme:th,
+    x: 9.9, y: comCarros ? 7.45 : 9.7, w:5.3, d: comCarros ? 1.2 : 2.4, theme:th,
     title:titulo, desc:desc,
     screenTitle:"Diagnóstico do pátio — Henrique",
     chip: estado === "ok" ? (n ? n + (n === 1 ? " carro" : " carros") + " · ao vivo" : "Pátio vazio · ao vivo")
-      : estado === "conectando" ? "Procurando a oficina…" : "⚠ Sem leitura",
+      : estado === "conectando" ? "Lendo o pátio…" : "⚠ Sem leitura",
     screenLines: patioDiagLinhas() };
 }
 function patioObjectsHenrique(c, th){
@@ -4256,14 +4322,16 @@ window.__patioHenriqueAtualizou = function(carros, erro, diag){
     if (diag.projeto) PATIO_HENRIQUE.projeto = diag.projeto;
     if (diag.tentativas != null) PATIO_HENRIQUE.tentativas = diag.tentativas;
     if (diag.ultimaTentativa) PATIO_HENRIQUE.ultimaTentativa = diag.ultimaTentativa;
-    /* descoberta automática: IDs da coleção, candidatos, oficina escolhida
-       e o caminho final passam a ser os que o andar/painel mostram */
-    if (Array.isArray(diag.oficinasIds)) PATIO_HENRIQUE.oficinasIds = diag.oficinasIds.slice();
-    if (Array.isArray(diag.candidatos)) PATIO_HENRIQUE.candidatos = diag.candidatos.slice();
-    if (diag.oficinaId != null) PATIO_HENRIQUE.oficinaId = diag.oficinaId;
-    if (diag.descoberta != null) PATIO_HENRIQUE.descoberta = diag.descoberta;
+    /* diagnóstico da leitura direta: versão, origem, IDs e conferências */
+    if (diag.versao) PATIO_HENRIQUE.versao = diag.versao;
+    if (diag.origem != null) PATIO_HENRIQUE.origem = diag.origem;
+    if (diag.fonte != null) PATIO_HENRIQUE.fonte = diag.fonte;
+    if (Array.isArray(diag.idsRecebidos)) PATIO_HENRIQUE.idsRecebidos = diag.idsRecebidos.slice();
+    if (diag.servidorDocs !== undefined) PATIO_HENRIQUE.servidorDocs = diag.servidorDocs;
+    if (diag.servidorErro != null) PATIO_HENRIQUE.servidorErro = diag.servidorErro;
+    if (diag.probeTexto != null) PATIO_HENRIQUE.probeTexto = diag.probeTexto;
+    if (diag.cacheInfo != null) PATIO_HENRIQUE.cacheInfo = diag.cacheInfo;
     if (diag.appInfo != null) PATIO_HENRIQUE.appInfo = diag.appInfo;
-    if (diag.caminho) PATIO_CAMINHO = diag.caminho;
   }
   if (erro){
     var msg = String((erro && erro.message) || erro || "");
@@ -9414,24 +9482,31 @@ function renderPanel(){
         '<div class="stat"><b>' + (PATIO_HENRIQUE.estado === "ok" ? pr.patio + pr.pronto : "—") + '</b><span>no pátio' + (pr.pronto ? " · " + pr.pronto + " pronto(s)" : "") + '</span></div>' +
         '<div class="stat"><b class="gold">' + c.value.replace("/mês","") + '</b><span>mensalidade · vence ' + fmtDate(nextDue(c.dueDay)).slice(0,5) + '</span></div></div>';
       html += '<h3>🚗 Pátio real — Firebase ao vivo</h3>';
-      /* diagnóstico da leitura: logado como quem, IDs encontrados na coleção,
-         candidatos, oficina escolhida, caminho final e o erro exato */
+      /* diagnóstico da leitura direta: versão do index, logado como quem,
+         caminho exato, contagem, IDs, origem e o erro exato */
       html += '<dl class="data-list">' +
+        '<div class="dl-row"><dt>Versão do index</dt><dd>' + esc(PATIO_HENRIQUE.versao || window.__NEXUS_INDEX_VERSAO || "—") + '</dd></div>' +
         '<div class="dl-row"><dt>Logado como</dt><dd>' + esc(PATIO_HENRIQUE.email || "aguardando login do CEO") + '</dd></div>' +
         '<div class="dl-row"><dt>Projeto</dt><dd>' + esc(PATIO_HENRIQUE.projeto) + '</dd></div>' +
         '<div class="dl-row"><dt>App/banco consultado</dt><dd>' +
           esc(PATIO_HENRIQUE.appInfo || "app padrão do login · banco padrão (default)") + '</dd></div>' +
-        '<div class="dl-row"><dt>Oficinas encontradas (IDs)</dt><dd>' +
-          esc((PATIO_HENRIQUE.oficinasIds || []).length ? PATIO_HENRIQUE.oficinasIds.join(", ") : "procurando na coleção oficinas…") + '</dd></div>' +
-        '<div class="dl-row"><dt>Candidatos do Henrique</dt><dd>' + esc(patioCandidatosTexto()) + '</dd></div>' +
-        '<div class="dl-row"><dt>Oficina escolhida</dt><dd>' + esc(PATIO_HENRIQUE.oficinaId || "ainda procurando…") + '</dd></div>' +
-        '<div class="dl-row"><dt>Caminho final lido</dt><dd>' + esc(PATIO_CAMINHO) + '</dd></div>' +
-        (PATIO_HENRIQUE.descoberta
-          ? '<div class="dl-row"><dt>Como foi escolhida</dt><dd>' + esc(PATIO_HENRIQUE.descoberta) + '</dd></div>' : '') +
+        '<div class="dl-row"><dt>Caminho lido (exato)</dt><dd>' + esc(PATIO_CAMINHO) + '</dd></div>' +
         '<div class="dl-row"><dt>Documentos recebidos</dt><dd>' +
           (PATIO_HENRIQUE.docsRecebidos == null ? "nenhum ainda" : PATIO_HENRIQUE.docsRecebidos) + '</dd></div>' +
+        '<div class="dl-row"><dt>IDs recebidos (cada um é um carro)</dt><dd>' + esc(patioIdsTexto()) + '</dd></div>' +
         '<div class="dl-row"><dt>Carros desenhados</dt><dd>' +
           (PATIO_HENRIQUE.estado === "ok" ? PATIO_HENRIQUE.carros.length : "0 (sem leitura ainda)") + '</dd></div>' +
+        '<div class="dl-row"><dt>Origem da leitura</dt><dd>' + esc(PATIO_HENRIQUE.origem || "aguardando a primeira leitura…") + '</dd></div>' +
+        (PATIO_HENRIQUE.fonte && PATIO_HENRIQUE.fonte !== "listener ao vivo"
+          ? '<div class="dl-row"><dt>Carros vindos de</dt><dd>' + esc(PATIO_HENRIQUE.fonte) + ' (a lista ao vivo voltou menor/vazia)</dd></div>' : '') +
+        (PATIO_HENRIQUE.servidorDocs != null
+          ? '<div class="dl-row"><dt>Leitura forçada do servidor</dt><dd>' + PATIO_HENRIQUE.servidorDocs + ' documento(s) em ' + esc(PATIO_CAMINHO) + '</dd></div>' : '') +
+        (PATIO_HENRIQUE.servidorErro
+          ? '<div class="dl-row"><dt>Erro na leitura do servidor</dt><dd>' + esc(PATIO_HENRIQUE.servidorErro) + '</dd></div>' : '') +
+        (PATIO_HENRIQUE.probeTexto
+          ? '<div class="dl-row"><dt>Conferência direta docs 96/98</dt><dd>' + esc(PATIO_HENRIQUE.probeTexto) + '</dd></div>' : '') +
+        '<div class="dl-row"><dt>Cache/service worker</dt><dd>' +
+          esc(PATIO_HENRIQUE.cacheInfo || window.__nexusCacheInfo || "conferindo…") + '</dd></div>' +
         (PATIO_HENRIQUE.tentativas
           ? '<div class="dl-row"><dt>Tentativas</dt><dd>' + PATIO_HENRIQUE.tentativas +
             (PATIO_HENRIQUE.ultimaTentativa ? ' · última às ' + patioHora(PATIO_HENRIQUE.ultimaTentativa) : '') + '</dd></div>' : '') +
@@ -9439,22 +9514,25 @@ function renderPanel(){
           ? '<div class="dl-row"><dt>Erro do Firestore</dt><dd>' +
             esc((PATIO_HENRIQUE.erroCodigo ? PATIO_HENRIQUE.erroCodigo + " — " : "") + PATIO_HENRIQUE.erro) + '</dd></div>' : '') +
         '</dl>';
-      html += '<button class="cta ghost" id="patioRetryBtn" type="button">🔄 Procurar a oficina e ler o pátio de novo</button>';
+      html += '<button class="cta ghost" id="patioRetryBtn" type="button">🔄 Ler o pátio de novo agora</button>';
       if (PATIO_HENRIQUE.estado === "ok"){
         html += '<div class="row-line"><div class="grow"><b>' + esc(patioResumoTexto()) + '</b>' +
           '<small>Lido de ' + PATIO_CAMINHO + ' · entrou carro aparece, deu baixa some' +
           (PATIO_HENRIQUE.atualizadoEm ? ' · atualizado às ' + nowTime() : '') + '</small></div>' +
           '<span class="pill ok">ao vivo</span></div>';
         if (!PATIO_HENRIQUE.carros.length)
-          html += '<p class="desc">A página já procurou sozinha: leu a coleção <b>oficinas</b> do projeto ' +
-            esc(PATIO_HENRIQUE.projeto) + ' (IDs no diagnóstico acima), testou o <b>patio</b> de cada candidato do Henrique ' +
-            'e o caminho final <b>' + esc(PATIO_CAMINHO) + '</b> entregou <b>0 documentos</b> (logado como ' +
-            esc(PATIO_HENRIQUE.email || "CEO") + '). Se no console há carros (ex.: 96 e 98), eles estão sob outro ' +
-            'documento pai ou outro projeto — compara o ID exato do documento que guarda a subcoleção <b>patio</b> ' +
-            'com os IDs encontrados acima. Entrou carro no pátio de um candidato, ele aparece no andar na hora.</p>';
+          html += '<p class="desc">Leitura direta de <b>' + esc(PATIO_CAMINHO) + '</b> no projeto ' +
+            esc(PATIO_HENRIQUE.projeto) + ' entregou <b>0 documentos</b> (logado como ' +
+            esc(PATIO_HENRIQUE.email || "CEO") + '; origem: ' + esc(PATIO_HENRIQUE.origem || "—") +
+            (PATIO_HENRIQUE.servidorDocs != null ? '; leitura forçada do servidor: ' + PATIO_HENRIQUE.servidorDocs : '') +
+            (PATIO_HENRIQUE.probeTexto ? '; conferência 96/98: ' + esc(PATIO_HENRIQUE.probeTexto) : '') +
+            '). Se no console os documentos <b>96</b> e <b>98</b> estão neste caminho exato e neste projeto, ' +
+            'confere a <b>versão do index</b> no diagnóstico acima: se não for a versão nova, o aparelho ainda está ' +
+            'servindo o index antigo (cache/service worker) — fecha e reabre o app/página. Entrou documento em ' +
+            '<b>patio</b>, ele vira carro no andar na hora; deu baixa, some.</p>';
         PATIO_HENRIQUE.carros.forEach(function(carro){
           html += '<button class="item-btn" data-patio="' + esc(carro.id) + '" type="button"><span>🚗 <b>' +
-            esc(carro.modelo || "Carro") + (carro.placa ? " · " + esc(carro.placa) : "") + '</b><br>' +
+            esc(carro.modelo || ("Carro " + carro.id)) + (carro.placa ? " · " + esc(carro.placa) : "") + '</b><br>' +
             '<small style="color:#8d99b2">' + esc(patioSituacaoLabel(carro.situacao, carro)) +
             (carro.cliente ? " · " + esc(carro.cliente) : "") +
             (carro.servicos.length ? " · " + esc(carro.servicos.join(", ")) : "") +
@@ -9463,25 +9541,18 @@ function renderPanel(){
         if (PATIO_HENRIQUE.carros.length > 8)
           html += '<p class="desc">No desenho cabem 8 vagas (2 elevadores + 6 do pátio); os demais carros estão na lista acima, toque pra ver cada um.</p>';
       } else if (PATIO_HENRIQUE.estado === "conectando"){
-        html += '<p class="desc">Procurando a oficina do Henrique na coleção <b>oficinas</b> (id, nomeOficina ou idOficina) ' +
-          'pra ler o <b>patio</b> do documento certo, sem presumir ID. Enquanto não acha, nenhum carro fictício ocupa o pátio.</p>';
-      } else if (PATIO_HENRIQUE.erroCodigo === "oficina-nao-encontrada"){
-        html += '<div class="row-line"><div class="grow"><b>⚠ Oficina do Henrique não encontrada</b>' +
-          '<small>Nenhum documento da coleção oficinas combinou com Henrique/Auto Mecânica — os IDs encontrados estão no diagnóstico acima.</small></div>' +
-          '<span class="pill wait">conferir no console</span></div>';
-        html += '<p class="desc">Confere no console do projeto <b>' + esc(PATIO_HENRIQUE.projeto) + '</b> como está gravado o ' +
-          'documento dele: o <b>id</b> do documento, o campo <b>nomeOficina</b> ou o <b>idOficina</b> precisam combinar com ' +
-          'Henrique/Auto Mecânica pra página reconhecer. Achou/ajustou, toca em “Procurar a oficina e ler o pátio de novo” — ' +
-          'sem recarregar. Nenhum carro fictício ocupa o pátio enquanto isso.</p>';
+        html += '<p class="desc">Ouvindo direto <b>' + esc(PATIO_CAMINHO) + '</b> — tudo que estiver dentro de ' +
+          '<b>patio</b> é carro (documentos numéricos, ex.: 96 e 98). Enquanto a leitura não volta, nenhum carro ' +
+          'fictício ocupa o pátio.</p>';
       } else {
         html += '<div class="row-line"><div class="grow"><b>⚠ Pátio sem leitura no Firebase</b>' +
           '<small>O andar está sem carro nenhum porque a leitura foi negada — nada de carro fictício como se fosse real.</small></div>' +
           '<span class="pill wait">liberar leitura</span></div>';
         html += '<p class="desc">O erro exato está no diagnóstico acima. Confere: (1) as regras com <b>isAdminNexus()</b> foram publicadas no projeto <b>' +
           esc(PATIO_HENRIQUE.projeto) + '</b> (é este que a página lê); (2) o e-mail dentro de isAdminNexus() é exatamente <b>' +
-          esc(PATIO_HENRIQUE.email || "nexusautomacoesapp@gmail.com") + '</b>; (3) o caminho final lido é <b>' + esc(PATIO_CAMINHO) + '</b> (oficina descoberta na coleção, IDs no diagnóstico acima). Trecho da subcoleção — repara que isAdminNexus() vem PRIMEIRO:</p>';
+          esc(PATIO_HENRIQUE.email || "nexusautomacoesapp@gmail.com") + '</b>; (3) o caminho lido é o exato <b>' + esc(PATIO_CAMINHO) + '</b>. Trecho da subcoleção — repara que isAdminNexus() vem PRIMEIRO:</p>';
         html += '<pre style="white-space:pre-wrap;background:rgba(10,16,28,.85);border:1px solid rgba(245,181,68,.45);border-radius:12px;padding:12px;font-size:12.5px;line-height:1.55;color:#e8edf5;overflow-wrap:anywhere">match /patio/{carroId} {\n  allow read: if isAdminNexus() || pertenceAOficina(idOficina);\n  allow write: if pertenceAOficina(idOficina);\n}</pre>';
-        html += '<p class="desc">Não libera leitura pública (allow read: if true): placa e cliente do Henrique ficariam visíveis pra qualquer pessoa. A página já tenta ler de novo sozinha algumas vezes depois do login; publicou/ajustou a regra, toca em “Procurar a oficina e ler o pátio de novo” aqui em cima — sem precisar recarregar.</p>';
+        html += '<p class="desc">Não libera leitura pública (allow read: if true): placa e cliente do Henrique ficariam visíveis pra qualquer pessoa. A página já tenta ler de novo sozinha algumas vezes depois do login; publicou/ajustou a regra, toca em “Ler o pátio de novo agora” aqui em cima — sem precisar recarregar.</p>';
       }
     } else {
       html += '<div class="stat-grid">' +
@@ -10199,8 +10270,8 @@ renderPanel();
 </script>
 <!-- ===== Entrada do CEO: Firebase Auth do projeto do painel (oficina-sistema-18376).
      Só nexusautomacoesapp@gmail.com abre o escritório. Sessão persistente neste
-     aparelho; outro e-mail logado é deslogado e recusado. O painel (e a descoberta
-     da oficina do Henrique + listener do patio dela) só inicia depois deste login,
+     aparelho; outro e-mail logado é deslogado e recusado. O painel (e o listener
+     direto de oficinas/henrique_auto_me_dk15v/patio) só inicia depois deste login,
      já com a sessão que a regra isAdminNexus() reconhece. ===== -->
 <script>
 (function(){
@@ -10234,130 +10305,31 @@ renderPanel();
   /* sessão persistente: entra uma vez e fica logado neste aparelho até Sair */
   fb.setPersistence(auth, fb.browserLocalPersistence).catch(function(){});
 
-  /* ===== Pátio REAL do Henrique: descoberta + listener no app do login =====
-     O ID da oficina NÃO é presumido (mesmo o idOficina confirmado pelo
-     Leandro entra só como candidato descoberto nos dados): depois do auth
-     de CEO, a página ouve a coleção oficinas do MESMO app/projeto do login
-     (app padrão, banco padrão "(default)" — o mesmo que o painel e o Nexus
-     Oficina usam), localiza o documento do Henrique por id, nomeOficina ou
-     idOficina, confere também o idOficina dos usuários dele e ouve a
-     subcoleção patio de cada candidato SEM query/filtro nenhum: todos os
-     documentos viram carro. Havendo mais de um candidato, o andar usa o
-     que tiver carros no pátio. Como a lista já voltou 0 com carros no
-     console, cada candidato ganha ainda: origem da leitura (cache ou
-     servidor), uma leitura direta forçada do servidor e — só se a lista
-     voltar vazia — a conferência direta dos documentos 96 e 98 da foto do
-     console, pra separar "lista vazia" de "documento não existe aqui".
-     Leitura negada não mata o pátio: tenta de novo com espera crescente. */
-  var patioOficinasUnsub = null, patioUnsubs = {}, patioRetryTimer = null, patioGeracao = 0;
+  /* ===== Pátio REAL do Henrique: leitura DIRETA do caminho exato =====
+     Caminho confirmado pelo Leandro: oficinas/henrique_auto_me_dk15v/patio.
+     Depois do auth de CEO, ouve essa subcoleção no MESMO app/projeto do
+     login (app padrão, banco padrão "(default)"), SEM query/filtro e SEM
+     descoberta/candidatos: todos os documentos viram carro (IDs numéricos
+     96/98, sem nome de carro). Junto do listener ao vivo, uma leitura
+     forçada do servidor e — se a lista voltar vazia — a conferência direta
+     dos documentos 96/98 separam "cache/lista vazia" de "documento não
+     existe aqui", e o diagnóstico mostra versão do index, origem,
+     contagem, IDs e o erro exato. Leitura negada não mata o pátio: tenta
+     de novo com espera crescente. */
+  var PATIO_OFICINA_ID = "henrique_auto_me_dk15v";
+  var PATIO_CAMINHO_EXATO = "oficinas/" + PATIO_OFICINA_ID + "/patio";
+  var patioUnsub = null, patioRetryTimer = null, patioGeracao = 0;
   var patioUidAtivo = "", patioTentativas = 0, patioFalhas = 0;
-  var patioDbAtual = null, patioAppInfo = "", patioOficinasIdsAtual = [];
-  var patioCandidatosAtuais = [], patioPorCandidato = {}, patioEscolhidoId = "";
-  var patioDescobertaTexto = "", patioAssinatura = "", patioDescobertaSeq = 0;
-  var PATIO_CAMINHO_PADRAO = "oficinas/{oficina do Henrique}/patio";
+  var patioDbAtual = null, patioAppInfo = "", patioLeitura = null;
 
-  function patioNormalizarTexto(v){
-    return String(v == null ? "" : v).normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  function patioNovaLeitura(){
+    return { carrosListener:null, totalListener:null, doCache:null, ouvidoEm:0,
+      erroListener:null, carrosServidor:null, totalServidor:null, servidorEm:0,
+      servidorErro:"", carrosProbe:null, totalProbe:null, probeEm:0,
+      probeTexto:"", probeFeita:false };
   }
-  function patioCampoTexto(dados, nomes){
-    dados = dados || {};
-    for (var i = 0; i < nomes.length; i++){
-      var v = dados[nomes[i]];
-      if (typeof v === "string" && v.trim()) return v.trim();
-      if (typeof v === "number") return String(v);
-    }
-    return "";
-  }
-  function patioPontuar(id, dados){
-    var idN = patioNormalizarTexto(id);
-    var nomeN = patioNormalizarTexto(patioCampoTexto(dados,
-      ["nomeOficina","nomeFantasia","nome","loja","empresa","razaoSocial"]));
-    var idOfN = patioNormalizarTexto(patioCampoTexto(dados, ["idOficina","oficinaId"]));
-    var donoN = patioNormalizarTexto(patioCampoTexto(dados,
-      ["proprietario","dono","responsavel","nomeDono","clienteNome"]));
-    var emailN = patioNormalizarTexto(patioCampoTexto(dados, ["email","emailOficina"]));
-    var pontos = 0, motivos = [];
-    if (idN.indexOf("henrique") >= 0){ pontos += 60; motivos.push("id contém “henrique”"); }
-    if (nomeN.indexOf("henrique") >= 0){ pontos += 60; motivos.push("nomeOficina contém “Henrique”"); }
-    if (idOfN.indexOf("henrique") >= 0){ pontos += 50; motivos.push("idOficina contém “henrique”"); }
-    if (nomeN.indexOf("auto mecanica") >= 0){ pontos += 45; motivos.push("nomeOficina é Auto Mecânica"); }
-    if (idN.indexOf("auto") >= 0 && idN.indexOf("mec") >= 0){ pontos += 35; motivos.push("id de auto mecânica"); }
-    if (idOfN.indexOf("auto") >= 0 && idOfN.indexOf("mec") >= 0){ pontos += 30; motivos.push("idOficina de auto mecânica"); }
-    if (donoN.indexOf("henrique") >= 0){ pontos += 25; motivos.push("dono/responsável é Henrique"); }
-    if (emailN.indexOf("henrique") >= 0){ pontos += 25; motivos.push("e-mail contém “henrique”"); }
-    return { pontos: pontos, motivos: motivos };
-  }
-  function patioMontarCandidatos(oficinas, usuarios){
-    var porId = {}, ordem = [];
-    function adicionar(id, pontos, motivo){
-      id = String(id || "").trim();
-      if (!id || id.indexOf("/") >= 0 || pontos < 35) return;
-      if (!porId[id]){ porId[id] = { id: id, pontos: 0, motivos: [] }; ordem.push(id); }
-      var c = porId[id];
-      if (pontos > c.pontos) c.pontos = pontos;
-      if (motivo && c.motivos.indexOf(motivo) < 0) c.motivos.push(motivo);
-    }
-    (oficinas || []).forEach(function(doc){
-      var p = patioPontuar(doc.id, doc.dados);
-      if (p.pontos >= 35) adicionar(doc.id, p.pontos, p.motivos.join(", "));
-      /* o patio pode estar sob o idOficina gravado, se ele diferir do id do documento */
-      var idOficina = patioCampoTexto(doc.dados, ["idOficina","oficinaId"]);
-      if (idOficina && idOficina !== doc.id && p.pontos >= 35)
-        adicionar(idOficina, p.pontos, "idOficina gravado no documento " + doc.id);
-    });
-    (usuarios || []).forEach(function(doc){
-      var idOficina = patioCampoTexto(doc.dados, ["idOficina","oficinaId"]);
-      if (!idOficina) return;
-      var nomeN = patioNormalizarTexto(patioCampoTexto(doc.dados, ["nome","nomeUsuario","displayName"]));
-      var emailN = patioNormalizarTexto(patioCampoTexto(doc.dados, ["email"]));
-      var idN = patioNormalizarTexto(idOficina);
-      var pontos = 0;
-      if (idN.indexOf("henrique") >= 0) pontos = Math.max(pontos, 55);
-      if (nomeN.indexOf("henrique") >= 0) pontos = Math.max(pontos, 45);
-      if (emailN.indexOf("henrique") >= 0) pontos = Math.max(pontos, 40);
-      if (nomeN.indexOf("auto mecanica") >= 0 || (idN.indexOf("auto") >= 0 && idN.indexOf("mec") >= 0))
-        pontos = Math.max(pontos, 35);
-      if (pontos >= 35)
-        adicionar(idOficina, pontos, "usuário do Henrique aponta este idOficina");
-    });
-    return ordem.map(function(id){
-      var c = porId[id];
-      return { id: c.id, pontos: c.pontos, motivo: c.motivos.join(" · ") };
-    }).sort(function(a, b){ return b.pontos - a.pontos; }).slice(0, 6);
-  }
-  function patioEscolherCandidato(itens){
-    /* itens: {id, pontos, total (null = ainda lendo), erro} */
-    if (!itens.length) return null;
-    var porPontos = itens.slice().sort(function(a, b){ return b.pontos - a.pontos; });
-    var comCarros = itens.filter(function(i){ return i.total != null && i.total > 0; })
-      .sort(function(a, b){ return (b.total - a.total) || (b.pontos - a.pontos); });
-    if (comCarros.length){
-      var escolhido = comCarros[0];
-      return { id: escolhido.id, total: escolhido.total, erro: null,
-        motivo: itens.length > 1
-          ? "entre " + itens.length + " candidatos, este é o que tem carros no pátio (" +
-            escolhido.total + ") — os outros seguem sendo ouvidos e, se ganharem carros, o andar troca sozinho"
-          : "único candidato do Henrique na coleção, com " + escolhido.total + " carro(s) no pátio" };
-    }
-    var primeiro = porPontos[0];
-    if (primeiro.erro)
-      return { id: primeiro.id, total: null, erro: primeiro.erro,
-        motivo: "candidato mais provável do Henrique, mas a leitura do patio dele falhou" };
-    var zeros = itens.filter(function(i){ return i.total === 0; })
-      .sort(function(a, b){ return b.pontos - a.pontos; });
-    if (zeros.length)
-      return { id: zeros[0].id, total: 0, erro: null,
-        motivo: itens.length > 1
-          ? "nenhum dos " + itens.length + " candidatos tem carro no pátio agora; mostrando o mais provável — todos seguem sendo ouvidos"
-          : "único candidato do Henrique na coleção; o patio dele está vazio nesta leitura" };
-    var comErro = itens.filter(function(i){ return i.erro; });
-    if (comErro.length === itens.length)
-      return { id: primeiro.id, total: null, erro: primeiro.erro,
-        motivo: "a leitura do patio falhou em todos os candidatos" };
-    return { id: primeiro.id, total: null, erro: null,
-      motivo: "candidato mais provável; ainda lendo o patio dele" };
-  }
+  patioLeitura = patioNovaLeitura();
+
   function patioExtrairDocs(snap){
     var docs = [];
     var lista = (snap && snap.docs) ? snap.docs : null;
@@ -10380,10 +10352,10 @@ renderPanel();
     } catch (e) {}
     return "app " + (app.name || "[DEFAULT]") + " do login de CEO · projeto " +
       ((app.options && app.options.projectId) || firebaseConfig.projectId) +
-      " · banco " + banco + " · sem query/filtro (coleção inteira)";
+      " · banco " + banco + " · coleção inteira, sem query/filtro";
   }
-  function patioEfetivo(id){
-    var st = patioPorCandidato[id] || {};
+  function patioEfetivo(){
+    var st = patioLeitura;
     var fontes = [
       { nome: "listener ao vivo", carros: st.carrosListener, total: st.totalListener, tempo: st.ouvidoEm || 0 },
       { nome: "leitura direta do servidor", carros: st.carrosServidor, total: st.totalServidor, tempo: st.servidorEm || 0 },
@@ -10404,26 +10376,21 @@ renderPanel();
     return { total: fontes[0].total, carros: fontes[0].carros || [],
       fonte: fontes[0].nome, erro: null };
   }
-  function patioCandidatosResumo(){
-    return patioCandidatosAtuais.map(function(c){
-      var st = patioPorCandidato[c.id] || {};
-      var ef = patioEfetivo(c.id);
-      return { id: c.id, motivo: c.motivo, docs: ef.total,
-        erro: ef.erro ? String(ef.erro.code || ef.erro.message || ef.erro) : "",
-        origem: st.totalListener == null ? "" : (st.doCache ? "cache local" : "servidor"),
-        servidorDocs: st.totalServidor == null ? null : st.totalServidor,
-        probe: st.probeTexto || "" };
-    });
-  }
   function patioDiag(extra){
+    var st = patioLeitura, ef = patioEfetivo();
     var d = { email: (auth.currentUser && auth.currentUser.email) || "",
-      projeto: firebaseConfig.projectId, tentativas: patioTentativas,
-      ultimaTentativa: new Date(),
-      oficinasIds: patioOficinasIdsAtual.slice(),
-      candidatos: patioCandidatosResumo(),
-      oficinaId: patioEscolhidoId,
-      caminho: patioEscolhidoId ? "oficinas/" + patioEscolhidoId + "/patio" : PATIO_CAMINHO_PADRAO,
-      descoberta: patioDescobertaTexto, appInfo: patioAppInfo };
+      projeto: firebaseConfig.projectId,
+      versao: window.__NEXUS_INDEX_VERSAO || "",
+      caminho: PATIO_CAMINHO_EXATO, oficinaId: PATIO_OFICINA_ID,
+      tentativas: patioTentativas, ultimaTentativa: new Date(),
+      appInfo: patioAppInfo,
+      origem: st.totalListener == null ? "" :
+        "listener ao vivo · " + (st.doCache ? "cache local" : "servidor"),
+      fonte: ef.fonte || "",
+      idsRecebidos: (ef.carros || []).map(function(c){ return String(c.__docId); }),
+      servidorDocs: st.totalServidor, servidorErro: st.servidorErro || "",
+      probeTexto: st.probeTexto || "",
+      cacheInfo: window.__nexusCacheInfo || "" };
     if (extra) for (var k in extra) d[k] = extra[k];
     return d;
   }
@@ -10431,20 +10398,12 @@ renderPanel();
     if (typeof window.__patioHenriqueAtualizou === "function")
       window.__patioHenriqueAtualizou(carros, erro, patioDiag(extra));
   }
-  function patioLimparListeners(){
-    if (patioOficinasUnsub){ try { patioOficinasUnsub(); } catch (e) {} patioOficinasUnsub = null; }
-    Object.keys(patioUnsubs).forEach(function(id){
-      try { patioUnsubs[id](); } catch (e) {}
-    });
-    patioUnsubs = {};
-  }
   function pararPatio(){
     patioGeracao++;
     patioUidAtivo = "";
     if (patioRetryTimer){ clearTimeout(patioRetryTimer); patioRetryTimer = null; }
-    patioLimparListeners();
-    patioAssinatura = ""; patioCandidatosAtuais = []; patioPorCandidato = {};
-    patioEscolhidoId = ""; patioOficinasIdsAtual = [];
+    if (patioUnsub){ try { patioUnsub(); } catch (e) {} patioUnsub = null; }
+    patioLeitura = patioNovaLeitura();
   }
   function patioAgendarRetry(){
     if (patioRetryTimer) return;
@@ -10457,36 +10416,25 @@ renderPanel();
     }, esperas[patioFalhas - 1]);
   }
   function patioRecomputar(geracao){
-    if (geracao !== patioGeracao || !patioCandidatosAtuais.length) return;
-    var itens = patioCandidatosAtuais.map(function(c){
-      var ef = patioEfetivo(c.id);
-      return { id: c.id, pontos: c.pontos, total: ef.total, erro: ef.erro, carros: ef.carros, fonte: ef.fonte };
-    });
-    var escolha = patioEscolherCandidato(itens);
-    if (!escolha) return;
-    patioEscolhidoId = escolha.id;
-    var item = itens.filter(function(i){ return i.id === escolha.id; })[0];
-    patioDescobertaTexto = escolha.motivo +
-      (item && item.fonte && item.fonte !== "listener ao vivo"
-        ? " · carros vindos da " + item.fonte + " (a lista ao vivo voltou menor/vazia)" : "");
-    if (escolha.erro){
-      patioAvisar(null, escolha.erro, { docsRecebidos: null });
+    if (geracao !== patioGeracao) return;
+    var ef = patioEfetivo();
+    if (ef.erro){
+      patioAvisar(null, ef.erro, { docsRecebidos: null });
       patioAgendarRetry();
-    } else if (escolha.total == null){
-      patioAvisar(null, null); /* ainda lendo: diagnóstico já mostra IDs e caminho */
+    } else if (ef.total == null){
+      patioAvisar(null, null); /* ainda lendo: diagnóstico já mostra caminho/versão */
     } else {
       patioFalhas = 0;
-      patioAvisar(item ? item.carros : [], null, { docsRecebidos: escolha.total });
+      patioAvisar(ef.carros, null, { docsRecebidos: ef.total });
     }
   }
-  function patioSondarCandidato(id, geracao){
+  function patioSondar(geracao){
     /* conferências que separam as hipóteses quando a lista volta 0:
        leitura forçada do servidor (sem cache) e, persistindo vazio, os
-       documentos 96/98 que a foto do console mostra neste patio */
-    var db = patioDbAtual;
+       documentos 96/98 que estão neste patio */
+    var db = patioDbAtual, st = patioLeitura;
     if (!db) return;
-    var st = patioPorCandidato[id] || (patioPorCandidato[id] = {});
-    var ref = fb.collection(db, "oficinas", id, "patio");
+    var ref = fb.collection(db, "oficinas", PATIO_OFICINA_ID, "patio");
     var servidor = (ref && typeof ref.get === "function")
       ? ref.get({ source: "server" }).then(function(snap){
           if (geracao !== patioGeracao) return;
@@ -10494,20 +10442,21 @@ renderPanel();
           st.carrosServidor = docs.map(function(d){ return d.dados; });
           st.totalServidor = (snap && snap.size != null) ? snap.size : docs.length;
           st.servidorEm = Date.now();
+          st.servidorErro = "";
         }).catch(function(err){
           if (geracao !== patioGeracao) return;
-          st.servidorErro = String((err && (err.code || err.message)) || err || "");
+          st.servidorErro = String((err && (err.code ? err.code + " — " : "") + ((err && err.message) || err)) || "");
         })
       : Promise.resolve();
     servidor.then(function(){
       if (geracao !== patioGeracao) return;
-      var ef = patioEfetivo(id);
+      var ef = patioEfetivo();
       if (ef.total != null && ef.total > 0){ patioRecomputar(geracao); return; }
       if (st.probeFeita){ patioRecomputar(geracao); return; }
       st.probeFeita = true;
       var alvos = ["96", "98"];
       Promise.all(alvos.map(function(docId){
-        return fb.getDoc(fb.doc(db, "oficinas", id, "patio", docId))
+        return fb.getDoc(fb.doc(db, "oficinas", PATIO_OFICINA_ID, "patio", docId))
           .then(function(snap){
             var existe = snap && (typeof snap.exists === "function" ? snap.exists() : snap.exists);
             if (!existe) return null;
@@ -10524,101 +10473,16 @@ renderPanel();
         var erros = resultados.filter(function(r){ return r && r.__probeErro; })
           .map(function(r){ return r.__probeErro; });
         st.carrosProbe = achados;
-        st.totalProbe = achados.length;
+        /* conferência que só deu erro não é "pátio vazio": não entra como
+           fonte, pra não mascarar um permission-denied do listener */
+        st.totalProbe = (erros.length && !achados.length) ? null : achados.length;
         st.probeEm = Date.now();
         st.probeTexto = achados.length
-          ? achados.map(function(d){ return d.__docId; }).join(" e ") + " existe(m) aqui"
+          ? achados.map(function(d){ return d.__docId; }).join(" e ") + " existe(m) em " + PATIO_CAMINHO_EXATO
           : erros.length ? "erro ao conferir (" + erros.join("; ") + ")"
-          : "96 e 98 não existem neste caminho/banco";
+          : "96 e 98 não existem em " + PATIO_CAMINHO_EXATO + " neste projeto/banco";
         patioRecomputar(geracao);
       });
-    });
-  }
-  function patioAssinarCandidatos(geracao){
-    Object.keys(patioUnsubs).forEach(function(id){
-      try { patioUnsubs[id](); } catch (e) {}
-    });
-    patioUnsubs = {};
-    patioPorCandidato = {};
-    patioCandidatosAtuais.forEach(function(c){
-      patioPorCandidato[c.id] = {};
-      try {
-        var ref = fb.collection(patioDbAtual, "oficinas", c.id, "patio");
-        patioUnsubs[c.id] = fb.onSnapshot(ref, function(snap){
-          if (geracao !== patioGeracao) return;
-          var st = patioPorCandidato[c.id] || (patioPorCandidato[c.id] = {});
-          var docs = patioExtrairDocs(snap);
-          st.carrosListener = docs.map(function(d){ return d.dados; });
-          st.totalListener = (snap && snap.size != null) ? snap.size : docs.length;
-          st.doCache = !!(snap && snap.metadata && snap.metadata.fromCache);
-          st.ouvidoEm = Date.now();
-          st.erroListener = null;
-          patioRecomputar(geracao);
-        }, function(err){
-          if (geracao !== patioGeracao) return;
-          var st = patioPorCandidato[c.id] || (patioPorCandidato[c.id] = {});
-          st.erroListener = err;
-          patioRecomputar(geracao);
-        });
-      } catch (e) {
-        patioPorCandidato[c.id].erroListener = e;
-      }
-      patioSondarCandidato(c.id, geracao);
-    });
-    patioRecomputar(geracao);
-  }
-  function patioDescobrir(oficinasDocs, geracao){
-    var seq = ++patioDescobertaSeq;
-    patioOficinasIdsAtual = oficinasDocs.map(function(d){ return d.id; });
-    var base = oficinasDocs.map(function(d){
-      return d.id + "|" + patioCampoTexto(d.dados, ["nomeOficina","nome"]) + "|" +
-        patioCampoTexto(d.dados, ["idOficina","oficinaId"]);
-    }).join(";");
-    /* usuários do Henrique apontam o idOficina exato, mesmo se o documento
-       da oficina estiver sem campos (só subcoleções) e não listar aqui.
-       Consulta estreita (só o e-mail dele e idOficina começando com
-       "henrique"), sem varrer a coleção usuarios inteira. */
-    var colUsuarios = fb.collection(patioDbAtual, "usuarios");
-    function buscarUsuarios(consulta){
-      return fb.getDocs(consulta)
-        .then(function(snap){ return patioExtrairDocs(snap); })
-        .catch(function(){ return []; });
-    }
-    var usuariosP = Promise.all([
-      buscarUsuarios(fb.query(colUsuarios,
-        fb.where("email", "==", "henrique.ricke2017@gmail.com"))),
-      buscarUsuarios(fb.query(colUsuarios,
-        fb.where("idOficina", ">=", "henrique"),
-        fb.where("idOficina", "<", "henrique\uf8ff")))
-    ]).then(function(listas){
-      var vistos = {}, juntos = [];
-      listas.forEach(function(lista){ lista.forEach(function(doc){
-        if (!vistos[doc.id]){ vistos[doc.id] = true; juntos.push(doc); }
-      }); });
-      return juntos;
-    });
-    usuariosP.then(function(usuariosDocs){
-      if (geracao !== patioGeracao || seq !== patioDescobertaSeq) return;
-      var candidatos = patioMontarCandidatos(oficinasDocs, usuariosDocs);
-      var assinatura = base + "||" + candidatos.map(function(c){
-        return c.id + ":" + c.pontos;
-      }).join(";");
-      if (assinatura === patioAssinatura && patioCandidatosAtuais.length){
-        patioRecomputar(geracao); /* nada mudou: só refresca o diagnóstico */
-        return;
-      }
-      patioAssinatura = assinatura;
-      patioCandidatosAtuais = candidatos;
-      if (!candidatos.length){
-        patioEscolhidoId = "";
-        patioDescobertaTexto = "nenhum documento de oficinas (nem usuário) combinou com Henrique/Auto Mecânica";
-        var erro = new Error("Não encontrei a oficina do Henrique na coleção oficinas. IDs encontrados: " +
-          (patioOficinasIdsAtual.join(", ") || "nenhum documento") + ".");
-        erro.code = "oficina-nao-encontrada";
-        patioAvisar(null, erro, { docsRecebidos: null });
-        return;
-      }
-      patioAssinarCandidatos(geracao);
     });
   }
   function iniciarPatio(forcar){
@@ -10626,14 +10490,12 @@ renderPanel();
     if (!user || String(user.email || "").trim().toLowerCase() !== CEO_EMAIL) return;
     if (!forcar && patioUidAtivo === user.uid) return; /* já ouvindo pra este login */
     if (patioRetryTimer){ clearTimeout(patioRetryTimer); patioRetryTimer = null; }
-    patioLimparListeners();
+    if (patioUnsub){ try { patioUnsub(); } catch (e) {} patioUnsub = null; }
     patioUidAtivo = user.uid;
-    patioAssinatura = ""; patioCandidatosAtuais = []; patioPorCandidato = {};
-    patioEscolhidoId = ""; patioOficinasIdsAtual = [];
-    patioDescobertaTexto = "procurando a oficina do Henrique na coleção oficinas…";
+    patioLeitura = patioNovaLeitura();
     var geracao = ++patioGeracao;
     patioTentativas++;
-    patioAvisar(null, null); /* procurando: diagnóstico já mostra login/projeto */
+    patioAvisar(null, null); /* lendo: diagnóstico já mostra login/projeto/caminho/versão */
     /* token renovado: a regra isAdminNexus() enxerga o e-mail já nesta leitura */
     var renovar = (typeof user.getIdToken === "function")
       ? user.getIdToken(true).catch(function(){ return null; })
@@ -10643,20 +10505,27 @@ renderPanel();
       var atual = auth.currentUser;
       if (!atual || atual.uid !== user.uid) return;
       try {
-        /* mesmo app/objeto do login acima, banco padrão — sem app nem
-           database nomeado no meio do caminho */
+        /* mesmo app/objeto do login acima, banco padrão — direto no
+           caminho exato, sem passar por descoberta nenhuma */
         patioDbAtual = fb.getFirestore(app);
         patioAppInfo = patioInfoBanco(patioDbAtual);
-        var refOficinas = fb.collection(patioDbAtual, "oficinas");
-        patioOficinasUnsub = fb.onSnapshot(refOficinas, function(snap){
+        var refPatio = fb.collection(patioDbAtual, "oficinas", PATIO_OFICINA_ID, "patio");
+        patioUnsub = fb.onSnapshot(refPatio, function(snap){
           if (geracao !== patioGeracao) return;
-          patioDescobrir(patioExtrairDocs(snap), geracao);
+          var st = patioLeitura;
+          var docs = patioExtrairDocs(snap);
+          st.carrosListener = docs.map(function(d){ return d.dados; });
+          st.totalListener = (snap && snap.size != null) ? snap.size : docs.length;
+          st.doCache = !!(snap && snap.metadata && snap.metadata.fromCache);
+          st.ouvidoEm = Date.now();
+          st.erroListener = null;
+          patioRecomputar(geracao);
         }, function(err){
           if (geracao !== patioGeracao) return;
-          patioDescobertaTexto = "não consegui ler a coleção oficinas pra descobrir a do Henrique";
-          patioAvisar(null, err, { docsRecebidos: null });
-          patioAgendarRetry();
+          patioLeitura.erroListener = err;
+          patioRecomputar(geracao);
         });
+        patioSondar(geracao);
       } catch (e) {
         patioAvisar(null, e, { docsRecebidos: null });
       }
@@ -10665,8 +10534,10 @@ renderPanel();
   window.__patioReiniciar = function(){
     patioFalhas = 0;
     iniciarPatio(true);
-    if (typeof toast === "function") toast("🔄 Procurando a oficina do Henrique e lendo o pátio de novo…");
+    if (typeof toast === "function") toast("🔄 Lendo " + PATIO_CAMINHO_EXATO + " de novo…");
   };
+  var versaoEl = document.getElementById("ceoVersaoValor");
+  if (versaoEl && window.__NEXUS_INDEX_VERSAO) versaoEl.textContent = window.__NEXUS_INDEX_VERSAO;
 
   var entrando = false, saindo = false, recusando = false;
   var loginManual = false, avisoPendente = "";
@@ -10903,11 +10774,11 @@ window.__iniciarPainelNexus = function(){
     const app = getApps().some(a => a.name === "[DEFAULT]") ? getApp() : initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    /* Pátio REAL do Henrique: a descoberta da oficina (coleção oficinas,
-       sem presumir ID) e o listener do patio dela moram no script do login
-       de CEO, no mesmo app Firebase do login, e (re)iniciam após o auth
-       confirmado — aqui no painel ele não é assinado de novo, pra não
-       duplicar leitura nem sobrescrever o diagnóstico. */
+    /* Pátio REAL do Henrique: o listener direto de
+       oficinas/henrique_auto_me_dk15v/patio mora no script do login de CEO,
+       no mesmo app Firebase do login, e (re)inicia após o auth confirmado
+       — aqui no painel ele não é assinado de novo, pra não duplicar
+       leitura nem sobrescrever o diagnóstico. */
 
     const pdvApp = getApps().some(a => a.name === "ProjetoPDV")
       ? getApp("ProjetoPDV")

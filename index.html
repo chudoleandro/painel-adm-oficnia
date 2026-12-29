@@ -14,7 +14,7 @@
    escritório/painel e recarrega UMA vez (com trava na sessão, sem loop),
    pra garantir que o index novo é o que está rodando. A versão aparece
    na tela de login e no diagnóstico do pátio do Henrique. */
-window.__NEXUS_INDEX_VERSAO = "tour-frontal v6 · 29/12/2026 20:34";
+window.__NEXUS_INDEX_VERSAO = "sem-tour v7 · 29/12/2026 20:48";
 window.__nexusCacheInfo = "conferindo service worker/cache…";
 (function(){
   var versao = window.__NEXUS_INDEX_VERSAO;
@@ -344,7 +344,6 @@ window.__nexusCacheInfo = "conferindo service worker/cache…";
   body.ceo-locked .collapse-toggle, body.ceo-locked #controls, body.ceo-locked #hint,
   body.ceo-locked #painelLayer, body.ceo-locked #tooltip, body.ceo-locked #confirmLayer,
   body.ceo-locked .overlay:not(#ceoLogin) { display: none !important; }
-  body.ceo-locked #tourFrame, body.ceo-locked #tourBar { display: none !important; }
   .ceo-box {
     width: min(428px, 100%); max-height: calc(100dvh - 36px); overflow-y: auto;
     background: #0b0f1a; border: 1px solid rgba(212,175,55,.5); border-radius: 24px;
@@ -483,88 +482,6 @@ window.__nexusCacheInfo = "conferindo service worker/cache…";
   }
   @media (prefers-reduced-motion: reduce) {
     .live-dot { animation: none; }
-  }
-
-  /* ---------- tour com câmera frontal pelo escritório ---------- */
-  .ctl.tour-ctl {
-    background: linear-gradient(135deg, #e8c766, #c39a2b); color: #1c1503;
-    border-color: rgba(232,199,102,.8); font-weight: 800;
-  }
-  .ctl.tour-ctl:hover { color: #1c1503; filter: brightness(1.08); }
-  #tourFrame, #tourBar { display: none; }
-  body.tour-mode header, body.tour-mode nav#menu, body.tour-mode aside#panel,
-  body.tour-mode .collapse-toggle, body.tour-mode #controls, body.tour-mode #hint,
-  body.tour-mode #tooltip { display: none !important; }
-  body.tour-mode #tourFrame { display: block; }
-  body.tour-mode #tourBar { display: block; }
-  #tourFrame {
-    position: fixed; inset: 0; z-index: 25; pointer-events: none;
-    background: radial-gradient(ellipse at 50% 42%, transparent 52%, rgba(2,4,8,.5) 100%);
-  }
-  #tourFrame .tf {
-    position: absolute; width: 34px; height: 34px;
-    border: 3px solid rgba(232,199,102,.75);
-  }
-  #tourFrame .tf.tl { top: calc(14px + env(safe-area-inset-top, 0px)); left: 14px; border-right: 0; border-bottom: 0; border-top-left-radius: 12px; }
-  #tourFrame .tf.tr { top: calc(14px + env(safe-area-inset-top, 0px)); right: 14px; border-left: 0; border-bottom: 0; border-top-right-radius: 12px; }
-  #tourFrame .tf.bl { bottom: 14px; left: 14px; border-right: 0; border-top: 0; border-bottom-left-radius: 12px; }
-  #tourFrame .tf.br { bottom: 14px; right: 14px; border-left: 0; border-top: 0; border-bottom-right-radius: 12px; }
-  .tour-live {
-    position: absolute; top: calc(22px + env(safe-area-inset-top, 0px)); left: 60px;
-    font-size: 12px; font-weight: 800; letter-spacing: .14em; color: #f3d98a;
-    background: rgba(9,12,20,.72); border: 1px solid rgba(212,175,55,.5);
-    padding: 6px 11px; border-radius: 999px; backdrop-filter: blur(8px);
-  }
-  .tour-live i { display: inline-block; width: 8px; height: 8px; border-radius: 50%;
-    background: #f87171; box-shadow: 0 0 9px #f87171; margin-right: 7px; animation: pulse 1.6s infinite; }
-  #tourBar {
-    position: fixed; z-index: 40; left: 50%; transform: translateX(-50%);
-    bottom: calc(16px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
-    width: min(880px, calc(100vw - 28px));
-    background: rgba(9,12,20,.9); border: 1px solid rgba(212,175,55,.55);
-    border-radius: 18px; padding: 15px 18px 14px; backdrop-filter: blur(14px);
-    box-shadow: 0 24px 60px rgba(0,0,0,.65);
-  }
-  .tour-progress { height: 5px; border-radius: 999px; background: rgba(255,255,255,.12); overflow: hidden; margin-bottom: 12px; }
-  .tour-progress i { display: block; height: 100%; width: 0; border-radius: 999px;
-    background: linear-gradient(90deg, #34d399, #e8c766); }
-  .tour-main { display: flex; align-items: flex-end; gap: 18px; }
-  .tour-text { flex: 1; min-width: 0; }
-  #tourKicker { margin: 0 0 3px; font-size: 11.5px; font-weight: 800; letter-spacing: .12em;
-    text-transform: uppercase; color: #e8c766; }
-  #tourTitle { margin: 0 0 4px; font-size: 22px; font-weight: 800; line-height: 1.15; }
-  #tourDesc { margin: 0; font-size: 14px; line-height: 1.5; color: #c2ccdf; }
-  #tourDots { display: flex; gap: 6px; margin-top: 11px; flex-wrap: wrap; }
-  #tourDots button {
-    width: 26px; height: 8px; min-height: 8px; padding: 0; border-radius: 999px;
-    background: rgba(255,255,255,.18); border: 0;
-  }
-  #tourDots button.on { background: #e8c766; }
-  #tourDots button.done { background: rgba(52,211,153,.75); }
-  .tour-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; flex: 0 0 auto; }
-  .tour-btns button {
-    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.18); color: #dde5f2;
-    padding: 10px 14px; border-radius: 11px; font-size: 13.5px; font-weight: 800; min-height: 44px;
-  }
-  .tour-btns button:hover:not(:disabled) { border-color: rgba(232,199,102,.75); color: #f3d98a; }
-  .tour-btns button:disabled { opacity: .35; cursor: default; }
-  .tour-btns button.primary {
-    background: linear-gradient(135deg, #e8c766, #c39a2b); color: #1c1503; border-color: transparent;
-  }
-  .tour-btns button.primary:hover { color: #1c1503; filter: brightness(1.08); }
-  @media (max-width: 760px) {
-    #tourBar { width: calc(100vw - 16px); padding: 12px 14px;
-      bottom: calc(10px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); }
-    .tour-main { flex-direction: column; align-items: stretch; gap: 11px; }
-    #tourTitle { font-size: 19px; }
-    #tourDesc { font-size: 13px; }
-    .tour-btns { justify-content: stretch; }
-    .tour-btns button { flex: 1 1 auto; padding: 10px 8px; font-size: 13px; }
-    .tour-live { left: 54px; font-size: 10.5px; }
-    #tourFrame .tf { width: 24px; height: 24px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .tour-live i { animation: none; }
   }
 
   /* ---------- painel da empresa dentro do escritório ---------- */
@@ -2264,7 +2181,6 @@ body.nx2 #painelNexus .modal{padding: 0;}
     <button class="sched-btn" data-sched-menu="plantao" type="button">🌙 Plantão</button>
   </div>
   <div class="menu-sep"></div>
-  <button class="menu-action gold" id="menuTour" type="button">🎥 Tour pelo escritório</button>
   <button class="menu-action gold" id="menuPredio" type="button">🏢 Ver o prédio aberto</button>
   <button class="menu-action" id="menuCadastro" type="button">➕ Novo cadastro na espera</button>
   <button class="menu-action gold" id="menuTelao" type="button">🖥️ Telão de clientes</button>
@@ -2277,7 +2193,6 @@ body.nx2 #painelNexus .modal{padding: 0;}
 <button class="collapse-toggle" id="panelToggle" type="button" aria-expanded="false" aria-controls="panel" aria-label="Mostrar a Visão do CEO">👑 <span class="pt-full">Visão do CEO</span><span class="pt-short">Visão CEO</span> <span class="arr" aria-hidden="true">▴</span></button>
 
 <div id="controls">
-  <button class="ctl wide tour-ctl" id="tourBtn" type="button" aria-label="Fazer tour pelo escritório com câmera frontal">🎥 Tour</button>
   <button class="ctl" id="zoomOut" type="button" aria-label="Diminuir zoom">−</button>
   <button class="ctl" id="zoomIn" type="button" aria-label="Aumentar zoom">+</button>
   <button class="ctl wide" id="resetView" type="button">Visão geral</button>
@@ -2286,29 +2201,6 @@ body.nx2 #painelNexus .modal{padding: 0;}
 <div id="hint">Toque numa sala, num computador ou num andar de cliente pra ver os detalhes</div>
 <div id="tooltip"></div>
 <div id="toast" role="status"></div>
-
-<!-- Tour com câmera frontal: moldura de câmera + legenda da parada -->
-<div id="tourFrame" aria-hidden="true">
-  <span class="tf tl"></span><span class="tf tr"></span><span class="tf bl"></span><span class="tf br"></span>
-  <div class="tour-live"><i></i>TOUR · CÂMERA FRONTAL</div>
-</div>
-<section id="tourBar" aria-label="Tour pelo escritório">
-  <div class="tour-progress" aria-hidden="true"><i id="tourProgressFill"></i></div>
-  <div class="tour-main">
-    <div class="tour-text" aria-live="polite">
-      <p id="tourKicker">Parada 1 de 10</p>
-      <h2 id="tourTitle">Recepção</h2>
-      <p id="tourDesc"></p>
-      <div id="tourDots" aria-label="Paradas do tour"></div>
-    </div>
-    <div class="tour-btns">
-      <button id="tourPrev" type="button" aria-label="Parada anterior">‹ Voltar</button>
-      <button id="tourPause" type="button" aria-label="Pausar ou continuar o tour">⏸ Pausar</button>
-      <button id="tourNext" class="primary" type="button" aria-label="Próxima parada">Próxima ›</button>
-      <button id="tourExit" type="button" aria-label="Sair do tour">✕ Sair</button>
-    </div>
-  </div>
-</section>
 
 <!-- Telão de clientes -->
 <div class="overlay" id="modalClientes" role="dialog" aria-modal="true" aria-labelledby="mcTitle">
@@ -2421,7 +2313,7 @@ body.nx2 #painelNexus .modal{padding: 0;}
     </form>
     <p class="ceo-status" id="ceoLoginStatus">Conferindo se você já está logado neste aparelho…</p>
     <p class="ceo-note">Você entra uma vez e fica logado neste aparelho até tocar em <b>Sair</b>. A conta precisa já existir no Firebase Authentication — esta tela não cria usuário novo.</p>
-    <p class="ceo-note">Versão do index: <b id="ceoVersaoValor">tour-frontal v6 · 29/12/2026 20:34</b> · tour de câmera frontal com os computadores conversando + andar do Henrique animado</p>
+    <p class="ceo-note">Versão do index: <b id="ceoVersaoValor">sem-tour v7 · 29/12/2026 20:48</b> · sem tour · computadores só conversam com quem está na mesa trabalhando + andar do Henrique animado</p>
   </div>
 </div>
 
@@ -4773,7 +4665,6 @@ var canvas = document.getElementById("scene");
 var ctx = canvas.getContext("2d");
 var VW = 0, VH = 0, DPR = 1;
 var cam = { mul:1, ox:0, oy:0, tMul:1, tOx:0, tOy:0 };
-var tourSway = { x:0, y:0 }; /* balanço leve de câmera na mão durante o tour */
 var selectedRoom = "geral", selectedObj = null, hoverObj = null;
 var WORLD_W = 24, WORLD_H = 17;
 
@@ -4805,8 +4696,8 @@ function viewCenter(){
 function proj(x, y, z){
   var s = baseScale() * cam.mul;
   var c = viewCenter();
-  return [c[0] + cam.ox + tourSway.x + (x - y) * 0.866 * s,
-          c[1] + cam.oy + tourSway.y + ((x + y) * 0.5 - (z || 0)) * s - 10.25 * s];
+  return [c[0] + cam.ox + (x - y) * 0.866 * s,
+          c[1] + cam.oy + ((x + y) * 0.5 - (z || 0)) * s - 10.25 * s];
 }
 function unit(){ return baseScale() * cam.mul; }
 
@@ -4864,202 +4755,24 @@ function showBuilding(){
   updateMenuActive(); renderPanel(); hideHint();
 }
 
-/* ================= tour com câmera frontal =================
-   A câmera entra no escritório e passeia de sala em sala, de frente
-   pra equipe trabalhando: zoom fechado, deslize suave entre as
-   paradas e um balanço leve de câmera na mão. Anda sozinho, mas dá
-   pra pausar, voltar, avançar, pular pelas barrinhas ou arrastar a
-   tela pra olhar em volta (aí ele pausa e espera você continuar). */
-var TOUR_STOPS = [
-  { room:"recepcao", title:"Recepção — a entrada",
-    text:"Começamos pela porta: balcão de atendimento, totem de informações e a Olívia recebendo quem chega. A gerente Nexus passa por aqui conferindo as entradas." },
-  { room:"espera", title:"Sala de Espera",
-    text:"Cliente novo que se cadastra senta aqui, aguardando sua confirmação. Você aprovou, o andar da loja dele sobe no prédio, abaixo do seu escritório." },
-  { room:"financeiro", title:"Financeiro",
-    text:"Mensalidades e boletos Pix sob controle, vencimento por vencimento — sem juros e sem multa, valor fechado. Repara nos dados chegando das outras salas." },
-  { room:"servidores", title:"Servidores",
-    text:"Onde os sistemas moram: Nexus Oficina, Painel e Shopping de Pontos rodando nos racks, com os projetos guardados esperando você mandar retomar." },
-  { room:"reuniao", title:"Sala de Reunião",
-    text:"A mesa onde a equipe se reúne com você, CEO. Na tela grande da parede, o faturamento real da empresa, atualizado pelo Financeiro." },
-  { room:"suporte", title:"Suporte WhatsApp",
-    text:"Atendimento de headset: dúvidas dos clientes, cobranças com link pronto pra enviar e confirmações de pagamento, tudo pelo WhatsApp." },
-  { room:"operacoes", title:"Sala de Operações",
-    text:"O coração da Nexus: seis pessoas, cada uma no seu computador, monitorando os sistemas dos clientes e os vencimentos. A gerente Nexus coordena a sala." },
-  { room:"copa", title:"Copa e Descanso",
-    text:"A pausa da equipe: café das 09:00 e das 15:30, almoço das 12:00 às 13:00, de segunda a sexta. Fora do expediente, fica o plantão." },
-  { room:"ceo", title:"Sua sala, CEO",
-    text:"E aqui é o seu lugar, leandro: atrás da sua mesa, de frente pro telão com os clientes reais. A gerente Nexus te traz o resumo do dia aqui.", dur:6200 },
-  { building:true, title:"O prédio inteiro",
-    text:"Fechando o tour de fora: seu escritório na cobertura, por cima de todos — Andar 02 do Henrique, com a oficina animada, e Andar 01 do Lucas. Fim do tour, CEO. 👑", dur:6800 }
-];
-var tour = { active:false, idx:0, paused:false, freeLook:false, elapsed:0, prev:null,
-  prevStop:null, transDir:1, transStart:0, lookBase:null };
-function tourStop(){ return TOUR_STOPS[tour.idx]; }
-function tourDuration(){ return tourStop().dur || 5400; }
-function tourApplyFocus(){
-  if (!tour.active || tour.freeLook) return;
-  var stop = tourStop();
-  if (stop.building){ cam.tMul = 1; cam.tOx = 0; cam.tOy = 0; return; }
-  var r = roomById[stop.room]; if (!r) return;
-  var mul = r.w >= 10 ? (VW > 760 ? 2.2 : 1.95) : (VW > 760 ? 2.5 : 2.2);
-  cam.tMul = mul;
-  var keep = { mul:cam.mul, ox:cam.ox, oy:cam.oy, sx:tourSway.x, sy:tourSway.y };
-  cam.mul = mul; cam.ox = 0; cam.oy = 0; tourSway.x = 0; tourSway.y = 0;
-  var p = proj(r.x + r.w/2, r.y + r.d/2, 0);
-  var target = [VW/2, VH * (VW > 760 ? 0.43 : 0.39)];
-  cam.tOx = target[0] - p[0]; cam.tOy = target[1] - p[1];
-  cam.mul = keep.mul; cam.ox = keep.ox; cam.oy = keep.oy;
-  tourSway.x = keep.sx; tourSway.y = keep.sy;
-}
-function tourUpdateBar(){
-  var stop = tourStop();
-  var room = stop.room ? roomById[stop.room] : null;
-  document.getElementById("tourKicker").textContent =
-    "Parada " + (tour.idx+1) + " de " + TOUR_STOPS.length +
-    (room ? " · Sala " + room.num : " · Prédio aberto") +
-    (tour.freeLook ? " · câmera livre, arraste pra olhar" : "");
-  document.getElementById("tourTitle").textContent = stop.title;
-  document.getElementById("tourDesc").textContent = stop.text;
-  document.getElementById("tourPrev").disabled = tour.idx === 0;
-  document.getElementById("tourNext").textContent =
-    tour.idx === TOUR_STOPS.length-1 ? "Concluir ✓" : "Próxima ›";
-  document.getElementById("tourPause").textContent =
-    tour.paused ? "▶ Continuar" : "⏸ Pausar";
-  document.getElementById("tourProgressFill").style.width =
-    Math.min(100, tour.elapsed / tourDuration() * 100) + "%";
-  var dots = document.getElementById("tourDots").children;
-  for (var i=0;i<dots.length;i++){
-    dots[i].className = i === tour.idx ? "on" : (i < tour.idx ? "done" : "");
-  }
-}
-function tourGo(i){
-  var novoIdx = Math.max(0, Math.min(TOUR_STOPS.length-1, i));
-  if (tour.active && novoIdx !== tour.idx){
-    tour.prevStop = tourStop();
-    tour.transDir = novoIdx > tour.idx ? 1 : -1;
-    tour.transStart = performance.now();
-  }
-  tour.idx = novoIdx;
-  tour.elapsed = 0; tour.freeLook = false;
-  var stop = tourStop();
-  selectedObj = null;
-  if (stop.building){
-    view.mode = "building"; view.clientId = null;
-    document.body.classList.add("building-mode");
-  } else {
-    view.mode = "office"; view.clientId = null;
-    document.body.classList.remove("building-mode");
-    selectedRoom = stop.room;
-  }
-  updateMenuActive();
-  tourApplyFocus();
-  tourUpdateBar();
-}
-function startTour(){
-  if (tour.active || document.body.classList.contains("ceo-locked")) return;
-  tour.prev = { menu:menuCollapsed, panel:panelCollapsed,
-    mode:view.mode, clientId:view.clientId, room:selectedRoom };
-  tour.active = true;
-  tour.prevStop = null; tour.lookBase = null;
-  tour.paused = !!reduceMotion; /* sem movimento automático pra quem prefere assim */
-  document.body.classList.add("tour-mode");
-  setMenuCollapsed(true); setPanelCollapsed(true);
-  hideHint();
-  tourGo(0);
-}
-function endTour(finished){
-  if (!tour.active) return;
-  tour.active = false; tour.freeLook = false;
-  tourSway.x = 0; tourSway.y = 0;
-  document.body.classList.remove("tour-mode");
-  if (finished){
-    setMenuCollapsed(true); setPanelCollapsed(true);
-    toast("🎥 Fim do tour, CEO! Toque num andar pra entrar, ou no botão Tour pra passear de novo.");
-    return;
-  }
-  var prev = tour.prev || { menu:true, panel:true, mode:"office", room:"geral" };
-  if (prev.mode === "floor" && prev.clientId) enterFloor(prev.clientId);
-  else if (prev.mode === "building") showBuilding();
-  else focusRoom(prev.room || "geral", true);
-  setMenuCollapsed(prev.menu); setPanelCollapsed(prev.panel);
-}
-function tourNext(){
-  if (tour.idx >= TOUR_STOPS.length-1){ endTour(true); return; }
-  tourGo(tour.idx + 1);
-}
-function tourUserLook(){
-  if (!tour.active || tour.freeLook) return;
-  tour.freeLook = true; tour.paused = true;
-  tour.lookBase = { ox:cam.tOx, oy:cam.tOy, mul:cam.tMul };
-  tourUpdateBar();
-}
-function tourTick(dt, t){
-  if (!tour.active){
-    tourSway.x *= 0.9; tourSway.y *= 0.9;
-    return;
-  }
-  if (!reduceMotion){
-    tourSway.x = Math.sin(t*0.00045) * 7;
-    tourSway.y = Math.cos(t*0.00038) * 4;
-  }
-  tourApplyFocus();
-  if (tour.paused) return;
-  tour.elapsed += dt;
-  if (tour.elapsed >= tourDuration()){ tourNext(); return; }
-  document.getElementById("tourProgressFill").style.width =
-    Math.min(100, tour.elapsed / tourDuration() * 100) + "%";
-}
-(function initTour(){
-  var dotsWrap = document.getElementById("tourDots");
-  TOUR_STOPS.forEach(function(stop, i){
-    var b = document.createElement("button");
-    b.type = "button";
-    b.setAttribute("aria-label", "Ir pra parada " + (i+1) + ": " + stop.title);
-    b.title = stop.title;
-    b.onclick = function(){ tourGo(i); };
-    dotsWrap.appendChild(b);
-  });
-  document.getElementById("tourBtn").onclick = startTour;
-  document.getElementById("menuTour").onclick = startTour;
-  document.getElementById("tourPrev").onclick = function(){ tourGo(tour.idx - 1); };
-  document.getElementById("tourNext").onclick = tourNext;
-  document.getElementById("tourExit").onclick = function(){ endTour(false); };
-  document.getElementById("tourPause").onclick = function(){
-    tour.paused = !tour.paused;
-    if (!tour.paused) tour.freeLook = false; /* câmera volta pro enquadramento da sala */
-    tourApplyFocus();
-    tourUpdateBar();
-  };
-  document.addEventListener("keydown", function(e){
-    if (!tour.active) return;
-    var tag = (e.target && e.target.tagName) || "";
-    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
-    if (e.key === "Escape") endTour(false);
-    else if (e.key === "ArrowRight") tourNext();
-    else if (e.key === "ArrowLeft") tourGo(tour.idx - 1);
-    else if (e.key === " "){ e.preventDefault(); document.getElementById("tourPause").click(); }
-  });
-})();
-
 /* ================= empresa se comunicando ao vivo =================
-   Pacotinhos de dados viajando pelas linhas entre computadores,
-   telas e pessoas, com balõezinhos de conversa — no escritório
-   isométrico e, de frente, em cada parada do tour. */
-var TOUR_MSGS = {
+   Pacotinhos de dados viajando pelas linhas entre os computadores,
+   com balõezinhos de conversa — mas só entre quem está sentado na
+   mesa trabalhando (expediente) ou de plantão. Quem está no café,
+   no almoço ou em casa fica fora da conversa: o computador da
+   pessoa não manda nem recebe nada enquanto ela não está na mesa. */
+var ROOM_MSGS = {
   recepcao:["Novo cliente chegou 👋","Cadastro enviado pra espera ✓","Olívia, chegou visita!","Totem atualizado ✓"],
-  espera:["Aguardando novo cadastro…","Cadastro recebido ✓","Avisando o CEO 👑","Cliente na espera"],
   financeiro:["Vencimento conferido ✓","Boleto Pix gerado","Baixa só com confirmação do CEO","Relatório enviado pra reunião"],
   servidores:["Backup concluído ✓","Sistemas no ar ✓","Sincronizado com o painel","Latência ok ⚡"],
-  reuniao:["Faturamento atualizado 📊","Dados do Financeiro chegaram","Pauta pronta ✓","CEO, tela atualizada"],
   suporte:["WhatsApp respondido 💬","Cobrança enviada ✓","Cliente confirmou o pagamento 🎉","Atendimento concluído"],
   operacoes:["Painel sincronizado ✓","Cliente liberado ✓","Monitorando vencimentos","Novo dado das salas 📡"],
-  copa:["Café passado ☕","Pausa de 10 minutos","Almoço às 12:00 🍽️","Plantão definido 🌙"],
   ceo:["Resumo do dia pronto, CEO 👑","Telão atualizado ✓","Gerente Nexus a caminho","Tudo sob controle ✓"]
 };
 var OFFICE_MSGS = ["Sincronizado ✓","Novo cadastro chegou","Vencimento conferido ✓",
   "WhatsApp respondido 💬","Backup concluído ✓","Cliente liberado ✓",
   "Relatório pronto 📊","Sistemas no ar ✓","Cobrança enviada","Dados atualizados 📡"];
-function tfBubble(x, y, text, alpha, accent){
+function chatBubble(x, y, text, alpha, accent){
   if (alpha <= 0.02) return;
   ctx.save();
   ctx.globalAlpha = Math.min(1, alpha);
@@ -5123,605 +4836,66 @@ function drawDataFlow(nodes, links, msgs, t, bubbleCount){
     var node = nodes[(cycle + s2*3) % nodes.length];
     if (!node) continue;
     var alpha = Math.min(1, local/350, (cycleMs-local)/450);
-    tfBubble(node.x, node.y - 16, msgs[(cycle + s2) % msgs.length], alpha, node.accent);
+    var pool = (node.msgs && node.msgs.length) ? node.msgs : msgs;
+    var text = pool[(cycle + s2) % pool.length];
+    if (node.name) text = node.name + ": " + text;
+    chatBubble(node.x, node.y - 16, text, alpha, node.accent);
   }
 }
 function drawOfficeDataFlow(t){
-  var rep = {}, nodes = [], links = [];
-  function addNode(key, o, accent){
-    if (!o || o._sx == null || rep[key] != null) return;
-    rep[key] = nodes.length;
-    nodes.push({ x:o._sx, y:o._sy, accent:accent });
+  /* Comunicação REAL entre os computadores: só entra na conversa quem
+     está sentado na mesa trabalhando (expediente) ou de plantão.
+     Café, almoço ou em casa: o computador da pessoa fica fora — sem
+     linha, sem pacotinho e sem balãozinho. No café e no almoço, com
+     a equipe inteira na copa, não há comunicação nenhuma. */
+  var nodes = [], byRoom = {};
+  var roomAccent = { operacoes:"#5eeab4", suporte:"#60a5fa", financeiro:"#f5b544",
+                     servidores:"#22d3ee", recepcao:"#e8c766", ceo:"#e8c766" };
+  function addNode(o, name, room){
+    if (!o || o._sx == null) return;
+    nodes.push({ x:o._sx, y:o._sy, accent:roomAccent[room] || "#5eeab4",
+                 name:name, room:room, msgs:ROOM_MSGS[room] || OFFICE_MSGS });
+    (byRoom[room] = byRoom[room] || []).push(nodes.length - 1);
   }
   OBJECTS.forEach(function(o){
-    if (o.type === "desk") addNode("desk:"+o.room, o, "#5eeab4");
-    else if (o.type === "telao") addNode("ceo", o, "#e8c766");
-    else if (o.type === "whiteboard") addNode("reuniao", o, "#c084fc");
-    else if (o.type === "server") addNode("servidores", o, "#22d3ee");
-    else if (o.type === "counter") addNode("recepcao", o, "#e8c766");
-    else if (o.type === "tv") addNode("espera", o, "#f5b544");
-    else if (o.type === "table" && o.room === "copa") addNode("copa", o, "#a3e635");
+    if (o.staff && (o.type === "desk" || o.type === "counter")){
+      var st = staffStatus(o);
+      if (st.id === "trabalhando" || st.id === "plantao")
+        addNode(o, o.staff.name, o.room);
+    }
   });
-  [["recepcao","desk:operacoes","#e8c766"],["espera","recepcao","#f5b544"],
-   ["desk:operacoes","desk:suporte","#5eeab4"],["desk:suporte","desk:financeiro","#60a5fa"],
-   ["desk:financeiro","ceo","#f5b544"],["servidores","desk:operacoes","#22d3ee"],
-   ["desk:operacoes","ceo","#5eeab4"],["reuniao","desk:financeiro","#c084fc"],
-   ["copa","desk:operacoes","#a3e635"],["desk:suporte","ceo","#60a5fa"]
-  ].forEach(function(pair){
-    if (rep[pair[0]] != null && rep[pair[1]] != null)
-      links.push([rep[pair[0]], rep[pair[1]], pair[2]]);
+  /* sua mesa, CEO: entra na conversa no expediente, com você na sala */
+  if (currentPeriod().id === "trabalho"){
+    OBJECTS.forEach(function(o){
+      if (o.type === "ceodesk") addNode(o, "CEO", "ceo");
+    });
+  }
+  if (nodes.length < 2) return;
+  var links = [], seen = {};
+  function link(a, b, color){
+    if (a == null || b == null || a === b) return;
+    var k = Math.min(a,b) + "-" + Math.max(a,b);
+    if (seen[k]) return; seen[k] = 1;
+    links.push([a, b, color]);
+  }
+  function rep(room){ return (byRoom[room] && byRoom[room].length) ? byRoom[room][0] : null; }
+  /* colegas da mesma sala conversando entre si */
+  Object.keys(byRoom).forEach(function(room){
+    var idxs = byRoom[room];
+    for (var i=1;i<idxs.length;i++) link(idxs[i-1], idxs[i], roomAccent[room]);
   });
+  /* salas conversando entre si por quem está trabalhando em cada uma;
+     no plantão, a corrente liga só quem ficou de plantão */
+  var order = ["recepcao","operacoes","suporte","financeiro","servidores","ceo"];
+  var reps = order.map(rep).filter(function(v){ return v != null; });
+  for (var j=1;j<reps.length;j++) link(reps[j-1], reps[j], nodes[reps[j]].accent);
+  /* atalhos do dia a dia, quando os dois lados estão trabalhando */
+  link(rep("operacoes"), rep("ceo"), "#5eeab4");
+  link(rep("suporte"), rep("ceo"), "#60a5fa");
+  link(rep("financeiro"), rep("ceo"), "#f5b544");
+  link(rep("servidores"), rep("operacoes"), "#22d3ee");
+  link(rep("recepcao"), rep("suporte"), "#e8c766");
   drawDataFlow(nodes, links, OFFICE_MSGS, t, 2);
-}
-
-/* ================= tour de frente pra equipe =================
-   Cada parada é renderizada na altura dos olhos: parede do fundo,
-   piso em perspectiva, mesas e pessoas de frente pra câmera. */
-var TF_GERENTE = { name:"Nexus", shirt:"#14532d", skin:"#c68642", hair:"#1c1410", hairStyle:"bun" };
-var TF_CEO = { name:"Leandro", shirt:"#3a2c10", skin:"#e8b58c", hair:"#2b2118", hairStyle:"short" };
-function tfNameTag(x, y, name, accent){
-  ctx.save();
-  ctx.font = "800 11px Manrope, sans-serif";
-  var w = ctx.measureText(name).width + 16;
-  roundRect(x-w/2, y, w, 19, 9);
-  ctx.fillStyle = "rgba(9,12,20,.82)"; ctx.fill();
-  ctx.strokeStyle = accent || "rgba(232,199,102,.65)"; ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(name, x, y+10);
-  ctx.restore();
-}
-function tfPerson(x, gy, h, p, opts, t){
-  opts = opts || {};
-  var bob = reduceMotion ? 0 : Math.sin(t*0.0022 + (opts.phase||0)*2.1) * h*0.007;
-  var headR = h*0.115;
-  var headY = opts.seated ? gy - h*0.72 + bob : gy - h + headR + bob;
-  var hipY = opts.seated ? gy - h*0.08 : gy - h*0.46 + bob;
-  var shY = headY + headR*1.25;
-  var shW = h*0.34;
-  ctx.save();
-  if (!opts.seated){
-    ctx.fillStyle = opts.pants || "#232b3d";
-    roundRect(x-shW*0.34, hipY, shW*0.3, gy-hipY-4, 5); ctx.fill();
-    roundRect(x+shW*0.05, hipY, shW*0.3, gy-hipY-4, 5); ctx.fill();
-    ctx.fillStyle = "#11151f";
-    ctx.beginPath(); ctx.ellipse(x-shW*0.2, gy-2, shW*0.2, 4.5, 0, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(x+shW*0.2, gy-2, shW*0.2, 4.5, 0, 0, Math.PI*2); ctx.fill();
-  }
-  /* cabelo atrás (longo / rabo) */
-  if (p.hairStyle === "long"){
-    ctx.fillStyle = p.hair;
-    roundRect(x-headR*1.08, headY-headR*0.7, headR*2.16, h*0.34, headR*0.9); ctx.fill();
-  } else if (p.hairStyle === "pony"){
-    ctx.strokeStyle = p.hair; ctx.lineWidth = headR*0.55; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(x+headR*0.8, headY-headR*0.5);
-    ctx.quadraticCurveTo(x+headR*1.5, headY+headR*0.7, x+headR*1.15, headY+h*0.2); ctx.stroke();
-  }
-  /* torso */
-  var tg = ctx.createLinearGradient(x, shY, x, hipY+h*0.1);
-  tg.addColorStop(0, shade(p.shirt, 1.25)); tg.addColorStop(1, shade(p.shirt, 0.78));
-  ctx.beginPath();
-  ctx.moveTo(x-shW/2, hipY+h*0.08);
-  ctx.quadraticCurveTo(x-shW/2, shY, x-shW*0.28, shY-headR*0.25);
-  ctx.lineTo(x+shW*0.28, shY-headR*0.25);
-  ctx.quadraticCurveTo(x+shW/2, shY, x+shW/2, hipY+h*0.08);
-  ctx.closePath(); ctx.fillStyle = tg; ctx.fill();
-  if (opts.blazer){
-    ctx.fillStyle = "#f3ead2";
-    ctx.beginPath(); ctx.moveTo(x-shW*0.16, shY); ctx.lineTo(x+shW*0.16, shY);
-    ctx.lineTo(x, hipY+h*0.02); ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = "rgba(232,199,102,.8)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(x-shW*0.16, shY); ctx.lineTo(x, hipY+h*0.02);
-    ctx.lineTo(x+shW*0.16, shY); ctx.stroke();
-  }
-  /* braços */
-  ctx.strokeStyle = shade(p.shirt, 0.95); ctx.lineWidth = h*0.075; ctx.lineCap = "round";
-  var handY = opts.seated ? gy - h*0.16 : hipY + h*0.1;
-  var typeBob = (opts.seated && !reduceMotion) ? Math.sin(t*0.018 + (opts.phase||0)*3)*h*0.012 : 0;
-  ctx.beginPath(); ctx.moveTo(x-shW*0.46, shY+h*0.05);
-  ctx.quadraticCurveTo(x-shW*0.62, shY+h*0.24, x-shW*0.3, handY+typeBob); ctx.stroke();
-  if (opts.wave){
-    var wv = reduceMotion ? 0 : Math.sin(t*0.008 + (opts.phase||0))*h*0.03;
-    ctx.beginPath(); ctx.moveTo(x+shW*0.46, shY+h*0.05);
-    ctx.quadraticCurveTo(x+shW*0.72, shY-h*0.1, x+shW*0.62+wv, shY-h*0.3); ctx.stroke();
-    ctx.fillStyle = p.skin;
-    ctx.beginPath(); ctx.arc(x+shW*0.62+wv, shY-h*0.32, h*0.045, 0, Math.PI*2); ctx.fill();
-  } else {
-    ctx.beginPath(); ctx.moveTo(x+shW*0.46, shY+h*0.05);
-    ctx.quadraticCurveTo(x+shW*0.62, shY+h*0.24, x+shW*0.3, handY-typeBob); ctx.stroke();
-  }
-  ctx.fillStyle = p.skin;
-  ctx.beginPath(); ctx.arc(x-shW*0.3, handY+typeBob, h*0.04, 0, Math.PI*2); ctx.fill();
-  if (!opts.wave){ ctx.beginPath(); ctx.arc(x+shW*0.3, handY-typeBob, h*0.04, 0, Math.PI*2); ctx.fill(); }
-  if (opts.cup){
-    ctx.fillStyle = "#f8fafc"; roundRect(x+shW*0.22, handY-h*0.07, h*0.09, h*0.1, 3); ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,.65)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(x+shW*0.27, handY-h*0.09);
-    ctx.quadraticCurveTo(x+shW*0.24, handY-h*0.15, x+shW*0.28, handY-h*0.19); ctx.stroke();
-  }
-  /* cabeça */
-  ctx.fillStyle = p.skin;
-  ctx.beginPath(); ctx.arc(x, headY, headR, 0, Math.PI*2); ctx.fill();
-  ctx.fillStyle = p.hair;
-  ctx.beginPath(); ctx.arc(x, headY-headR*0.18, headR*1.02, Math.PI*1.02, Math.PI*1.98);
-  ctx.quadraticCurveTo(x, headY-headR*0.55, x-headR*1.02, headY-headR*0.18);
-  ctx.closePath(); ctx.fill();
-  if (p.hairStyle === "bun"){
-    ctx.beginPath(); ctx.arc(x, headY-headR*1.12, headR*0.48, 0, Math.PI*2); ctx.fill();
-  }
-  ctx.fillStyle = "#1c1410";
-  ctx.beginPath(); ctx.arc(x-headR*0.36, headY+headR*0.05, Math.max(1.6,headR*0.09), 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(x+headR*0.36, headY+headR*0.05, Math.max(1.6,headR*0.09), 0, Math.PI*2); ctx.fill();
-  ctx.strokeStyle = "rgba(28,20,16,.75)"; ctx.lineWidth = Math.max(1.4, headR*0.08);
-  ctx.beginPath(); ctx.arc(x, headY+headR*0.28, headR*0.42, Math.PI*0.15, Math.PI*0.85); ctx.stroke();
-  if (opts.headset){
-    ctx.strokeStyle = "#11151f"; ctx.lineWidth = Math.max(2.5, headR*0.16);
-    ctx.beginPath(); ctx.arc(x, headY-headR*0.08, headR*1.12, Math.PI*1.05, Math.PI*1.95); ctx.stroke();
-    ctx.fillStyle = "#11151f";
-    roundRect(x-headR*1.32, headY-headR*0.25, headR*0.42, headR*0.85, headR*0.2); ctx.fill();
-    roundRect(x+headR*0.9, headY-headR*0.25, headR*0.42, headR*0.85, headR*0.2); ctx.fill();
-    ctx.strokeStyle = "#11151f"; ctx.lineWidth = Math.max(2, headR*0.11);
-    ctx.beginPath(); ctx.moveTo(x+headR*1.1, headY+headR*0.55);
-    ctx.quadraticCurveTo(x+headR*0.95, headY+headR*0.95, x+headR*0.45, headY+headR*0.82); ctx.stroke();
-    ctx.fillStyle = "#34d399";
-    ctx.beginPath(); ctx.arc(x+headR*0.42, headY+headR*0.82, Math.max(2,headR*0.13), 0, Math.PI*2); ctx.fill();
-  }
-  ctx.restore();
-  return { x:x, y:headY-headR, accent:opts.accent };
-}
-function tfMonitor(x, yTop, w, accent, kind, t){
-  var h = w*0.62;
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 5;
-  roundRect(x-w/2, yTop, w, h, 7); ctx.fillStyle = "#0b0f1a"; ctx.fill();
-  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-  var g = ctx.createLinearGradient(x, yTop, x, yTop+h);
-  g.addColorStop(0, "#0d2138"); g.addColorStop(1, "#071120");
-  roundRect(x-w/2+4, yTop+4, w-8, h-8, 5); ctx.fillStyle = g; ctx.fill();
-  ctx.strokeStyle = accent; ctx.globalAlpha = 0.65; ctx.lineWidth = 1.4; ctx.stroke();
-  ctx.globalAlpha = 1;
-  var ix = x-w/2+11, iw = w-22, iy = yTop+11;
-  ctx.fillStyle = accent; roundRect(ix, iy, iw*0.55, 6, 3); ctx.fill();
-  if (kind === "chat"){
-    for (var c=0;c<3;c++){
-      var cw = iw*(0.52+((c*37)%30)/100);
-      roundRect(c%2 ? ix+iw-cw : ix, iy+15+c*(h*0.24), cw, h*0.17, 7);
-      ctx.fillStyle = c%2 ? "rgba(52,211,153,.75)" : "rgba(226,232,240,.8)"; ctx.fill();
-    }
-  } else if (kind === "bars"){
-    for (var b=0;b<5;b++){
-      var bh = (h*0.28) + (reduceMotion ? 0.5 : 0.5+0.5*Math.sin(t*0.002+b*1.4)) * h*0.34;
-      roundRect(ix+b*(iw/5)+3, yTop+h-12-bh, iw/5-7, bh, 3);
-      ctx.fillStyle = b%2 ? accent : "#5eeab4"; ctx.globalAlpha = 0.9; ctx.fill(); ctx.globalAlpha = 1;
-    }
-  } else {
-    for (var l=0;l<4;l++){
-      roundRect(ix, iy+15+l*(h*0.19), iw*(0.45+((l*29)%45)/100), 5.5, 3);
-      ctx.fillStyle = l===0 ? "#5eeab4" : "rgba(203,213,225,.75)"; ctx.fill();
-    }
-  }
-  ctx.fillStyle = "#232b3d";
-  ctx.fillRect(x-4, yTop+h, 8, w*0.1);
-  roundRect(x-w*0.22, yTop+h+w*0.1, w*0.44, 5, 2.5); ctx.fill();
-  ctx.restore();
-  return { x:x, y:yTop+h/2, accent:accent };
-}
-function tfDesk(x, gy, w, person, opts, t, nodes){
-  opts = opts || {};
-  var deskH = Math.max(46, VH*0.085) * (opts.big ? 1.18 : 1);
-  var topY = gy - deskH;
-  var head = null;
-  if (person){
-    head = tfPerson(x + w*0.17, topY + deskH*0.32, opts.ph || VH*0.24, person,
-      { seated:true, headset:opts.headset, blazer:opts.blazer, phase:opts.phase, accent:opts.accent }, t);
-  }
-  ctx.save();
-  ctx.beginPath(); ctx.ellipse(x, gy+5, w*0.56, 10, 0, 0, Math.PI*2);
-  ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.fill();
-  var fg = ctx.createLinearGradient(x, topY, x, gy);
-  fg.addColorStop(0, "#2a3350"); fg.addColorStop(1, "#161d2e");
-  roundRect(x-w/2, topY+8, w, deskH-8, 7); ctx.fillStyle = fg; ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,.12)"; ctx.lineWidth = 1; ctx.stroke();
-  ctx.fillStyle = opts.accent || "#e8c766";
-  ctx.fillRect(x-w/2, topY+8, w, 3.5);
-  ctx.beginPath();
-  ctx.moveTo(x-w*0.56, topY+10); ctx.lineTo(x-w*0.47, topY-7);
-  ctx.lineTo(x+w*0.47, topY-7); ctx.lineTo(x+w*0.56, topY+10);
-  ctx.closePath(); ctx.fillStyle = "#39445c"; ctx.fill();
-  ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.stroke();
-  ctx.restore();
-  var mon = tfMonitor(x - w*0.2, topY - w*0.36, w*0.52, opts.accent || "#5eeab4", opts.screen, t);
-  ctx.save();
-  roundRect(x-w*0.02, topY-3, w*0.4, 7, 3); ctx.fillStyle = "#11151f"; ctx.fill();
-  ctx.fillStyle = "#f8fafc"; roundRect(x+w*0.36, topY-11, 11, 12, 2); ctx.fill();
-  ctx.restore();
-  if (person) tfNameTag(x, gy+8, person.name, opts.accent);
-  var idx = {};
-  if (nodes){
-    idx.mon = nodes.push(mon)-1;
-    if (head) idx.head = nodes.push(head)-1;
-  }
-  return idx;
-}
-function tfPlant(x, gy, s){
-  ctx.save();
-  ctx.beginPath(); ctx.ellipse(x, gy+3, s*0.42, 6, 0, 0, Math.PI*2);
-  ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.fill();
-  ctx.fillStyle = "#7c4a21";
-  ctx.beginPath(); ctx.moveTo(x-s*0.3, gy-s*0.42); ctx.lineTo(x+s*0.3, gy-s*0.42);
-  ctx.lineTo(x+s*0.22, gy); ctx.lineTo(x-s*0.22, gy); ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = "#166534"; ctx.lineWidth = Math.max(2.5,s*0.06); ctx.lineCap = "round";
-  for (var i=-2;i<=2;i++){
-    ctx.beginPath(); ctx.moveTo(x, gy-s*0.4);
-    ctx.quadraticCurveTo(x+i*s*0.22, gy-s*0.85, x+i*s*0.34, gy-s*(1.05-Math.abs(i)*0.13));
-    ctx.stroke();
-    ctx.fillStyle = i%2 ? "#22c55e" : "#16a34a";
-    ctx.beginPath(); ctx.ellipse(x+i*s*0.34, gy-s*(1.08-Math.abs(i)*0.13), s*0.17, s*0.1, i*0.5, 0, Math.PI*2); ctx.fill();
-  }
-  ctx.restore();
-}
-function tfSofa(x, gy, w, color){
-  var h = w*0.34;
-  ctx.save();
-  ctx.beginPath(); ctx.ellipse(x, gy+4, w*0.54, 9, 0, 0, Math.PI*2);
-  ctx.fillStyle = "rgba(0,0,0,.4)"; ctx.fill();
-  roundRect(x-w/2, gy-h, w, h*0.72, 14); ctx.fillStyle = shade(color,1.12); ctx.fill();
-  roundRect(x-w/2, gy-h*0.48, w, h*0.48, 12); ctx.fillStyle = color; ctx.fill();
-  roundRect(x-w/2-8, gy-h*0.72, w*0.14, h*0.72, 10); ctx.fillStyle = shade(color,0.85); ctx.fill();
-  roundRect(x+w/2-w*0.14+8, gy-h*0.72, w*0.14, h*0.72, 10); ctx.fill();
-  ctx.strokeStyle = "rgba(0,0,0,.35)"; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(x, gy-h*0.95); ctx.lineTo(x, gy-h*0.5); ctx.stroke();
-  ctx.restore();
-}
-function tfWallScreen(x, y, w, h, title, accent, kind, t){
-  ctx.save();
-  ctx.shadowColor = "rgba(0,0,0,.6)"; ctx.shadowBlur = 20; ctx.shadowOffsetY = 7;
-  roundRect(x-w/2, y, w, h, 12); ctx.fillStyle = "#0b0f1a"; ctx.fill();
-  ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
-  var g = ctx.createLinearGradient(x, y, x, y+h);
-  g.addColorStop(0, "#0d2138"); g.addColorStop(1, "#071120");
-  roundRect(x-w/2+6, y+6, w-12, h-12, 9); ctx.fillStyle = g; ctx.fill();
-  ctx.strokeStyle = accent; ctx.globalAlpha = 0.7; ctx.lineWidth = 1.6; ctx.stroke(); ctx.globalAlpha = 1;
-  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.font = "800 " + Math.max(13, Math.min(20, w*0.045)) + "px Manrope, sans-serif";
-  ctx.fillText(title, x, y+h*0.16);
-  var ix = x-w/2+22, iw = w-44, iy = y+h*0.3;
-  if (kind === "cards"){
-    ["L","H"].forEach(function(letter, i){
-      var cw = iw*0.46, cx = ix + i*(cw+iw*0.08);
-      roundRect(cx, iy, cw, h*0.52, 10);
-      ctx.fillStyle = "rgba(255,255,255,.07)"; ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,.16)"; ctx.stroke();
-      ctx.beginPath(); ctx.arc(cx+cw/2, iy+h*0.2, Math.min(24,h*0.14), 0, Math.PI*2);
-      ctx.fillStyle = i ? "#34d399" : "#f5b544"; ctx.fill();
-      ctx.fillStyle = "#10131c"; ctx.font = "800 " + Math.min(24,h*0.16) + "px Manrope, sans-serif";
-      ctx.fillText(letter, cx+cw/2, iy+h*0.2+1);
-      roundRect(cx+cw*0.2, iy+h*0.38, cw*0.6, 6, 3);
-      ctx.fillStyle = "rgba(226,232,240,.8)"; ctx.fill();
-    });
-  } else if (kind === "chat"){
-    for (var c=0;c<3;c++){
-      var bw = iw*(0.5+((c*31)%28)/100);
-      roundRect(c%2 ? ix+iw-bw : ix, iy+c*h*0.2, bw, h*0.15, 9);
-      ctx.fillStyle = c%2 ? "rgba(52,211,153,.8)" : "rgba(226,232,240,.85)"; ctx.fill();
-    }
-  } else if (kind === "status"){
-    for (var s3=0;s3<3;s3++){
-      roundRect(ix, iy+s3*h*0.2, iw*0.72, 7, 3.5);
-      ctx.fillStyle = "rgba(203,213,225,.8)"; ctx.fill();
-      ctx.fillStyle = "#34d399"; ctx.font = "800 15px Manrope, sans-serif";
-      ctx.fillText("✓", ix+iw*0.88, iy+s3*h*0.2+4);
-    }
-  } else {
-    for (var b=0;b<6;b++){
-      var bh = h*0.18 + (reduceMotion ? 0.5 : 0.5+0.5*Math.sin(t*0.0018+b*1.2)) * h*0.34;
-      roundRect(ix+b*(iw/6)+4, y+h-18-bh, iw/6-9, bh, 4);
-      ctx.fillStyle = b%2 ? accent : "#5eeab4"; ctx.fill();
-    }
-  }
-  ctx.restore();
-  return { x:x, y:y+h/2, accent:accent };
-}
-function tfRack(x, gy, w, h, t, seed){
-  ctx.save();
-  ctx.beginPath(); ctx.ellipse(x, gy+4, w*0.56, 8, 0, 0, Math.PI*2);
-  ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.fill();
-  var g = ctx.createLinearGradient(x-w/2, gy-h, x+w/2, gy);
-  g.addColorStop(0, "#232b3d"); g.addColorStop(1, "#11161f");
-  roundRect(x-w/2, gy-h, w, h, 8); ctx.fillStyle = g; ctx.fill();
-  ctx.strokeStyle = "rgba(34,211,238,.45)"; ctx.lineWidth = 1.4; ctx.stroke();
-  for (var r=0;r<6;r++){
-    var ry = gy-h+12+r*(h-24)/6;
-    roundRect(x-w/2+8, ry, w-16, (h-24)/6-6, 4);
-    ctx.fillStyle = "rgba(255,255,255,.05)"; ctx.fill();
-    for (var d=0;d<4;d++){
-      var on = reduceMotion || Math.sin(t*0.006 + seed*7 + r*2.3 + d*1.7) > -0.25;
-      ctx.fillStyle = on ? (d===3 ? "#f5b544" : "#34d399") : "rgba(100,116,139,.5)";
-      ctx.beginPath(); ctx.arc(x-w/2+18+d*13, ry+((h-24)/6-6)/2, 3, 0, Math.PI*2); ctx.fill();
-    }
-  }
-  ctx.restore();
-  return { x:x, y:gy-h*0.72, accent:"#22d3ee" };
-}
-function tfRoomShell(r, t){
-  var phase = visualPhase();
-  var bg = ctx.createLinearGradient(0,0,0,VH);
-  bg.addColorStop(0, phase === "day" ? "#16233c" : "#070b16");
-  bg.addColorStop(1, "#05070d");
-  ctx.fillStyle = bg; ctx.fillRect(0,0,VW,VH);
-  var bx0 = VW*0.13, bx1 = VW*0.87, by0 = VH*0.1, by1 = VH*0.58;
-  /* teto e paredes laterais */
-  poly([[0,0],[VW,0],[bx1,by0],[bx0,by0]], "#0d1322");
-  poly([[0,0],[bx0,by0],[bx0,by1],[0,VH*0.72]], shade(r.floor,0.82));
-  poly([[VW,0],[bx1,by0],[bx1,by1],[VW,VH*0.72]], shade(r.floor,0.72));
-  /* parede do fundo */
-  var wg = ctx.createLinearGradient(0,by0,0,by1);
-  wg.addColorStop(0, shade(r.floor,1.5)); wg.addColorStop(1, shade(r.floor,1.08));
-  ctx.fillStyle = wg; ctx.fillRect(bx0,by0,bx1-bx0,by1-by0);
-  ctx.strokeStyle = "rgba(255,255,255,.06)"; ctx.lineWidth = 1;
-  for (var px=bx0+VW*0.09; px<bx1; px+=VW*0.09){
-    ctx.beginPath(); ctx.moveTo(px,by0); ctx.lineTo(px,by1); ctx.stroke();
-  }
-  /* janelas laterais do fundo com a cidade */
-  [bx0+VW*0.025, bx1-VW*0.085].forEach(function(wx, wi){
-    var ww = VW*0.06, wy = VH*0.17, wh = VH*0.3;
-    var sky = ctx.createLinearGradient(0,wy,0,wy+wh);
-    sky.addColorStop(0, phase === "day" ? "#7dd3fc" : "#0b1d3a");
-    sky.addColorStop(1, phase === "day" ? "#e0f2fe" : "#12305e");
-    roundRect(wx,wy,ww,wh,8); ctx.fillStyle = sky; ctx.fill();
-    ctx.strokeStyle = "rgba(232,199,102,.55)"; ctx.lineWidth = 2; ctx.stroke();
-    ctx.fillStyle = phase === "day" ? "rgba(30,64,175,.35)" : "rgba(251,191,36,.9)";
-    for (var i=0;i<14;i++){
-      var lx = wx+6+seeded(wi*40+i*3)*(ww-12), ly = wy+wh*0.45+seeded(wi*40+i*7)*wh*0.48;
-      ctx.fillRect(lx,ly,3,4);
-    }
-    ctx.strokeStyle = "rgba(11,15,26,.6)"; ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.moveTo(wx+ww/2,wy); ctx.lineTo(wx+ww/2,wy+wh); ctx.stroke();
-  });
-  /* piso em perspectiva */
-  var fg = ctx.createLinearGradient(0,by1,0,VH);
-  fg.addColorStop(0, shade(r.floor,1.18)); fg.addColorStop(1, shade(r.floor,0.55));
-  poly([[bx0,by1],[bx1,by1],[VW,VH],[0,VH]], fg);
-  ctx.strokeStyle = "rgba(255,255,255,.07)"; ctx.lineWidth = 1.4;
-  for (var fx=-3;fx<=3;fx++){
-    ctx.beginPath(); ctx.moveTo(VW/2+fx*VW*0.09, by1);
-    ctx.lineTo(VW/2+fx*VW*0.24, VH); ctx.stroke();
-  }
-  [0.64,0.72,0.82,0.94].forEach(function(fy){
-    ctx.beginPath(); ctx.moveTo(0,VH*fy); ctx.lineTo(VW,VH*fy); ctx.stroke();
-  });
-  ctx.beginPath(); ctx.ellipse(VW/2, VH*0.74, VW*0.3, VH*0.075, 0, 0, Math.PI*2);
-  ctx.fillStyle = rgbaHex(r.accent,0.1); ctx.fill();
-  ctx.strokeStyle = rgbaHex(r.accent,0.4); ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = "rgba(6,9,16,.8)"; ctx.fillRect(bx0,by1-8,bx1-bx0,8);
-  /* luminárias do teto */
-  [0.32,0.5,0.68].forEach(function(fx2){
-    var lx = VW*fx2, ly = VH*0.055;
-    var cone = ctx.createLinearGradient(0,ly,0,VH*0.5);
-    cone.addColorStop(0,"rgba(255,230,160,.16)"); cone.addColorStop(1,"rgba(255,230,160,0)");
-    poly([[lx-VW*0.035,ly],[lx+VW*0.035,ly],[lx+VW*0.11,VH*0.5],[lx-VW*0.11,VH*0.5]], cone);
-    roundRect(lx-VW*0.04, ly-4, VW*0.08, 8, 4);
-    ctx.fillStyle = "#fde68a"; ctx.shadowColor = "#fde68a"; ctx.shadowBlur = 16; ctx.fill();
-    ctx.shadowBlur = 0;
-  });
-  /* placa da sala */
-  var sign = r.num + " · " + r.name;
-  ctx.font = "800 " + Math.max(14, Math.min(21, VW*0.02)) + "px Manrope, sans-serif";
-  var sw = ctx.measureText(sign).width + 34;
-  roundRect(VW/2-sw/2, VH*0.115, sw, 34, 17);
-  ctx.fillStyle = "rgba(9,12,20,.88)"; ctx.fill();
-  ctx.strokeStyle = r.accent; ctx.lineWidth = 1.6; ctx.stroke();
-  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(sign, VW/2, VH*0.115+18);
-}
-function drawTourRoom(stop, t, offX){
-  var r = roomById[stop.room]; if (!r) return;
-  ctx.save();
-  ctx.translate(offX, 0);
-  tfRoomShell(r, t);
-  var nodes = [], links = [];
-  var X = function(f){ return VW*f; }, Y = function(f){ return VH*f; };
-  var backGY = Y(0.635), frontGY = Y(0.775);
-  var backPH = Math.min(Y(0.215), VW*0.36), frontPH = Math.min(Y(0.27), VW*0.44);
-  var backDW = Math.min(VW*0.235, 310), frontDW = Math.min(VW*0.275, 350);
-  var staff = STAFF[stop.room] || [];
-  function link(a,b,color){ if (a != null && b != null) links.push([a,b,color]); }
-  if (stop.room === "recepcao"){
-    var scr = nodes.push(tfWallScreen(X(0.5), Y(0.185), Math.min(VW*0.4,500), Y(0.2),
-      "Nexus Automações", r.accent, "status", t))-1;
-    tfSofa(X(0.21), frontGY, Math.min(VW*0.24,300), "#232c44");
-    tfPlant(X(0.1), frontGY, Y(0.13)); tfPlant(X(0.9), frontGY, Y(0.13));
-    /* totem */
-    ctx.save();
-    roundRect(X(0.8), Y(0.42), VW*0.055, Y(0.3), 9); ctx.fillStyle = "#161d2e"; ctx.fill();
-    ctx.strokeStyle = r.accent; ctx.lineWidth = 1.6; ctx.stroke();
-    roundRect(X(0.8)+6, Y(0.44), VW*0.055-12, Y(0.17), 6); ctx.fillStyle = "#0d2138"; ctx.fill();
-    ctx.fillStyle = "#5eeab4"; ctx.textAlign = "center";
-    ctx.font = "800 " + Math.max(11,VW*0.014) + "px Manrope, sans-serif";
-    ctx.fillText("NEXUS", X(0.8)+VW*0.0275, Y(0.5));
-    ctx.restore();
-    var totem = nodes.push({ x:X(0.827), y:Y(0.5), accent:r.accent })-1;
-    var olivia = tfDesk(X(0.5), frontGY, Math.min(VW*0.34,430), staff[0],
-      { accent:r.accent, ph:frontPH, big:true, screen:"lines", phase:1 }, t, nodes);
-    var nexusHead = nodes.push(tfPerson(X(0.7), frontGY, frontPH*1.02, TF_GERENTE,
-      { blazer:true, wave:true, phase:2, accent:"#34d399" }, t))-1;
-    tfNameTag(X(0.7), frontGY+8, "Nexus · gerente", "#34d399");
-    link(totem, olivia.mon, r.accent); link(olivia.mon, scr, "#5eeab4");
-    link(nexusHead, olivia.head, "#34d399"); link(scr, nexusHead, r.accent);
-  } else if (stop.room === "espera"){
-    var tv = nodes.push(tfWallScreen(X(0.5), Y(0.185), Math.min(VW*0.42,520), Y(0.21),
-      "Novos cadastros", r.accent, "status", t))-1;
-    tfSofa(X(0.36), frontGY, Math.min(VW*0.36,440), "#2a3350");
-    tfSofa(X(0.72), backGY, Math.min(VW*0.26,320), "#232c44");
-    tfPlant(X(0.1), frontGY, Y(0.13)); tfPlant(X(0.91), frontGY, Y(0.13));
-    ctx.save();
-    ctx.beginPath(); ctx.ellipse(X(0.36), Y(0.8), VW*0.09, Y(0.022), 0, 0, Math.PI*2);
-    ctx.fillStyle = "#39445c"; ctx.fill();
-    ctx.fillRect(X(0.36)-4, Y(0.8), 8, Y(0.045));
-    roundRect(X(0.36)-22, Y(0.775), 44, 30, 4); ctx.fillStyle = "#0d2138"; ctx.fill();
-    ctx.strokeStyle = r.accent; ctx.stroke();
-    ctx.restore();
-    var tablet = nodes.push({ x:X(0.36), y:Y(0.79), accent:r.accent })-1;
-    link(tv, tablet, r.accent); link(tablet, tv, "#5eeab4");
-  } else if (stop.room === "copa"){
-    var clockScr = nodes.push(tfWallScreen(X(0.5), Y(0.185), Math.min(VW*0.34,420), Y(0.18),
-      "Horários da equipe", r.accent, "status", t))-1;
-    /* bancada + cafeteira + geladeira */
-    ctx.save();
-    roundRect(X(0.14), Y(0.47), VW*0.3, Y(0.16), 8); ctx.fillStyle = "#2a3350"; ctx.fill();
-    ctx.fillStyle = "#39445c"; ctx.fillRect(X(0.14), Y(0.47), VW*0.3, 8);
-    roundRect(X(0.2), Y(0.38), VW*0.07, Y(0.09), 6); ctx.fillStyle = "#11151f"; ctx.fill();
-    ctx.fillStyle = "#5eeab4"; ctx.beginPath(); ctx.arc(X(0.235), Y(0.415), 4, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
-    var steam = reduceMotion ? 0 : Math.sin(t*0.004)*5;
-    ctx.beginPath(); ctx.moveTo(X(0.235), Y(0.375));
-    ctx.quadraticCurveTo(X(0.235)+steam, Y(0.345), X(0.235)-steam, Y(0.315)); ctx.stroke();
-    roundRect(X(0.78), Y(0.34), VW*0.1, Y(0.29), 9); ctx.fillStyle = "#cbd5e1"; ctx.fill();
-    ctx.strokeStyle = "rgba(15,23,42,.35)"; ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(X(0.78), Y(0.44)); ctx.lineTo(X(0.88), Y(0.44)); ctx.stroke();
-    ctx.restore();
-    tfSofa(X(0.17), frontGY, Math.min(VW*0.22,270), "#2f4630");
-    var copaPeople = [STAFF.operacoes[0], STAFF.suporte[0], STAFF.financeiro[1]];
-    var heads = [];
-    [0.42,0.58,0.74].forEach(function(fx, i){
-      ctx.save();
-      ctx.beginPath(); ctx.ellipse(X(fx), Y(0.735), VW*0.075, Y(0.02), 0, 0, Math.PI*2);
-      ctx.fillStyle = "#4a3826"; ctx.fill();
-      ctx.fillRect(X(fx)-4, Y(0.735), 8, Y(0.04));
-      ctx.restore();
-      heads.push(nodes.push(tfPerson(X(fx), Y(0.735), frontPH*0.92, copaPeople[i],
-        { seated:true, cup:true, phase:i+1, accent:r.accent }, t))-1);
-      tfNameTag(X(fx), frontGY+8, copaPeople[i].name, r.accent);
-    });
-    link(clockScr, heads[0], r.accent); link(heads[0], heads[1], "#5eeab4");
-    link(heads[1], heads[2], "#5eeab4"); link(heads[2], clockScr, r.accent);
-  } else if (stop.room === "servidores"){
-    var srvScr = nodes.push(tfWallScreen(X(0.5), Y(0.185), Math.min(VW*0.36,440), Y(0.17),
-      "Sistemas no ar ✓", r.accent, "status", t))-1;
-    var racks = [];
-    [0.24,0.41,0.58,0.75].forEach(function(fx, i){
-      racks.push(nodes.push(tfRack(X(fx), backGY+Y(0.02), Math.min(VW*0.13,150), Y(0.3), t, i))-1);
-    });
-    var nina = tfDesk(X(0.62), frontGY, frontDW, staff[0],
-      { accent:r.accent, ph:frontPH, screen:"lines", phase:3 }, t, nodes);
-    tfPlant(X(0.12), frontGY, Y(0.12));
-    link(racks[0], racks[1], r.accent); link(racks[1], racks[2], "#5eeab4");
-    link(racks[2], racks[3], r.accent); link(racks[3], nina.mon, "#5eeab4");
-    link(nina.mon, srvScr, r.accent); link(srvScr, racks[0], "#5eeab4");
-  } else if (stop.room === "reuniao"){
-    var fatScr = nodes.push(tfWallScreen(X(0.5), Y(0.185), Math.min(VW*0.46,560), Y(0.22),
-      "Faturamento real", r.accent, "bars", t))-1;
-    var present = nodes.push(tfPerson(X(0.76), backGY+Y(0.03), backPH*1.05, TF_GERENTE,
-      { blazer:true, wave:true, phase:2, accent:"#34d399" }, t))-1;
-    tfNameTag(X(0.76), backGY+Y(0.03)+6, "Nexus", "#34d399");
-    var meetPeople = [STAFF.operacoes[0], STAFF.operacoes[2], STAFF.suporte[0], STAFF.financeiro[0]];
-    var mHeads = [];
-    [0.3,0.44,0.58].forEach(function(fx, i){
-      mHeads.push(nodes.push(tfPerson(X(fx), Y(0.7), frontPH*0.9, meetPeople[i],
-        { seated:true, phase:i+1, accent:r.accent }, t))-1);
-    });
-    /* mesa de reunião em perspectiva */
-    ctx.save();
-    ctx.beginPath(); ctx.ellipse(X(0.44), frontGY+6, VW*0.3, 11, 0, 0, Math.PI*2);
-    ctx.fillStyle = "rgba(0,0,0,.42)"; ctx.fill();
-    poly([[X(0.2),Y(0.71)],[X(0.68),Y(0.71)],[X(0.74),frontGY],[X(0.14),frontGY]], "#2c2444");
-    ctx.strokeStyle = rgbaHex(r.accent,0.65); ctx.lineWidth = 2; ctx.stroke();
-    [0.32,0.46,0.58].forEach(function(fx){
-      roundRect(X(fx)-26, Y(0.725), 52, 34, 4); ctx.fillStyle = "#0d2138"; ctx.fill();
-      ctx.strokeStyle = r.accent; ctx.lineWidth = 1.2; ctx.stroke();
-    });
-    ctx.restore();
-    var lap = nodes.push({ x:X(0.46), y:Y(0.74), accent:r.accent })-1;
-    link(fatScr, lap, r.accent); link(lap, mHeads[1], "#5eeab4");
-    link(present, fatScr, "#34d399"); link(mHeads[0], mHeads[2], r.accent);
-  } else if (stop.room === "ceo"){
-    var telao = nodes.push(tfWallScreen(X(0.5), Y(0.18), Math.min(VW*0.48,580), Y(0.23),
-      "Telão de clientes", r.accent, "cards", t))-1;
-    tfSofa(X(0.18), frontGY, Math.min(VW*0.22,270), "#3b2f16");
-    tfPlant(X(0.09), frontGY, Y(0.13));
-    /* estante de troféus */
-    ctx.save();
-    roundRect(X(0.82), Y(0.4), VW*0.11, Y(0.24), 8); ctx.fillStyle = "#241c0e"; ctx.fill();
-    ctx.strokeStyle = "rgba(232,199,102,.6)"; ctx.stroke();
-    [0.47,0.55].forEach(function(fy){
-      ctx.fillStyle = "#39445c"; ctx.fillRect(X(0.82)+6, Y(fy), VW*0.11-12, 4);
-      ctx.fillStyle = "#e8c766";
-      ctx.beginPath(); ctx.arc(X(0.875), Y(fy)-12, 9, 0, Math.PI*2); ctx.fill();
-      ctx.fillRect(X(0.875)-3, Y(fy)-5, 6, 5);
-    });
-    ctx.restore();
-    var ceoDesk = tfDesk(X(0.47), frontGY, Math.min(VW*0.36,450), TF_CEO,
-      { accent:r.accent, ph:frontPH*1.04, big:true, blazer:true, screen:"bars", phase:1 }, t, nodes);
-    var gerente = nodes.push(tfPerson(X(0.72), frontGY, frontPH*1.02, TF_GERENTE,
-      { blazer:true, phase:2, accent:"#34d399" }, t))-1;
-    tfNameTag(X(0.72), frontGY+8, "Nexus · gerente", "#34d399");
-    link(telao, ceoDesk.mon, r.accent); link(ceoDesk.mon, gerente, "#5eeab4");
-    link(gerente, ceoDesk.head, "#34d399"); link(ceoDesk.head, telao, r.accent);
-  } else {
-    /* salas de mesas: operações, suporte, financeiro */
-    var kinds = { operacoes:"status", suporte:"chat", financeiro:"bars" };
-    var titles = { operacoes:"Painel de status", suporte:"WhatsApp dos clientes", financeiro:"Financeiro" };
-    var wall = nodes.push(tfWallScreen(X(0.5), Y(0.185), Math.min(VW*0.4,500), Y(0.19),
-      titles[stop.room] || r.name, r.accent, kinds[stop.room] || "lines", t))-1;
-    var perRow = stop.room === "financeiro" ? [2,1] : [Math.ceil(staff.length/2), Math.floor(staff.length/2)];
-    var desksIdx = [], si = 0;
-    perRow.forEach(function(count, row){
-      var gy = row === 0 ? backGY : frontGY;
-      var dw = row === 0 ? backDW : frontDW;
-      var ph = row === 0 ? backPH : frontPH;
-      for (var i=0;i<count;i++){
-        var fx = count === 1 ? 0.5 : 0.5 + (i-(count-1)/2)*(VW <= 760 ? 0.31 : 0.27);
-        desksIdx.push(tfDesk(X(fx), gy, dw, staff[si],
-          { accent:r.accent, ph:ph, headset:stop.room==="suporte",
-            screen:stop.room==="suporte" ? "chat" : (stop.room==="financeiro" ? "bars" : "lines"),
-            phase:si+1 }, t, nodes));
-        si++;
-      }
-    });
-    if (stop.room === "operacoes"){
-      var mgr = nodes.push(tfPerson(X(0.88), frontGY, frontPH*1.02, TF_GERENTE,
-        { blazer:true, wave:true, phase:2, accent:"#34d399" }, t))-1;
-      tfNameTag(X(0.88), frontGY+8, "Nexus", "#34d399");
-      link(mgr, desksIdx[desksIdx.length-1].head, "#34d399");
-    }
-    if (stop.room === "financeiro"){
-      ctx.save();
-      roundRect(X(0.83), Y(0.5), VW*0.085, Y(0.14), 8); ctx.fillStyle = "#232b3d"; ctx.fill();
-      ctx.strokeStyle = r.accent; ctx.lineWidth = 1.6; ctx.stroke();
-      ctx.beginPath(); ctx.arc(X(0.872), Y(0.57), Math.min(17,VW*0.018), 0, Math.PI*2);
-      ctx.strokeStyle = "#e8c766"; ctx.lineWidth = 3; ctx.stroke();
-      ctx.restore();
-      var safe = nodes.push({ x:X(0.872), y:Y(0.57), accent:r.accent })-1;
-      link(desksIdx[desksIdx.length-1].mon, safe, r.accent);
-    }
-    desksIdx.forEach(function(d, i){
-      link(d.mon, wall, i%2 ? "#5eeab4" : r.accent);
-      if (i > 0) link(desksIdx[i-1].mon, d.mon, "#5eeab4");
-      link(d.head, d.mon, r.accent);
-    });
-  }
-  drawDataFlow(nodes, links, TOUR_MSGS[stop.room], t, 2);
-  ctx.restore();
-}
-function drawTourFrontScene(t){
-  var stop = tourStop();
-  if (!stop.room) return;
-  var trans = (tour.prevStop && tour.prevStop.room)
-    ? Math.max(0, Math.min(1, (t - tour.transStart)/950)) : 1;
-  var ease = 1 - Math.pow(1-trans, 3);
-  var zoom = 1 + 0.045*Math.min(1, tour.elapsed/tourDuration());
-  var panX = tourSway.x, panY = tourSway.y;
-  if (tour.freeLook && tour.lookBase){
-    zoom = Math.max(0.75, Math.min(1.7, cam.mul/Math.max(0.01,tour.lookBase.mul)));
-    panX += Math.max(-VW*0.35, Math.min(VW*0.35, (cam.ox-tour.lookBase.ox)*0.55));
-    panY += Math.max(-VH*0.3, Math.min(VH*0.3, (cam.oy-tour.lookBase.oy)*0.55));
-  }
-  ctx.save();
-  ctx.translate(VW/2 + panX, VH*0.46 + panY);
-  ctx.scale(zoom, zoom);
-  ctx.translate(-VW/2, -VH*0.46);
-  if (trans < 1) drawTourRoom(tour.prevStop, t, -tour.transDir*ease*VW);
-  drawTourRoom(stop, t, trans < 1 ? tour.transDir*(1-ease)*VW : 0);
-  ctx.restore();
 }
 
 /* ================= desenho ================= */
@@ -9950,7 +9124,6 @@ function frame(t){
   var uiK = reduceMotion ? 1 : 0.14;
   uiOpen.menu += ((menuCollapsed ? 0 : 1) - uiOpen.menu) * uiK;
   uiOpen.panel += ((panelCollapsed ? 0 : 1) - uiOpen.panel) * uiK;
-  tourTick(dt, t);
   cam.mul += (cam.tMul - cam.mul) * 0.07;
   cam.ox += (cam.tOx - cam.ox) * 0.07;
   cam.oy += (cam.tOy - cam.oy) * 0.07;
@@ -9964,13 +9137,6 @@ function frame(t){
     });
   }
   ctx.setTransform(DPR,0,0,DPR,0,0);
-  if (tour.active && tourStop().room){
-    /* câmera frontal: sala de frente, na altura dos olhos */
-    drawTourFrontScene(t);
-    drawGrade();
-    requestAnimationFrame(frame);
-    return;
-  }
   drawBackground(t);
   if (view.mode === "building"){
     drawBuildingScene(t);
@@ -10035,7 +9201,7 @@ function frame(t){
   });
   drawables.sort(function(a,b){ return a.depth - b.depth; });
   drawables.forEach(function(d){ d.fn(); });
-  drawOfficeDataFlow(t); /* computadores conversando entre as salas */
+  drawOfficeDataFlow(t); /* computadores conversando — só quem está na mesa trabalhando */
   drawRoomLabels();
   drawGrade();
   requestAnimationFrame(frame);
@@ -10058,7 +9224,6 @@ canvas.addEventListener("pointermove", function(e){
       cam.ox += dx; cam.oy += dy; cam.tOx = cam.ox; cam.tOy = cam.oy;
       dragging = p;
       hideHint();
-      tourUserLook(); /* arrastou no tour: câmera livre e tour pausado */
     }
     return;
   }
@@ -10083,7 +9248,7 @@ canvas.addEventListener("pointermove", function(e){
 canvas.addEventListener("pointerup", function(e){
   var wasDrag = moved > 6;
   dragging = null;
-  if (wasDrag || tour.active) return; /* no tour, toque não seleciona sala/objeto */
+  if (wasDrag) return;
   var p = pointerPos(e);
   if (view.mode === "building"){
     for (var bi=buildingHits.length-1; bi>=0; bi--){
@@ -10106,13 +9271,12 @@ canvas.addEventListener("wheel", function(e){
   var f = e.deltaY < 0 ? 1.12 : 0.89;
   cam.tMul = Math.max(0.7, Math.min(3.2, cam.tMul * f));
   hideHint();
-  tourUserLook();
 }, { passive:false });
 var pinchDist = 0;
 canvas.addEventListener("touchmove", function(e){
   if (e.touches.length === 2){
     var d = Math.hypot(e.touches[0].clientX-e.touches[1].clientX, e.touches[0].clientY-e.touches[1].clientY);
-    if (pinchDist){ cam.tMul = Math.max(0.7, Math.min(3.2, cam.tMul * d/pinchDist)); tourUserLook(); }
+    if (pinchDist){ cam.tMul = Math.max(0.7, Math.min(3.2, cam.tMul * d/pinchDist)); }
     pinchDist = d;
   }
 }, { passive:true });

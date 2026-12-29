@@ -262,21 +262,86 @@
   }
   .add-idea button { background: linear-gradient(135deg, #e8c766, #c39a2b); border: 0; color: #1c1503; font-weight: 800; padding: 0 18px; border-radius: 11px; font-size: 14px; }
 
-  /* ---------- cadeado ---------- */
-  #lock { z-index: 80; background: rgba(3,5,9,.88); }
-  .lock-box { width: min(340px, 100%); text-align: center; background: #0b0f1a; border: 1px solid rgba(212,175,55,.4); border-radius: 22px; padding: 26px 22px; }
-  .lock-box .mark { margin: 0 auto 12px; width: 54px; height: 54px; font-size: 26px; border-radius: 15px; }
-  .lock-box h2 { margin: 0 0 4px; font-size: 19px; }
-  .lock-box p { margin: 0 0 16px; color: #9aa6bd; font-size: 13px; line-height: 1.5; }
-  .pin-dots { display: flex; justify-content: center; gap: 12px; margin-bottom: 18px; }
-  .pin-dots i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(212,175,55,.6); transition: background .15s; }
-  .pin-dots i.on { background: #e8c766; }
-  .pin-dots.shake { animation: shake .4s; }
-  @keyframes shake { 20%,60% { transform: translateX(-7px); } 40%,80% { transform: translateX(7px); } }
-  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
-  .keypad button { height: 54px; border-radius: 13px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); color: #fff; font-size: 19px; font-weight: 700; }
-  .keypad button:hover { border-color: rgba(212,175,55,.6); color: #e8c766; }
-  .lock-note { margin-top: 14px; font-size: 11.5px; color: #69758d; line-height: 1.45; }
+  /* ---------- entrada do CEO (login Firebase) ---------- */
+  #ceoLogin {
+    z-index: 120; padding: 18px 16px calc(18px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    background:
+      radial-gradient(720px 420px at 50% -8%, rgba(212,175,55,.2), transparent 62%),
+      radial-gradient(560px 380px at 88% 108%, rgba(52,211,153,.13), transparent 60%),
+      linear-gradient(180deg, rgba(3,5,9,.62), rgba(3,5,9,.88));
+  }
+  body.ceo-locked #scene { filter: blur(15px) brightness(.5) saturate(.85); transform: scale(1.04); }
+  body.ceo-locked header, body.ceo-locked nav#menu, body.ceo-locked aside#panel,
+  body.ceo-locked .collapse-toggle, body.ceo-locked #controls, body.ceo-locked #hint,
+  body.ceo-locked #painelLayer, body.ceo-locked #tooltip, body.ceo-locked #confirmLayer,
+  body.ceo-locked .overlay:not(#ceoLogin) { display: none !important; }
+  .ceo-box {
+    width: min(428px, 100%); max-height: calc(100dvh - 36px); overflow-y: auto;
+    background: #0b0f1a; border: 1px solid rgba(212,175,55,.5); border-radius: 24px;
+    padding: 28px 26px 22px; box-shadow: 0 34px 90px rgba(0,0,0,.78);
+  }
+  .ceo-box .mark { width: 56px; height: 56px; font-size: 27px; border-radius: 16px; margin-bottom: 14px; }
+  .ceo-pill {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800;
+    color: #f3d98a; background: rgba(212,175,55,.12); border: 1px solid rgba(212,175,55,.45);
+    padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .ceo-box h2 { margin: 0 0 6px; font-size: 26px; font-weight: 800; line-height: 1.12; }
+  .ceo-box .ceo-sub { margin: 0 0 20px; color: #aeb9cf; font-size: 13.5px; line-height: 1.55; }
+  .ceo-box .ceo-sub b { color: #e8c766; }
+  .ceo-field { display: block; margin-bottom: 13px; font-size: 12px; font-weight: 800;
+    letter-spacing: .06em; text-transform: uppercase; color: #8d99b2; }
+  .ceo-field input {
+    width: 100%; margin-top: 6px; min-height: 52px; padding: 12px 14px;
+    background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.16);
+    border-radius: 13px; color: #fff; font-size: 16px; font-family: inherit;
+    letter-spacing: normal; text-transform: none; outline: none;
+  }
+  .ceo-field input:focus { border-color: rgba(232,199,102,.85); box-shadow: 0 0 0 3px rgba(212,175,55,.18); }
+  .ceo-pass { position: relative; display: block; }
+  .ceo-pass input { padding-right: 54px; }
+  .ceo-eye {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    width: 42px; height: 42px; min-height: 42px; border-radius: 10px; font-size: 17px;
+    background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); color: #dde5f2;
+  }
+  .ceo-eye:hover { border-color: rgba(212,175,55,.6); }
+  .ceo-erro {
+    display: none; margin: 2px 0 13px; padding: 11px 13px; border-radius: 12px;
+    background: rgba(244,114,182,.1); border: 1px solid rgba(244,114,182,.5);
+    color: #ffd7ea; font-size: 13px; line-height: 1.5; font-weight: 600;
+  }
+  .ceo-erro.show { display: block; }
+  .ceo-entrar {
+    width: 100%; min-height: 54px; border: 0; border-radius: 14px; margin-top: 4px;
+    background: linear-gradient(135deg, #e8c766, #c39a2b); color: #1c1503;
+    font-size: 15.5px; font-weight: 800;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 14px 30px rgba(0,0,0,.36);
+  }
+  .ceo-entrar:hover:not(:disabled) { filter: brightness(1.08); }
+  .ceo-entrar:disabled { opacity: .55; cursor: wait; }
+  .ceo-esqueci {
+    display: block; margin: 10px auto 0; background: none; border: 0; min-height: 36px;
+    color: #e8c766; font-size: 13px; font-weight: 700; padding: 6px 10px;
+  }
+  .ceo-esqueci:hover { text-decoration: underline; }
+  .ceo-status { margin: 12px 0 0; text-align: center; color: #a7f0d2; font-size: 12.5px; font-weight: 700; line-height: 1.5; }
+  .ceo-status:empty { display: none; }
+  .ceo-note { margin: 14px 0 0; padding-top: 13px; border-top: 1px solid rgba(255,255,255,.08);
+    font-size: 11.5px; color: #69758d; line-height: 1.55; text-align: center; }
+  #ceoLogoutBtn, #ceoLogoutPainelBtn { border-color: rgba(244,114,182,.45); color: #f9a8d4; }
+  #ceoLogoutBtn:hover, #ceoLogoutPainelBtn:hover { background: rgba(80,18,46,.85); }
+  #ceoLogoutPainelBtn {
+    flex: 0 0 auto; background: rgba(255,255,255,.05); border: 1px solid rgba(244,114,182,.45);
+    border-radius: 10px; padding: 10px 13px; font-size: 13px; font-weight: 800; min-height: 42px;
+  }
+  @media (max-width: 760px) {
+    .ceo-box { padding: 23px 19px 18px; border-radius: 20px; }
+    .ceo-box h2 { font-size: 23px; }
+    #ceoLogoutPainelBtn { padding: 9px 10px; }
+    #ceoLogoutPainelBtn .hb-text { display: none; }
+    #painelBack { padding: 9px 11px; font-size: 12.5px; }
+  }
 
   /* ---------- dados reais / andares / cadastros ---------- */
   nav#menu { max-height: calc(100dvh - 120px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #39445c transparent; }
@@ -1978,7 +2043,7 @@ body.nx2 #painelNexus .modal{padding: 0;}
     backdrop-filter: blur(18px) saturate(1.4);
     -webkit-backdrop-filter: blur(18px) saturate(1.4);
   }
-  .modal, .lock-box, .confirm-box {
+  .modal, .ceo-box, .confirm-box {
     background-image: linear-gradient(165deg, rgba(44,57,88,.72), rgba(11,15,26,.96) 46%);
     box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 36px 90px rgba(0,0,0,.74);
   }
@@ -1997,7 +2062,7 @@ body.nx2 #painelNexus .modal{padding: 0;}
   }
 </style>
 </head>
-<body class="menu-collapsed panel-collapsed">
+<body class="menu-collapsed panel-collapsed ceo-locked">
 
 <canvas id="scene" aria-label="Escritório virtual Nexus em vista isométrica interativa"></canvas>
 
@@ -2011,7 +2076,7 @@ body.nx2 #painelNexus .modal{padding: 0;}
   <div class="clock" id="clock">--:--</div>
   <button class="head-btn" id="installBtn" type="button" aria-label="Baixar o app">📱 <span class="ib-full">Baixar </span><span class="hb-text">app</span></button>
   <button class="head-btn" id="headPainel" type="button" aria-label="Abrir o painel">🖥️ <span class="hb-text">Painel</span></button>
-  <button class="head-btn" id="lockBtn" type="button" aria-label="Trancar o escritório">🔒 <span class="hb-text">Trancar</span></button>
+  <button class="head-btn" id="ceoLogoutBtn" type="button" aria-label="Sair do escritório e deslogar o CEO">🚪 <span class="hb-text">Sair</span></button>
 </header>
 
 <nav id="menu" aria-label="Menu do CEO — salas e andares do prédio">
@@ -2153,15 +2218,32 @@ body.nx2 #painelNexus .modal{padding: 0;}
   </div>
 </div>
 
-<!-- Cadeado da porta -->
-<div class="overlay" id="lock" role="dialog" aria-modal="true" aria-labelledby="lockTitle">
-  <div class="lock-box">
+<!-- Entrada do CEO: login real do Firebase (projeto do painel). O escritório,
+     o painel e o pátio do Henrique só ligam depois de entrar como CEO. -->
+<div class="overlay open" id="ceoLogin" role="dialog" aria-modal="true" aria-labelledby="ceoLoginTitle">
+  <div class="ceo-box">
     <div class="mark" aria-hidden="true">N</div>
-    <h2 id="lockTitle">Escritório trancado</h2>
-    <p id="lockText">Digite sua senha de 4 números para entrar. Cliente nenhum passa daqui.</p>
-    <div class="pin-dots" id="pinDots"><i></i><i></i><i></i><i></i></div>
-    <div class="keypad" id="keypad"></div>
-    <p class="lock-note">A senha da porta vale enquanto a página estiver aberta. O Shopping de Pontos continua pedindo o login dele dentro do painel.</p>
+    <span class="ceo-pill">👑 Acesso do CEO</span>
+    <h2 id="ceoLoginTitle">Entrada do CEO</h2>
+    <p class="ceo-sub">O escritório e o painel só abrem com o seu login, leandro. Entrando como <b>CEO</b>, o pátio real do Henrique também é liberado no andar dele.</p>
+    <form id="ceoLoginForm" novalidate>
+      <label class="ceo-field" for="ceoEmail">E-mail
+        <input id="ceoEmail" name="email" type="email" value="nexusautomacoesapp@gmail.com"
+               autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required>
+      </label>
+      <label class="ceo-field" for="ceoSenha">Senha
+        <span class="ceo-pass">
+          <input id="ceoSenha" name="password" type="password" placeholder="Sua senha de CEO"
+                 autocomplete="current-password" required>
+          <button class="ceo-eye" id="ceoVerSenha" type="button" aria-label="Mostrar a senha" aria-pressed="false">👁️</button>
+        </span>
+      </label>
+      <div class="ceo-erro" id="ceoLoginErro" role="alert"></div>
+      <button class="ceo-entrar" id="ceoLoginBtn" type="submit">Entrar no escritório</button>
+      <button class="ceo-esqueci" id="ceoEsqueci" type="button">Esqueci minha senha</button>
+    </form>
+    <p class="ceo-status" id="ceoLoginStatus">Conferindo se você já está logado neste aparelho…</p>
+    <p class="ceo-note">Você entra uma vez e fica logado neste aparelho até tocar em <b>Sair</b>. A conta precisa já existir no Firebase Authentication — esta tela não cria usuário novo.</p>
   </div>
 </div>
 
@@ -2186,6 +2268,7 @@ body.nx2 #painelNexus .modal{padding: 0;}
       <div id="painelBarSub">Você está dentro do escritório · Nexus, sua gerente, coordenando</div>
     </div>
     <button id="painelBack" type="button">← Voltar ao escritório</button>
+    <button id="ceoLogoutPainelBtn" type="button" aria-label="Sair do escritório e deslogar o CEO">🚪 <span class="hb-text">Sair</span></button>
   </div>
   <div id="painelScroll">
     <div id="painelNexus">
@@ -3985,11 +4068,11 @@ function patioAvisoObject(th){
       "Enquanto não conecta, nenhum carro fictício ocupa o pátio.";
   } else if (estado === "sem-permissao"){
     titulo = "⚠ Pátio sem leitura — regra do Firebase";
-    desc = "O Firebase negou a leitura de " + PATIO_CAMINHO + ", então o andar não mostra carro nenhum " +
-      "(nada de carro fictício como se fosse real). Pra ligar o pátio real, libera a leitura dessa " +
-      "subcoleção nas regras do Firestore do projeto da oficina — o trecho pronto está no painel deste andar. " +
-      "Cuidado: liberando leitura aberta, placa e cliente ficam visíveis pra quem abrir a página; " +
-      "o ideal é liberar só pro seu login de CEO e manter o escritório com senha.";
+    desc = "Você já entrou como CEO, mas o Firebase negou a leitura de " + PATIO_CAMINHO + ", então o andar " +
+      "não mostra carro nenhum (nada de carro fictício como se fosse real). Confere se publicou as regras " +
+      "atualizadas do Firestore, com a função isAdminNexus() liberando a leitura da subcoleção patio pro " +
+      "seu e-mail de CEO — o trecho pronto está no painel deste andar. Publicou, recarrega a página que " +
+      "os carros reais aparecem sozinhos.";
   } else {
     titulo = "⚠ Não consegui ler o pátio agora";
     desc = "A leitura de " + PATIO_CAMINHO + " falhou" +
@@ -9227,10 +9310,9 @@ function renderPanel(){
         html += '<div class="row-line"><div class="grow"><b>⚠ Pátio sem leitura no Firebase</b>' +
           '<small>O andar está sem carro nenhum porque a leitura foi negada — nada de carro fictício como se fosse real.</small></div>' +
           '<span class="pill wait">liberar leitura</span></div>';
-        html += '<p class="desc">Pra ligar o pátio real, libera a <b>leitura</b> da subcoleção <b>' + PATIO_CAMINHO +
-          '</b> nas regras do Firestore do projeto da oficina (oficina-sistema-18376). Trecho pronto pra colar nas regras:</p>';
-        html += '<pre style="white-space:pre-wrap;background:rgba(10,16,28,.85);border:1px solid rgba(245,181,68,.45);border-radius:12px;padding:12px;font-size:12.5px;line-height:1.55;color:#e8edf5;overflow-wrap:anywhere">match /oficinas/henrique_auto_me_dk15v/patio/{carro} {\n  allow read: if request.auth != null\n    && request.auth.uid == "SEU_UID_DE_CEO";\n}</pre>';
-        html += '<p class="desc">Troca SEU_UID_DE_CEO pelo UID da sua conta de CEO no Firebase Authentication e entra com esse login no painel. Não libera leitura pública (allow read: if true): placa e cliente do Henrique ficariam visíveis pra qualquer pessoa que abrisse a página. Liberou do jeito certo, recarrega que os carros reais aparecem sozinhos.</p>';
+        html += '<p class="desc">Você já está logado como CEO, então falta publicar as regras atualizadas do Firestore do projeto da oficina (oficina-sistema-18376), com a função <b>isAdminNexus()</b> reconhecendo o seu e-mail. Trecho da subcoleção <b>' + PATIO_CAMINHO + '</b>:</p>';
+        html += '<pre style="white-space:pre-wrap;background:rgba(10,16,28,.85);border:1px solid rgba(245,181,68,.45);border-radius:12px;padding:12px;font-size:12.5px;line-height:1.55;color:#e8edf5;overflow-wrap:anywhere">match /patio/{carroId} {\n  allow read: if pertenceAOficina(idOficina) || isAdminNexus();\n  allow write: if pertenceAOficina(idOficina);\n}</pre>';
+        html += '<p class="desc">A função isAdminNexus() confere o e-mail nexusautomacoesapp@gmail.com do seu login. Não libera leitura pública (allow read: if true): placa e cliente do Henrique ficariam visíveis pra qualquer pessoa. Publicou as regras, recarrega a página que os carros reais aparecem sozinhos no andar.</p>';
       }
     } else {
       html += '<div class="stat-grid">' +
@@ -9819,60 +9901,7 @@ document.getElementById("ideaForm").addEventListener("submit", function(e){
   toast("💡 Ideia anotada no quadro de melhorias.");
 });
 
-/* ================= cadeado ================= */
-var savedPin = null, pinBuffer = "", pinMode = "unlock";
-var lockEl = document.getElementById("lock");
-var pinDots = document.getElementById("pinDots");
-function drawPin(){
-  pinDots.querySelectorAll("i").forEach(function(dot, i){
-    dot.classList.toggle("on", i < pinBuffer.length);
-  });
-}
-function openLock(mode){
-  pinMode = mode; pinBuffer = ""; drawPin();
-  document.getElementById("lockTitle").textContent =
-    mode === "create" ? "Crie a senha da sua porta" : "Escritório trancado";
-  document.getElementById("lockText").textContent =
-    mode === "create"
-      ? "Escolha 4 números. É com eles que você entra no escritório — cliente nenhum passa daqui."
-      : "Digite sua senha de 4 números para entrar. Cliente nenhum passa daqui.";
-  lockEl.classList.add("open");
-}
-document.getElementById("lockBtn").onclick = function(){
-  openLock(savedPin ? "unlock" : "create");
-};
-(function(){
-  var pad = document.getElementById("keypad");
-  ["1","2","3","4","5","6","7","8","9","","0","⌫"].forEach(function(k){
-    var b = document.createElement("button");
-    b.type = "button"; b.textContent = k;
-    if (!k){ b.style.visibility = "hidden"; b.tabIndex = -1; }
-    b.onclick = function(){
-      if (!k) return;
-      if (k === "⌫"){ pinBuffer = pinBuffer.slice(0,-1); drawPin(); return; }
-      if (pinBuffer.length >= 4) return;
-      pinBuffer += k; drawPin();
-      if (pinBuffer.length === 4){
-        setTimeout(function(){
-          if (pinMode === "create"){
-            savedPin = pinBuffer;
-            toast("🔒 Senha criada. Escritório trancado, CEO.");
-            openLock("unlock");
-          } else if (pinBuffer === savedPin){
-            lockEl.classList.remove("open");
-            toast("👔 Bem-vindo de volta, leandro.");
-          } else {
-            pinDots.classList.add("shake");
-            setTimeout(function(){ pinDots.classList.remove("shake"); }, 450);
-            pinBuffer = ""; drawPin();
-            document.getElementById("lockText").textContent = "Senha errada. Acesso negado — tenta de novo, CEO.";
-          }
-        }, 180);
-      }
-    };
-    pad.appendChild(b);
-  });
-})();
+/* A entrada agora é o login de CEO (Firebase), ligado no script do painel mais abaixo. */
 
 /* relógio em tempo real (Limeira/SP) + virada de horário/plantão */
 var lastPeriodKey = currentPeriod().key;
@@ -9985,9 +10014,237 @@ renderPanel();
   };
 })();
 </script>
+<!-- ===== Entrada do CEO: Firebase Auth do projeto do painel (oficina-sistema-18376).
+     Só nexusautomacoesapp@gmail.com abre o escritório. Sessão persistente neste
+     aparelho; outro e-mail logado é deslogado e recusado. O painel (e o listener
+     do pátio oficinas/henrique_auto_me_dk15v/patio) só inicia depois deste login,
+     já com a sessão que a regra isAdminNexus() reconhece. ===== -->
 <script>
-/* Painel Nexus — código principal do index enviado (clientes, oficinas, PDV, SucataFlow, financeiro). */
 (function(){
+  "use strict";
+  var CEO_EMAIL = "nexusautomacoesapp@gmail.com";
+  var fb = window.__nexusFirebase;
+  var overlay = document.getElementById("ceoLogin");
+  var form = document.getElementById("ceoLoginForm");
+  var emailEl = document.getElementById("ceoEmail");
+  var senhaEl = document.getElementById("ceoSenha");
+  var btn = document.getElementById("ceoLoginBtn");
+  var erroEl = document.getElementById("ceoLoginErro");
+  var statusEl = document.getElementById("ceoLoginStatus");
+  var esqueciEl = document.getElementById("ceoEsqueci");
+  var verSenhaEl = document.getElementById("ceoVerSenha");
+  if (!overlay || !form || !fb) return;
+
+  /* mesma configuração do painel abaixo (projeto oficina-sistema-18376):
+     Auth, painel e pátio compartilham o app padrão e o mesmo token de CEO */
+  var firebaseConfig = {
+    apiKey: "AIzaSyDD1_6L0rhJstGZtH6urRLtFnkfJaAV3NY",
+    authDomain: "oficina-sistema-18376.firebaseapp.com",
+    projectId: "oficina-sistema-18376",
+    storageBucket: "oficina-sistema-18376.firebasestorage.app",
+    messagingSenderId: "278020430040",
+    appId: "1:278020430040:web:d519a009dc55168fcfdfad"
+  };
+  var app = fb.getApps().some(function(a){ return a.name === "[DEFAULT]"; })
+    ? fb.getApp() : fb.initializeApp(firebaseConfig);
+  var auth = fb.getAuth(app);
+  /* sessão persistente: entra uma vez e fica logado neste aparelho até Sair */
+  fb.setPersistence(auth, fb.browserLocalPersistence).catch(function(){});
+
+  var entrando = false, saindo = false, recusando = false;
+  var loginManual = false, avisoPendente = "";
+
+  function mostrarErro(msg){
+    erroEl.textContent = msg || "";
+    erroEl.classList.toggle("show", !!msg);
+  }
+  function mostrarStatus(msg){ statusEl.textContent = msg || ""; }
+  function ehCeo(user){
+    return !!user && String(user.email || "").trim().toLowerCase() === CEO_EMAIL;
+  }
+  function fecharPorta(){
+    document.body.classList.add("ceo-locked");
+    overlay.classList.add("open");
+  }
+  function abrirEscritorio(){
+    window.__ceoAutenticado = true;
+    senhaEl.value = "";
+    mostrarErro("");
+    mostrarStatus("");
+    document.body.classList.remove("ceo-locked");
+    overlay.classList.remove("open");
+    if (typeof window.__iniciarPainelNexus === "function") window.__iniciarPainelNexus();
+    if (loginManual && typeof toast === "function")
+      toast("👑 Bem-vindo de volta, leandro. Escritório aberto, CEO.");
+    loginManual = false;
+  }
+  function msgErro(e){
+    var code = (e && e.code) || "";
+    if (!navigator.onLine || code === "auth/network-request-failed")
+      return "Sem conexão com a internet agora. Confira o Wi-Fi ou os dados móveis e tenta de novo.";
+    switch (code) {
+      case "auth/invalid-credential": case "auth/wrong-password": case "auth/user-not-found":
+        return "E-mail ou senha não conferem. Confira a sua senha de CEO e tenta de novo. " +
+          "Se esse usuário ainda não existe no Firebase Authentication, crie ele lá primeiro — esta tela não cria conta nova.";
+      case "auth/invalid-email":
+        return "Esse e-mail não parece válido. Confira e tenta de novo.";
+      case "auth/missing-password":
+        return "Digite a sua senha pra entrar, CEO.";
+      case "auth/user-disabled":
+        return "Esse usuário está desativado no Firebase Authentication. Reative ele lá pra entrar.";
+      case "auth/too-many-requests":
+        return "Muitas tentativas seguidas. Aguarde alguns minutos e tenta de novo.";
+      case "auth/operation-not-allowed":
+        return "O login por e-mail e senha ainda não está ativado no Firebase Authentication " +
+          "(Authentication → Sign-in method → E-mail/senha). Ative lá e tenta de novo.";
+      default:
+        return "Não consegui entrar agora" + (code ? " (" + code + ")" : "") +
+          ". Tenta de novo; se continuar, me chama que a gente confere o Firebase.";
+    }
+  }
+
+  [emailEl, senhaEl].forEach(function(el){
+    el.addEventListener("input", function(){ mostrarErro(""); });
+  });
+
+  verSenhaEl.onclick = function(){
+    var mostrar = senhaEl.type === "password";
+    senhaEl.type = mostrar ? "text" : "password";
+    verSenhaEl.textContent = mostrar ? "🙈" : "👁️";
+    verSenhaEl.setAttribute("aria-label", mostrar ? "Esconder a senha" : "Mostrar a senha");
+    verSenhaEl.setAttribute("aria-pressed", mostrar ? "true" : "false");
+    senhaEl.focus();
+  };
+
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    if (entrando || saindo) return;
+    var email = emailEl.value.trim().toLowerCase();
+    emailEl.value = email;
+    mostrarErro(""); mostrarStatus("");
+    if (!email || email.indexOf("@") < 0){
+      mostrarErro("Digite o seu e-mail de CEO pra entrar.");
+      emailEl.focus(); return;
+    }
+    if (email !== CEO_EMAIL){
+      mostrarErro("Só o e-mail do CEO (" + CEO_EMAIL + ") abre este escritório. " +
+        "Confira o e-mail e tenta de novo.");
+      emailEl.focus(); return;
+    }
+    if (!senhaEl.value){
+      mostrarErro("Digite a sua senha pra entrar, CEO.");
+      senhaEl.focus(); return;
+    }
+    if (window.__nexusSemFirebase){
+      mostrarErro("Sem conexão com o Firebase agora. Confira a internet e recarregue a página.");
+      return;
+    }
+    entrando = true; loginManual = true;
+    btn.disabled = true; btn.textContent = "Entrando…";
+    fb.setPersistence(auth, fb.browserLocalPersistence)
+      .catch(function(){})
+      .then(function(){ return fb.signInWithEmailAndPassword(auth, email, senhaEl.value); })
+      .then(function(cred){
+        if (!ehCeo(cred && cred.user)) return; /* onAuthStateChanged recusa e desloga */
+        abrirEscritorio();
+      })
+      .catch(function(e){
+        loginManual = false;
+        mostrarErro(msgErro(e));
+        senhaEl.focus(); senhaEl.select();
+      })
+      .then(function(){
+        entrando = false;
+        btn.disabled = false; btn.textContent = "Entrar no escritório";
+      });
+  });
+
+  esqueciEl.onclick = function(){
+    var email = emailEl.value.trim().toLowerCase();
+    emailEl.value = email;
+    mostrarErro(""); mostrarStatus("");
+    if (email !== CEO_EMAIL){
+      mostrarErro("O link de redefinição só vai pro e-mail do CEO (" + CEO_EMAIL + "). " +
+        "Confira o e-mail acima e toca em “Esqueci minha senha” de novo.");
+      emailEl.focus(); return;
+    }
+    if (window.__nexusSemFirebase){
+      mostrarErro("Sem conexão com o Firebase agora. Confira a internet e recarregue a página.");
+      return;
+    }
+    esqueciEl.disabled = true;
+    fb.sendPasswordResetEmail(auth, email)
+      .then(function(){
+        mostrarStatus("Te mandei um e-mail pra redefinir a senha. Confira a caixa de entrada e o spam, CEO.");
+      })
+      .catch(function(e){ mostrarErro(msgErro(e)); })
+      .then(function(){ esqueciEl.disabled = false; });
+  };
+
+  function sair(){
+    if (saindo) return;
+    saindo = true;
+    window.__ceoAutenticado = false;
+    ["ceoLogoutBtn", "ceoLogoutPainelBtn"].forEach(function(id){
+      var b = document.getElementById(id);
+      if (b){ b.disabled = true; b.innerHTML = "🚪 <span class=\"hb-text\">Saindo…</span>"; }
+    });
+    fb.signOut(auth)
+      .then(function(){
+        /* recarrega pra limpar painel, dados e listeners da tela */
+        window.location.reload();
+      })
+      .catch(function(){
+        saindo = false;
+        fecharPorta();
+        mostrarErro("Não consegui deslogar agora. Confira a internet e toca em Sair de novo.");
+        ["ceoLogoutBtn", "ceoLogoutPainelBtn"].forEach(function(id){
+          var b = document.getElementById(id);
+          if (b){ b.disabled = false; b.innerHTML = "🚪 <span class=\"hb-text\">Sair</span>"; }
+        });
+      });
+  }
+  ["ceoLogoutBtn", "ceoLogoutPainelBtn"].forEach(function(id){
+    var b = document.getElementById(id);
+    if (b) b.onclick = sair;
+  });
+
+  fb.onAuthStateChanged(auth, function(user){
+    if (saindo) return;
+    if (!user){
+      window.__ceoAutenticado = false;
+      fecharPorta();
+      mostrarStatus(window.__nexusSemFirebase
+        ? "Sem conexão com o Firebase agora — confira a internet e recarregue a página."
+        : "");
+      if (avisoPendente){ mostrarErro(avisoPendente); avisoPendente = ""; }
+      return;
+    }
+    if (ehCeo(user)){
+      abrirEscritorio();
+      return;
+    }
+    /* logado com outro e-mail (ex.: login de cliente): recusa e desloga */
+    if (recusando) return;
+    recusando = true;
+    avisoPendente = "Este login (" + (user.email || "sem e-mail") + ") não é o do CEO, " +
+      "então desloguei ele daqui. Entre com " + CEO_EMAIL + " pra abrir o escritório.";
+    senhaEl.value = "";
+    fecharPorta();
+    mostrarErro(avisoPendente); avisoPendente = "";
+    fb.signOut(auth).catch(function(){}).then(function(){ recusando = false; });
+  });
+})();
+</script>
+
+<script>
+/* Painel Nexus — código principal do index enviado (clientes, oficinas, PDV, SucataFlow, financeiro).
+   Só inicia depois do login de CEO: nenhum listener (clientes, oficinas, PDV,
+   SucataFlow e o pátio do Henrique) liga antes de você entrar como admin. */
+window.__iniciarPainelNexus = function(){
+  if (window.__painelNexusIniciado) return;
+  window.__painelNexusIniciado = true;
+  (function(){
   "use strict";
   var { initializeApp, getApps, getApp, getAuth, createUserWithEmailAndPassword, signOut, getFirestore, collection, addDoc, doc, setDoc, updateDoc, deleteDoc, onSnapshot, serverTimestamp, Timestamp } = window.__nexusFirebase;
 
@@ -10022,7 +10279,7 @@ renderPanel();
       appId: "1:350528851408:web:0a0692491f7d82cea2bdd5"
     };
 
-    const app = initializeApp(firebaseConfig);
+    const app = getApps().some(a => a.name === "[DEFAULT]") ? getApp() : initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
     /* Pátio REAL do Henrique no andar 02 do escritório: listener em tempo
@@ -12528,8 +12785,9 @@ renderPanel();
     }
     window.aplicarBloqueioTelaImediato = aplicarBloqueioTelaImediato;
 
-  
-})();
+  })();
+};
+if (window.__ceoAutenticado) window.__iniciarPainelNexus();
 </script>
 <script>
 /* Camadas visuais do painel (abertura, V2 e V3): ligam na primeira vez que o CEO

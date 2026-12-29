@@ -2058,8 +2058,8 @@ body.nx2 #painelNexus .modal{padding: 0;}
     </div>
     <form id="cadastroForm">
       <div class="form-grid">
-        <label>Nome do cliente<input name="name" required maxlength="60" placeholder="Ex.: Carlos Silva" autocomplete="off"></label>
-        <label>Nome da loja<input name="store" required maxlength="60" placeholder="Ex.: Oficina do Carlos" autocomplete="off"></label>
+        <label>Nome do cliente<input name="name" required maxlength="60" placeholder="Nome completo do cliente" autocomplete="off"></label>
+        <label>Nome da loja<input name="store" required maxlength="60" placeholder="Nome da loja do cliente" autocomplete="off"></label>
         <label>Ramo da loja
           <select name="niche">
             <option>Oficina mecânica</option><option>Barbearia</option><option>Marmitaria / restaurante</option>
@@ -2078,7 +2078,6 @@ body.nx2 #painelNexus .modal{padding: 0;}
         <label class="wide">Mensalidade combinada (R$)<input name="value" type="number" min="0" step="0.01" value="129.90"></label>
       </div>
       <button class="cta approve" type="submit">Cadastrar e mandar pra sala de espera</button>
-      <button class="cta ghost" id="simularCadastro" type="button">Simular um cadastro chegando (exemplo)</button>
       <p class="panel-foot">Este cadastro rápido monta o bonequinho na sala de espera pra você aprovar o andar. O cadastro real do cliente (com login e sistema liberado) é na Recepção: botão “Cadastrar cliente no painel”, que abre o formulário de verdade do painel.</p>
     </form>
   </div>
@@ -3205,7 +3204,7 @@ var ROOMS = [
     status:"No ar", people:"4 racks ativos" },
   { id:"espera",     num:"08", name:"Sala de Espera",     x:17, y:11, w:7,  d:6, floor:"#1b2133", accent:"#f5b544",
     desc:"Aqui ficam os clientes novos que fizeram cadastro no sistema e estão aguardando sua confirmação. Cada cadastro vira um bonequinho sentado aqui — toque nele pra ver todos os dados e aprovar.",
-    status:"Aguardando confirmação", people:"Novos cadastros" },
+    status:"Ninguém aguardando", people:"Novos cadastros" },
   { id:"copa",       num:"09", name:"Copa e Descanso",    x:0,  y:12, w:7,  d:5, floor:"#1e2118", accent:"#a3e635",
     desc:"Expediente de segunda a sexta, das 07:00 às 18:00. Café da manhã das 09:00 às 09:10, almoço das 12:00 às 13:00 e café da tarde das 15:30 às 15:40 — 10 minutos cada café, todo mundo junto na copa.",
     status:"Café pronto", people:"Pausa da equipe" }
@@ -3244,21 +3243,11 @@ function nextClientDue(){
   return best;
 }
 /* Cadastros aguardando confirmação na sala de espera.
-   Os dois abaixo são EXEMPLOS pra testar o fluxo — nenhum cadastro real
-   está aguardando confirmação neste momento. */
-var PENDING = [
-  { id:"exemplo-barbearia", example:true, name:"Rafael (exemplo)", store:"Barbearia do Rafa — exemplo", short:"R",
-    color:"#60a5fa", niche:"Barbearia", system:"Shopping de Pontos", valueNum:0, employees:2,
-    whatsapp:"(19) 90000-0001", email:"exemplo@barbearia.com.br", city:"Limeira, SP",
-    registered:"Cadastro de exemplo", origin:"Formulário do sistema" },
-  { id:"exemplo-marmitaria", example:true, name:"Dona Cida (exemplo)", store:"Marmitaria Sabor de Casa — exemplo", short:"C",
-    color:"#f472b6", niche:"Marmitaria / restaurante", system:"Nexus Pedidos", valueNum:0, employees:3,
-    whatsapp:"(19) 90000-0002", email:"exemplo@marmitaria.com.br", city:"Limeira, SP",
-    registered:"Cadastro de exemplo", origin:"Formulário do sistema" }
-];
+   Começa vazia: nenhum cadastro aguardando neste momento (0 aguardando).
+   Só entra aqui cliente novo de verdade, pelo cadastro — sem exemplos. */
+var PENDING = [];
 var pendingSeq = 0;
-function realPending(){ return PENDING.filter(function(x){ return !x.example; }); }
-function examplePending(){ return PENDING.filter(function(x){ return x.example; }); }
+function realPending(){ return PENDING; }
 var WAITING_SLOTS = [[18.7,13.6],[20.3,13.6],[21.9,13.6],[18.7,15.5],[20.3,15.5],[21.9,15.5],[19.5,14.6],[21.1,14.6]];
 function pendingPos(i){ return WAITING_SLOTS[i % WAITING_SLOTS.length]; }
 var SYSTEMS = [
@@ -3297,7 +3286,7 @@ var SCREENS = {
     { title:"Confirmação de pagamento", task:"Modelo de confirmação pronto pra enviar", chip:"Confirmação pronta",
       lines:[["Modelo","Pagamento confirmado","green"],["Inclui","Valor + próximo vencimento",""],["Envio","Link pronto, 1 toque",""],["Regra","Só com sua confirmação",""]] },
     { title:"Fila de atendimento", task:"De olho em dúvida de cliente e lojista", chip:"Suporte online",
-      lines:[["Clientes ativos","2","green"],["Aguardando confirmação","Sala de espera",""],["Canal","WhatsApp",""],["Status","Online","green"]] }
+      lines:[["Clientes ativos","2","green"],["Sala de espera","Novos cadastros",""],["Canal","WhatsApp",""],["Status","Online","green"]] }
   ],
   financeiro: [
     { title:"Mensalidades do mês", task:"Conferindo as mensalidades", chip:"MRR "+fmtMoney(200),
@@ -3376,7 +3365,7 @@ addObj({ type:"telao", room:"ceo", x:4, y:0.4, title:"Telão de clientes",
 addObj({ type:"ceodesk", room:"ceo", x:2.6, y:3.1, w:2.8, d:1.15, title:"Sua mesa, CEO",
   desc:"Mesa de comando de frente pro telão. Nos seus dois monitores: o painel de clientes e o financeiro do mês.",
   screenTitle:"Monitores do CEO", chip:"Painel + financeiro",
-  screenLines:[["Monitor 1","Painel · 2 clientes ativos",""],["Monitor 2","Financeiro · MRR "+fmtMoney(200),"gold"],["Próximo vencimento","Lucas · "+dueStr(LUCAS),""],["Aguardando confirmação","Sala de espera",""]] });
+  screenLines:[["Monitor 1","Painel · 2 clientes ativos",""],["Monitor 2","Financeiro · MRR "+fmtMoney(200),"gold"],["Próximo vencimento","Lucas · "+dueStr(LUCAS),""],["Sala de espera","Novos cadastros",""]] });
 addObj({ type:"sofa", room:"ceo", x:5.6, y:4.3, w:2, d:0.9, color:"#3b2f16", title:"Sofá da sala do CEO",
   desc:"Pra receber um cliente importante — ou pensar na próxima ideia com calma." });
 addObj({ type:"plant", room:"ceo", x:0.6, y:5.1, title:"Planta da sala", desc:"Verde Nexus, claro." });
@@ -3413,7 +3402,7 @@ assignStaff(_srvDesk, "servidores", 0);
 var _counter = addObj({ type:"counter", room:"recepcao", x:10.2, y:13.6, w:3.6, d:1, title:"Balcão de recepção",
   desc:"A Olívia recebe quem chega, com a gerente Nexus de olho nas entradas. Cliente novo que fez cadastro é encaminhado pra sala de espera, aguardando sua confirmação.",
   screenTitle:"Recepção — entradas", chip:"Novos cadastros → espera",
-  screenLines:[["Clientes ativos","2","green"],["Novos cadastros","Sala de espera",""],["Aguardando","Sua confirmação","gold"]] });
+  screenLines:[["Clientes ativos","2","green"],["Novos cadastros","Sala de espera",""],["Confirmação","Só com seu ok, CEO","gold"]] });
 assignStaff(_counter, "recepcao", 0);
 addObj({ type:"totem", room:"recepcao", x:15.6, y:12.7, title:"Totem de informações",
   desc:"Diretório do prédio: escritório, andares dos clientes e a sala de espera dos novos cadastros.",
@@ -3426,10 +3415,10 @@ addObj({ type:"sofa", room:"recepcao", x:8.1, y:15.2, w:2.2, d:0.9, color:"#232c
 
 addObj({ type:"sofa", room:"espera", x:18.1, y:12.2, w:2.6, d:1, color:"#2a3350", title:"Sofá da sala de espera",
   desc:"Confortável o bastante pro cliente esquecer que está esperando." });
-addObj({ type:"tv", room:"espera", x:20.6, y:11.5, title:"TV da espera — cadastros aguardando",
-  desc:"A TV da sala de espera mostra quem fez cadastro e está aguardando sua confirmação, CEO.",
-  screenTitle:"Aguardando confirmação", chip:"Toque num bonequinho",
-  screenLines:[["Status","Aguardando o CEO","gold"],["Ação","Toque no cliente sentado",""],["Aprovou","Sobe o andar da loja","green"]] });
+addObj({ type:"tv", room:"espera", x:20.6, y:11.5, title:"TV da espera — novos cadastros",
+  desc:"A TV da sala de espera mostra os clientes novos que fizeram cadastro e aguardam sua confirmação, CEO. Sem cadastro novo, a sala fica vazia.",
+  screenTitle:"Sala de espera", chip:"Novos cadastros",
+  screenLines:[["Status","Aguardando novos cadastros",""],["Quando chegar","Toque no cliente sentado",""],["Aprovou","Sobe o andar da loja","green"]] });
 addObj({ type:"plant", room:"espera", x:23.2, y:15.9, title:"Planta da espera", desc:"Fecha o canto com verde." });
 addObj({ type:"table", room:"espera", x:20.4, y:14.6, title:"Mesinha de revistas", desc:"Revista de tecnologia e o cardápio do café." });
 
@@ -3462,7 +3451,7 @@ var WALKERS = [
     screenTitle:"Resumo da gerente — hoje",
     screenLines:[["Clientes ativos","2 · Lucas e Henrique","green"],["Receita mensal (MRR)",fmtMoney(200),"gold"],
       ["Próximo vencimento","Lucas · "+dueStr(LUCAS),""],["Depois","Henrique · "+dueStr(HENRIQUE),""],
-      ["Sala de espera","Novos cadastros aguardando você",""],["Equipe","15 pessoas · seg–sex 07:00–18:00","green"],["Café / almoço","09:00 · 12:00 · 15:30",""],["Plantão","Noite e fim de semana, em rodízio",""]] },
+      ["Sala de espera","Novos cadastros",""],["Equipe","15 pessoas · seg–sex 07:00–18:00","green"],["Café / almoço","09:00 · 12:00 · 15:30",""],["Plantão","Noite e fim de semana, em rodízio",""]] },
   { kind:"client", name:"Visitante", path:[[9,15.6],[14.8,15.6],[14.8,13.2],[12.2,13.2],[12.2,15.6],[9,15.6]], seg:0, t:0.4, speed:0.1, color:"#60a5fa",
     title:"Visitante na recepção", desc:"Chegou agora e já está sendo atendido pela recepcionista Nexus." },
 ];
@@ -4516,7 +4505,7 @@ function drawObject(o, t){
 function drawPendingFigure(pn, i, t){
   var pos = pendingPos(i), u = unit();
   drawChair(pos[0], pos[1] - 0.15, "#3a2f14");
-  var p = drawHuman(pos[0], pos[1], t, pn.color, pn.name.replace(" (exemplo)","") + (pn.example ? " · exemplo" : ""), false);
+  var p = drawHuman(pos[0], pos[1], t, pn.color, pn.name, false);
   /* selo pulsante de aguardando */
   var pulse = reduceMotion ? 1 : 1 + 0.18*Math.sin(t*0.006 + i*2);
   var bx = p[0] + u*0.4, by = p[1] - u*1.32;
@@ -4880,12 +4869,12 @@ function drawBuildingScene(t){
     ctx.strokeStyle = f.accent; ctx.lineWidth = 2.2;
     ctx.beginPath(); ctx.moveTo(left[0],left[1]); ctx.lineTo(front[0],front[1]); ctx.lineTo(right[0],right[1]); ctx.stroke();
 
-    if (f.kind === "office" && (realPending().length || examplePending().length)){
+    if (f.kind === "office" && realPending().length){
       var pulse2 = reduceMotion ? 1 : 1 + 0.15*Math.sin(t*0.006);
       ctx.beginPath(); ctx.arc(right[0]-6, right[1]-wallH-8, 13*pulse2, 0, Math.PI*2);
       ctx.fillStyle = "#f5b544"; ctx.fill();
       ctx.fillStyle = "#1c1503"; ctx.font = "800 13px Manrope, sans-serif"; ctx.textAlign = "center";
-      ctx.fillText(realPending().length ? String(realPending().length) : "ex", right[0]-6, right[1]-wallH-3.5);
+      ctx.fillText(String(realPending().length), right[0]-6, right[1]-wallH-3.5);
     }
     ctx.restore();
 
@@ -5207,7 +5196,7 @@ function clientRow(c){
 function pendingRow(pn){
   return '<button class="item-btn" data-pending="' + pn.id + '" type="button">' +
     '<span>🧑 ' + esc(pn.name) + '<br><small style="color:#8d99b2">' + esc(pn.store) + ' · quer ' + esc(pn.system) + '</small></span>' +
-    '<span class="pill ' + (pn.example ? "info" : "wait") + '">' + (pn.example ? "exemplo" : "aguardando") + '</span></button>';
+    '<span class="pill wait">aguardando</span></button>';
 }
 function statsGrid(){
   var next = nextClientDue();
@@ -5369,9 +5358,8 @@ function renderPanel(){
     html += '<h2>' + esc(pn.name) + '</h2>';
     html += '<p class="desc">' + esc(pn.store) + ' — fez o cadastro no sistema e está sentado na sala de espera. ' +
       'Confira todos os dados abaixo: aprovando, entra um andar novo com a loja dele abaixo do seu escritório — e o seu escritório sobe junto, continuando por cima de todos.</p>';
-    if (pn.example) html += '<div class="row-line"><div class="grow"><b>Cadastro de exemplo</b><small>Pra você testar o fluxo. Nenhum cadastro real está aguardando agora.</small></div><span class="pill info">exemplo</span></div>';
     html += '<button class="cta approve" id="approveBtn" type="button">✅ Aprovar — montar o andar abaixo do escritório</button>';
-    if (!pn.example && pn.whatsapp) html += '<button class="cta whats" id="whatsBtn" type="button">Chamar no WhatsApp</button>';
+    if (pn.whatsapp) html += '<button class="cta whats" id="whatsBtn" type="button">Chamar no WhatsApp</button>';
     html += '<h3>Todos os dados do cadastro</h3>';
     html += '<dl class="data-list">' +
       '<div class="dl-row"><dt>Cliente</dt><dd>' + esc(pn.name) + '</dd></div>' +
@@ -5445,7 +5433,7 @@ function renderPanel(){
     CLIENTS.slice().sort(function(a,b){ return b.floor-a.floor; }).forEach(function(c){ html += clientRow(c); });
     html += '<h3>Sala de espera</h3>';
     if (PENDING.length) PENDING.forEach(function(p){ html += pendingRow(p); });
-    else html += '<p class="desc">Nenhum cadastro aguardando confirmação agora.</p>';
+    else html += '<p class="desc">0 aguardando — nenhum cadastro aguardando confirmação agora.</p>';
     html += '<button class="cta" id="panelCadastro" type="button">➕ Novo cadastro na sala de espera</button>';
     html += painelBtns([["inicio","🖥️ Abrir o painel da empresa"]], true);
   }
@@ -5504,7 +5492,7 @@ function renderPanel(){
     CLIENTS.slice().sort(function(a,b){ return b.floor-a.floor; }).forEach(function(c){ html += clientRow(c); });
     html += '<h3>Sala de espera — aguardando confirmação</h3>';
     if (PENDING.length) PENDING.forEach(function(p){ html += pendingRow(p); });
-    else html += '<p class="desc">Nenhum cadastro aguardando agora.</p>';
+    else html += '<p class="desc">0 aguardando — nenhum cadastro aguardando agora.</p>';
     html += '<h3>Movimento do escritório</h3><ul class="feed">';
     feedItems.forEach(function(f){
       html += '<li><time>' + f.time + '</time><span class="fdot"></span><span>' + esc(f.msg) + '</span></li>';
@@ -5522,7 +5510,7 @@ function renderPanel(){
     var statusText = r.status, peopleText = r.people;
     if (r.id === "espera"){
       statusText = realPending().length ? realPending().length + " aguardando você"
-        : (examplePending().length ? "Só exemplos p/ testar" : "Ninguém aguardando");
+        : "0 aguardando";
       peopleText = "Novos cadastros do sistema";
     }
     html += '<div class="row-line"><div class="grow"><b>Status</b><small>' + esc(peopleText) + '</small></div>' +
@@ -5559,9 +5547,9 @@ function renderPanel(){
     if (r.id === "espera"){
       html += '<h3>Quem está aguardando — toque no cliente</h3>';
       if (PENDING.length) PENDING.forEach(function(p){ html += pendingRow(p); });
-      else html += '<p class="desc">Nenhum cadastro aguardando confirmação agora. Quando um cliente novo se cadastrar no sistema, o bonequinho dele aparece sentado aqui.</p>';
-      html += '<button class="cta" id="panelCadastro" type="button">➕ Novo cadastro (teste do fluxo)</button>';
-      html += '<p class="panel-foot">Os cadastros marcados como exemplo são só pra você testar: aprovar monta o andar da loja abaixo do seu escritório, que segue no topo.</p>';
+      else html += '<p class="desc">0 aguardando — a sala de espera está vazia. Quando um cliente novo se cadastrar no sistema, o bonequinho dele aparece sentado aqui, aguardando sua confirmação.</p>';
+      html += '<button class="cta" id="panelCadastro" type="button">➕ Novo cadastro na sala de espera</button>';
+      html += '<p class="panel-foot">Aprovando um cadastro, o andar da loja entra abaixo do seu escritório, que segue no topo.</p>';
     }
     if (r.id === "copa"){
       var perC = currentPeriod();
@@ -5690,7 +5678,6 @@ function addPending(data){
   var colors = ["#60a5fa","#f472b6","#34d399","#f5b544","#c084fc","#22d3ee"];
   var pn = {
     id:"cadastro-" + Date.now() + "-" + pendingSeq,
-    example: !!data.example,
     name:data.name, store:data.store, short:(data.name || "?").charAt(0).toUpperCase(),
     color:colors[pendingSeq % colors.length],
     niche:data.niche || "Outro comércio", system:data.system || "Nexus Oficina",
@@ -5710,13 +5697,12 @@ function approvePending(id){
   var pn = PENDING.splice(idx, 1)[0];
   var nextFloor = CLIENTS.reduce(function(a, c){ return Math.max(a, c.floor); }, 0) + 1;
   var c = {
-    id:"cliente-" + Date.now(), name:pn.name.replace(" (exemplo)",""), store:pn.store.replace(" — exemplo",""),
+    id:"cliente-" + Date.now(), name:pn.name, store:pn.store,
     short:pn.short, color:pn.color, niche:pn.niche, system:pn.system,
     valueNum:pn.valueNum || 0, dueDay:new Date().getDate(), floor:nextFloor,
     whatsapp:pn.whatsapp, email:pn.email, city:pn.city,
     status:"Em dia · sistema liberado",
-    note:"Aprovado por você, CEO. A loja entrou no andar " + ("0"+nextFloor).slice(-2) + ", abaixo do seu escritório, que subiu junto e continua por cima de todos." +
-      (pn.example ? " (cadastro de exemplo)" : "")
+    note:"Aprovado por você, CEO. A loja entrou no andar " + ("0"+nextFloor).slice(-2) + ", abaixo do seu escritório, que subiu junto e continua por cima de todos."
   };
   c.value = c.valueNum ? fmtMoney(c.valueNum) + "/mês" : "A definir";
   CLIENTS.push(c);
@@ -5736,13 +5722,6 @@ function rejectPending(id){
   focusRoom("espera");
   toast("Cadastro recusado. O cliente saiu da sala de espera.");
 }
-var SIM_EXAMPLES = [
-  { name:"Carlos (exemplo)", store:"Oficina do Carlos — exemplo", niche:"Oficina mecânica", system:"Nexus Oficina", valueNum:129.90, employees:2, whatsapp:"(19) 90000-0003", email:"exemplo@oficina.com.br" },
-  { name:"Juliana (exemplo)", store:"Pet da Ju — exemplo", niche:"Pet shop", system:"Shopping de Pontos", valueNum:0, employees:1, whatsapp:"(19) 90000-0004", email:"exemplo@pet.com.br" },
-  { name:"Seu Jorge (exemplo)", store:"Mercado do Jorge — exemplo", niche:"Mercado", system:"PDV Mensal", valueNum:99.90, employees:4, whatsapp:"(19) 90000-0005", email:"exemplo@mercado.com.br" }
-];
-var simIdx = 0;
-
 /* movimento ao vivo dos andares (demonstração) */
 var LIVE_EVENTS = [
   "Cliente entrou na loja e foi pras prateleiras.",
@@ -5837,8 +5816,7 @@ function renderFloorMenu(){
     wrap.appendChild(b);
   });
   var badge = document.getElementById("esperaBadge");
-  if (badge) badge.textContent = realPending().length ? String(realPending().length)
-    : (examplePending().length ? "ex" : "");
+  if (badge) badge.textContent = realPending().length ? String(realPending().length) : "";
   updateMenuActive();
 }
 renderFloorMenu();
@@ -5947,16 +5925,6 @@ document.getElementById("cadastroForm").addEventListener("submit", function(e){
   selectObject(pn);
   toast("🧑 Cadastro recebido! " + pn.name + " está na sala de espera aguardando sua confirmação.");
 });
-document.getElementById("simularCadastro").onclick = function(){
-  var ex = SIM_EXAMPLES[simIdx++ % SIM_EXAMPLES.length];
-  var pn = addPending({ example:true, name:ex.name, store:ex.store, niche:ex.niche, system:ex.system,
-    valueNum:ex.valueNum, employees:ex.employees, whatsapp:ex.whatsapp, email:ex.email,
-    registered:"Cadastro de exemplo", origin:"Simulação nesta página" });
-  closeModal("modalCadastro");
-  focusRoom("espera");
-  selectObject(pn);
-  toast("🧑 Um cadastro de exemplo chegou na sala de espera.");
-};
 
 /* quadro de melhorias */
 var KANBAN = {

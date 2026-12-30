@@ -14,7 +14,7 @@
    escritório/painel e recarrega UMA vez (com trava na sessão, sem loop),
    pra garantir que o index novo é o que está rodando. A versão aparece
    na tela de login e no diagnóstico do pátio do Henrique. */
-window.__NEXUS_INDEX_VERSAO = "sem-tour v7 · 29/12/2026 20:48";
+window.__NEXUS_INDEX_VERSAO = "app-instalavel v8 · 29/12/2026 21:05";
 window.__nexusCacheInfo = "conferindo service worker/cache…";
 (function(){
   var versao = window.__NEXUS_INDEX_VERSAO;
@@ -34,7 +34,11 @@ window.__nexusCacheInfo = "conferindo service worker/cache…";
     if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations){
       tarefas.push(navigator.serviceWorker.getRegistrations().then(function(regs){
         return Promise.all(regs.filter(function(r){
-          try { return new URL(r.scope).pathname === dir; } catch (e) { return false; }
+          try {
+            var sw = (r.active || r.installing || r.waiting || {}).scriptURL || "";
+            if (/\/sw\.js($|\?)/.test(sw)) return false; /* é o service worker do app instalável: fica */
+            return new URL(r.scope).pathname === dir;
+          } catch (e) { return false; }
         }).map(function(r){
           return r.unregister().then(function(ok){ if (ok) removidos++; });
         }));
@@ -43,7 +47,7 @@ window.__nexusCacheInfo = "conferindo service worker/cache…";
     if (window.caches && caches.keys){
       tarefas.push(caches.keys().then(function(nomes){
         return Promise.all(nomes.filter(function(n){
-          return /nexus|escritorio|painel|oficina/i.test(n);
+          return /nexus|escritorio|painel|oficina/i.test(n) && n.indexOf("nexus-app-") !== 0;
         }).map(function(n){
           return caches.delete(n).then(function(ok){ if (ok) cachesLimpos++; });
         }));
@@ -79,9 +83,9 @@ window.__nexusCacheInfo = "conferindo service worker/cache…";
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="Nexus" />
 <meta name="application-name" content="Escritório Virtual Nexus" />
-<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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" />
-<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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" />
-<link rel="manifest" href="data:application/octet-stream;base64,ewogICJuYW1lIjogIkVzY3JpdMOzcmlvIFZpcnR1YWwgTmV4dXMiLAogICJzaG9ydF9uYW1lIjogIk5leHVzIiwKICAiZGVzY3JpcHRpb24iOiAiUGFpbmVsIGRhIE5leHVzIEF1dG9tYcOnw7VlcyBlbSBmb3JtYSBkZSBlc2NyaXTDs3JpbyB2aXJ0dWFsOiBjbGllbnRlcywgdmVuY2ltZW50b3MsIGZpbmFuY2Vpcm8gZSBlcXVpcGUgZW0gdGVtcG8gcmVhbC4iLAogICJsYW5nIjogInB0LUJSIiwKICAic3RhcnRfdXJsIjogIi4uLyIsCiAgInNjb3BlIjogIi4uLyIsCiAgImRpc3BsYXkiOiAic3RhbmRhbG9uZSIsCiAgIm9yaWVudGF0aW9uIjogImFueSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiIzA1MDcwZCIsCiAgInRoZW1lX2NvbG9yIjogIiMwNTA3MGQiLAogICJpY29ucyI6IFsKICAgIHsgInNyYyI6ICJpY29uLTE5Mi5wbmciLCAic2l6ZXMiOiAiMTkyeDE5MiIsICJ0eXBlIjogImltYWdlL3BuZyIsICJwdXJwb3NlIjogImFueSIgfSwKICAgIHsgInNyYyI6ICJpY29uLTUxMi5wbmciLCAic2l6ZXMiOiAiNTEyeDUxMiIsICJ0eXBlIjogImltYWdlL3BuZyIsICJwdXJwb3NlIjogImFueSIgfSwKICAgIHsgInNyYyI6ICJpY29uLTUxMi5wbmciLCAic2l6ZXMiOiAiNTEyeDUxMiIsICJ0eXBlIjogImltYWdlL3BuZyIsICJwdXJwb3NlIjogIm1hc2thYmxlIiB9CiAgXQp9Cg==" />
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png" />
+<link rel="manifest" href="manifest.webmanifest" />
 <title>Escritório Virtual Nexus — Painel da Empresa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -343,7 +347,7 @@ window.__nexusCacheInfo = "conferindo service worker/cache…";
   body.ceo-locked header, body.ceo-locked nav#menu, body.ceo-locked aside#panel,
   body.ceo-locked .collapse-toggle, body.ceo-locked #controls, body.ceo-locked #hint,
   body.ceo-locked #painelLayer, body.ceo-locked #tooltip, body.ceo-locked #confirmLayer,
-  body.ceo-locked .overlay:not(#ceoLogin) { display: none !important; }
+  body.ceo-locked .overlay:not(#ceoLogin):not(#modalInstalar) { display: none !important; }
   .ceo-box {
     width: min(428px, 100%); max-height: calc(100dvh - 36px); overflow-y: auto;
     background: #0b0f1a; border: 1px solid rgba(212,175,55,.5); border-radius: 24px;
@@ -594,6 +598,16 @@ window.__nexusCacheInfo = "conferindo service worker/cache…";
   .install-card b { color: #e8c766; }
   .install-note { margin-top: 14px; font-size: 12.5px; color: #8d99b2; line-height: 1.55; }
   .install-go { margin-top: 16px; width: 100%; background: linear-gradient(135deg,#34d399,#059669); border: 0; color: #04150d; font-weight: 800; font-size: 15px; padding: 14px; border-radius: 13px; min-height: 50px; }
+  #modalInstalar { z-index: 130; }
+  .install-diag { margin-top: 14px; background: rgba(52,211,153,.06); border: 1px solid rgba(52,211,153,.35); border-radius: 14px; padding: 13px 15px; }
+  .install-diag h4 { margin: 0 0 8px; font-size: 13px; letter-spacing: .04em; }
+  .install-diag ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 13px; color: #c9d3e6; line-height: 1.45; }
+  .install-diag b { color: #fff; }
+  .install-files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .install-file { background: rgba(212,175,55,.1); border: 1px solid rgba(212,175,55,.45); color: #f3d98a;
+    padding: 9px 13px; border-radius: 10px; font-size: 12.5px; font-weight: 700; min-height: 40px;
+    font-family: "IBM Plex Mono", monospace; }
+  .install-file:hover { background: rgba(212,175,55,.2); }
 
 </style>
 <style id="painelNexusCss">
@@ -2310,10 +2324,11 @@ body.nx2 #painelNexus .modal{padding: 0;}
       <div class="ceo-erro" id="ceoLoginErro" role="alert"></div>
       <button class="ceo-entrar" id="ceoLoginBtn" type="submit">Entrar no escritório</button>
       <button class="ceo-esqueci" id="ceoEsqueci" type="button">Esqueci minha senha</button>
+      <button class="ceo-esqueci" id="installBtnLogin" type="button" style="color:#5eeab4">📱 Baixar como app no celular</button>
     </form>
     <p class="ceo-status" id="ceoLoginStatus">Conferindo se você já está logado neste aparelho…</p>
     <p class="ceo-note">Você entra uma vez e fica logado neste aparelho até tocar em <b>Sair</b>. A conta precisa já existir no Firebase Authentication — esta tela não cria usuário novo.</p>
-    <p class="ceo-note">Versão do index: <b id="ceoVersaoValor">sem-tour v7 · 29/12/2026 20:48</b> · sem tour · computadores só conversam com quem está na mesa trabalhando + andar do Henrique animado</p>
+    <p class="ceo-note">Versão do index: <b id="ceoVersaoValor">app-instalavel v8 · 29/12/2026 21:05</b> · instala como app de verdade no celular (não só atalho) · sem tour · computadores só conversam com quem está na mesa trabalhando</p>
   </div>
 </div>
 
@@ -16303,38 +16318,51 @@ window.__painelCamadas = [
   </script>
 
 
-<!-- Instalar como app no celular -->
+<!-- Instalar como app no celular (de verdade, nao so atalho) -->
 <div class="overlay" id="modalInstalar" role="dialog" aria-modal="true" aria-labelledby="miTitle">
   <div class="modal" style="width:min(640px,100%)">
     <div class="modal-head">
       <div style="flex:1">
         <h2 id="miTitle">📱 Baixar o Escritório Nexus como app</h2>
-        <p>Instala na tela inicial do celular com ícone próprio e abre em tela cheia, igual aplicativo — sem barra do navegador.</p>
+        <p>App de verdade: ícone próprio, abre em tela cheia sem barra do navegador e aparece na lista de aplicativos do celular. Atalho é outra coisa — se o seu virou atalho, é porque faltam os arquivos do app junto do index (passo 1 abaixo).</p>
       </div>
       <button class="close-x" id="miClose" type="button" aria-label="Fechar">✕</button>
+    </div>
+    <div class="install-diag">
+      <h4>🔎 Conferência neste aparelho</h4>
+      <ul id="miDiag"><li>⏳ Conferindo manifesto, service worker e instalação…</li></ul>
     </div>
     <button class="install-go" id="miInstallNow" type="button" hidden>⬇️ Instalar agora neste celular</button>
     <div class="install-steps">
       <div class="install-card">
-        <h4>🤖 Android (Chrome)</h4>
+        <h4>🤖 Android (Chrome) — app de verdade</h4>
         <ol>
-          <li>Abra o link do escritório no <b>Chrome</b></li>
-          <li>Toque em <b>📱 Baixar app</b> aqui no topo</li>
-          <li>Se não abrir sozinho: menu <b>⋮</b> do Chrome → <b>Instalar app</b> (ou <b>Adicionar à tela inicial</b>)</li>
-          <li>Confirme em <b>Instalar</b> — o ícone <b>Nexus</b> aparece na tela inicial</li>
+          <li><b>Uma vez só:</b> baixe os 5 arquivos do app aqui embaixo e suba todos na <b>mesma pasta do index</b> no GitHub (painel-adm-oficnia), do lado dele — não dentro de outra pasta</li>
+          <li>Apague o <b>atalho antigo</b> da tela inicial (senão o Chrome acha que já instalou)</li>
+          <li>Abra o link do escritório no <b>Chrome</b> (não dentro do WhatsApp) e espere a tela de login carregar</li>
+          <li>Toque em <b>📱 Baixar app</b> → <b>Instalar agora</b>. Se não aparecer: menu <b>⋮</b> do Chrome → <b>Instalar app</b></li>
+          <li>Confirme em <b>Instalar</b> — o ícone <b>Nexus</b> entra como aplicativo, não atalho</li>
         </ol>
       </div>
       <div class="install-card">
         <h4>🍎 iPhone (Safari)</h4>
         <ol>
           <li>Abra o link do escritório no <b>Safari</b></li>
-          <li>Toque no botão <b>Compartilhar</b> (quadrado com seta pra cima)</li>
-          <li>Escolha <b>Adicionar à Tela de Início</b></li>
-          <li>Toque em <b>Adicionar</b> — o ícone <b>Nexus</b> aparece na tela inicial</li>
+          <li>Toque em <b>Compartilhar</b> (quadrado com seta pra cima)</li>
+          <li>Escolha <b>Adicionar à Tela de Início</b> → <b>Adicionar</b></li>
+          <li>No iPhone é esse o caminho da Apple, mas ele abre em <b>tela cheia, igual app</b>, sem barra do Safari</li>
         </ol>
       </div>
     </div>
-    <p class="install-note">Depois de instalado, é só tocar no ícone <b>Nexus</b>: o escritório abre direto, em tela cheia, com você no topo, a gerente Nexus, a equipe nos horários reais e o painel integrado ao Firebase. A instalação funciona abrindo o link online do escritório (o que está no GitHub) — dentro de outros aplicativos o botão mostra estas instruções.</p>
+    <p class="install-note"><b>Arquivos do app</b> — o Chrome só instala como aplicativo se estes 5 arquivos estiverem online na mesma pasta do index. Sem eles, ele só cria atalho. Baixe aqui e suba junto do index <b>uma única vez</b>; nas próximas atualizações, continua sendo só o index:</p>
+    <div class="install-files">
+      <button class="install-file" type="button" data-dl="manifest">⬇ manifest.webmanifest</button>
+      <button class="install-file" type="button" data-dl="sw">⬇ sw.js</button>
+      <button class="install-file" type="button" data-dl="icon192">⬇ icon-192.png</button>
+      <button class="install-file" type="button" data-dl="icon512">⬇ icon-512.png</button>
+      <button class="install-file" type="button" data-dl="icon180">⬇ icon-180.png</button>
+    </div>
+    <p class="install-note">Se no menu ⋮ aparecer só <b>“Adicionar à tela inicial”</b> e não <b>“Instalar app”</b>, os arquivos ainda não estão na pasta (ou o atalho antigo continua no aparelho). A conferência aqui em cima mostra exatamente o que falta. Depois de instalado, o app sempre pega o index mais novo sozinho — nada de ficar preso numa versão velha.</p>
   </div>
 </div>
 <script>
@@ -16377,66 +16405,195 @@ window.__painelCamadas = [
     x.save(); x.translate(256*u,196*u); x.transform(1,0,0,.62,0,0); x.fillText("N",0,4*u); x.restore();
     return c.toDataURL("image/png");
   }
-  /* Se a pasta assets não for junto (só o index), gera ícone e manifesto na hora como reserva */
-  var probe=new Image();
-  probe.onerror=function(){
-    var icon512=drawIcon(512), icon192=drawIcon(192), icon180=drawIcon(180);
-    function setLink(rel,href,sizes){
-      var l=document.createElement("link"); l.rel=rel; l.href=href;
-      if(sizes) l.sizes=sizes; document.head.appendChild(l); return l;
-    }
-    var fav=document.querySelector('link[rel="icon"]');
-    if(fav){ fav.href=icon192; } 
-    setLink("apple-touch-icon",icon180,"180x180");
-    try{
-      var path=window.location.pathname||"/";
-      var manifest={
-        name:"Escritório Virtual Nexus", short_name:"Nexus",
-        description:"Painel da Nexus Automações em forma de escritório virtual.",
-        lang:"pt-BR", start_url:path, scope:path.replace(/[^/]*$/,""),
-        display:"standalone", orientation:"any",
-        background_color:"#05070d", theme_color:"#05070d",
-        icons:[
-          {src:icon192,sizes:"192x192",type:"image/png",purpose:"any"},
-          {src:icon512,sizes:"512x512",type:"image/png",purpose:"any"},
-          {src:icon512,sizes:"512x512",type:"image/png",purpose:"maskable"}
-        ]
-      };
-      var old=document.querySelector('link[rel="manifest"]'); if(old) old.remove();
-      var blob=new Blob([JSON.stringify(manifest)],{type:"application/manifest+json"});
-      setLink("manifest",URL.createObjectURL(blob));
-    }catch(e){}
+  /* ===== App instalável de verdade (PWA) =====
+     O Chrome (Android) só instala como aplicativo — e não como atalho — se
+     existirem, na MESMA pasta do index: manifest.webmanifest, sw.js
+     (service worker com fetch) e os ícones 192/512. Aqui a página procura
+     esses arquivos na raiz; se não achar, tenta a pasta assets/ (reserva);
+     e o modal de instalação baixa os 5 arquivos prontos pra subir no GitHub. */
+  var SW_SOURCE = [
+    "/* Escritorio Virtual Nexus - service worker do app instalavel.",
+    "   Rede primeiro nas paginas: o index novo sempre entra; cache e so reserva. */",
+    "var CACHE = \"nexus-app-v8\";",
+    "self.addEventListener(\"install\", function (e) { self.skipWaiting(); });",
+    "self.addEventListener(\"activate\", function (e) {",
+    "  e.waitUntil(",
+    "    caches.keys().then(function (nomes) {",
+    "      return Promise.all(nomes.filter(function (n) {",
+    "        return n !== CACHE && /nexus|escritorio|painel/i.test(n);",
+    "      }).map(function (n) { return caches.delete(n); }));",
+    "    }).then(function () { return self.clients.claim(); })",
+    "  );",
+    "});",
+    "self.addEventListener(\"fetch\", function (e) {",
+    "  var req = e.request;",
+    "  if (req.method !== \"GET\") return;",
+    "  var url;",
+    "  try { url = new URL(req.url); } catch (err) { return; }",
+    "  if (url.host !== self.location.host) return;",
+    "  if (req.mode === \"navigate\") {",
+    "    e.respondWith(",
+    "      fetch(req).then(function (resp) {",
+    "        var copia = resp.clone();",
+    "        caches.open(CACHE).then(function (c) { c.put(req, copia); });",
+    "        return resp;",
+    "      }).catch(function () {",
+    "        return caches.match(req).then(function (hit) { return hit || caches.match(\"./index.html\"); });",
+    "      })",
+    "    );",
+    "    return;",
+    "  }",
+    "  e.respondWith(",
+    "    caches.match(req).then(function (hit) {",
+    "      var rede = fetch(req).then(function (resp) {",
+    "        if (resp && resp.ok) {",
+    "          var copia = resp.clone();",
+    "          caches.open(CACHE).then(function (c) { c.put(req, copia); });",
+    "        }",
+    "        return resp;",
+    "      }).catch(function () { return hit; });",
+    "      return hit || rede;",
+    "    })",
+    "  );",
+    "});",
+    ""
+  ].join("\n");
+  var MANIFEST_RAIZ = {
+    name: "Escritório Virtual Nexus", short_name: "Nexus",
+    description: "Painel da Nexus Automações em forma de escritório virtual: clientes, vencimentos, financeiro e equipe em tempo real.",
+    lang: "pt-BR", id: "./index.html", start_url: "./index.html", scope: "./",
+    display: "standalone", display_override: ["standalone", "minimal-ui"],
+    orientation: "any", background_color: "#05070d", theme_color: "#05070d",
+    prefer_related_applications: false, categories: ["business", "productivity"],
+    icons: [
+      { src: "icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
+    ]
   };
-  probe.src="data:image/png;base64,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";
-  /* Botão instalar */
-  var btn=document.getElementById("installBtn");
-  var modal=document.getElementById("modalInstalar");
-  var goBtn=document.getElementById("miInstallNow");
-  var deferred=null;
-  var standalone=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;
-  if(standalone&&btn) btn.style.display="none"; /* já está rodando como app */
-  window.addEventListener("beforeinstallprompt",function(e){
-    e.preventDefault(); deferred=e;
-    if(goBtn) goBtn.hidden=false;
+  var estado = { manifesto: "procurando", sw: "procurando", prompt: false, instalado: false };
+  var standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || window.navigator.standalone === true;
+  estado.instalado = !!standalone;
+
+  function existe(url){
+    return fetch(url, { cache: "no-store" }).then(function(r){ return r.ok; }).catch(function(){ return false; });
+  }
+  function setLink(rel, href, sizes){
+    var l = document.querySelector('link[rel="' + rel + '"]');
+    if (!l){ l = document.createElement("link"); l.rel = rel; document.head.appendChild(l); }
+    l.href = href; if (sizes) l.sizes = sizes; return l;
+  }
+  function renderDiag(){
+    var ul = document.getElementById("miDiag"); if (!ul) return;
+    function li(ok, txt){ return "<li>" + (ok === true ? "✅" : ok === false ? "❌" : "⏳") + " " + txt + "</li>"; }
+    var linhas = [];
+    linhas.push(li(estado.manifesto === "raiz" || estado.manifesto === "assets",
+      estado.manifesto === "raiz" ? "<b>Manifesto do app</b> encontrado na pasta do index (manifest.webmanifest)"
+      : estado.manifesto === "assets" ? "<b>Manifesto do app</b> encontrado em assets/ — no GitHub ele precisa ficar do lado do index"
+      : estado.manifesto === "procurando" ? "Procurando o <b>manifesto do app</b> (manifest.webmanifest)…"
+      : "<b>Manifesto do app não encontrado</b> — baixe os arquivos abaixo e suba na mesma pasta do index"));
+    linhas.push(li(estado.sw === "ativo",
+      estado.sw === "ativo" ? "<b>Service worker</b> ativo (sw.js) — é ele que faz virar app, não atalho"
+      : estado.sw === "procurando" ? "Procurando o <b>service worker</b> (sw.js)…"
+      : "<b>Service worker não encontrado</b> — sem o sw.js na pasta do index, o Chrome só cria atalho"));
+    linhas.push(li(estado.instalado || estado.prompt,
+      estado.instalado ? "Você já está <b>rodando como app</b> neste aparelho 🎉"
+      : estado.prompt ? "O Chrome já liberou a instalação: toque em <b>Instalar agora</b> aqui embaixo"
+      : "O Chrome ainda não ofereceu a instalação nesta visita — com manifesto + sw.js na pasta, ele oferece sozinho (ou pelo menu ⋮ → <b>Instalar app</b>)"));
+    ul.innerHTML = linhas.join("");
+  }
+
+  /* Procura os arquivos do app e liga tudo */
+  (function ligarApp(){
+    existe("manifest.webmanifest").then(function(naRaiz){
+      if (naRaiz){ estado.manifesto = "raiz"; renderDiag(); return; }
+      return existe("data:application/octet-stream;base64,ewogICJuYW1lIjogIkVzY3JpdMOzcmlvIFZpcnR1YWwgTmV4dXMiLAogICJzaG9ydF9uYW1lIjogIk5leHVzIiwKICAiZGVzY3JpcHRpb24iOiAiUGFpbmVsIGRhIE5leHVzIEF1dG9tYcOnw7VlcyBlbSBmb3JtYSBkZSBlc2NyaXTDs3JpbyB2aXJ0dWFsOiBjbGllbnRlcywgdmVuY2ltZW50b3MsIGZpbmFuY2Vpcm8gZSBlcXVpcGUgZW0gdGVtcG8gcmVhbC4iLAogICJsYW5nIjogInB0LUJSIiwKICAiaWQiOiAiLi4vaW5kZXguaHRtbCIsCiAgInN0YXJ0X3VybCI6ICIuLi9pbmRleC5odG1sIiwKICAic2NvcGUiOiAiLi4vIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAiZGlzcGxheV9vdmVycmlkZSI6IFsKICAgICJzdGFuZGFsb25lIiwKICAgICJtaW5pbWFsLXVpIgogIF0sCiAgIm9yaWVudGF0aW9uIjogImFueSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiIzA1MDcwZCIsCiAgInRoZW1lX2NvbG9yIjogIiMwNTA3MGQiLAogICJwcmVmZXJfcmVsYXRlZF9hcHBsaWNhdGlvbnMiOiBmYWxzZSwKICAiY2F0ZWdvcmllcyI6IFsKICAgICJidXNpbmVzcyIsCiAgICAicHJvZHVjdGl2aXR5IgogIF0sCiAgImljb25zIjogWwogICAgewogICAgICAic3JjIjogImljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICJpY29uLTUxMi5wbmciLAogICAgICAic2l6ZXMiOiAiNTEyeDUxMiIsCiAgICAgICJ0eXBlIjogImltYWdlL3BuZyIsCiAgICAgICJwdXJwb3NlIjogImFueSIKICAgIH0sCiAgICB7CiAgICAgICJzcmMiOiAiaWNvbi01MTIucG5nIiwKICAgICAgInNpemVzIjogIjUxMng1MTIiLAogICAgICAidHlwZSI6ICJpbWFnZS9wbmciLAogICAgICAicHVycG9zZSI6ICJtYXNrYWJsZSIKICAgIH0KICBdCn0K").then(function(emAssets){
+        if (emAssets){
+          estado.manifesto = "assets";
+          setLink("manifest", "data:application/octet-stream;base64,ewogICJuYW1lIjogIkVzY3JpdMOzcmlvIFZpcnR1YWwgTmV4dXMiLAogICJzaG9ydF9uYW1lIjogIk5leHVzIiwKICAiZGVzY3JpcHRpb24iOiAiUGFpbmVsIGRhIE5leHVzIEF1dG9tYcOnw7VlcyBlbSBmb3JtYSBkZSBlc2NyaXTDs3JpbyB2aXJ0dWFsOiBjbGllbnRlcywgdmVuY2ltZW50b3MsIGZpbmFuY2Vpcm8gZSBlcXVpcGUgZW0gdGVtcG8gcmVhbC4iLAogICJsYW5nIjogInB0LUJSIiwKICAiaWQiOiAiLi4vaW5kZXguaHRtbCIsCiAgInN0YXJ0X3VybCI6ICIuLi9pbmRleC5odG1sIiwKICAic2NvcGUiOiAiLi4vIiwKICAiZGlzcGxheSI6ICJzdGFuZGFsb25lIiwKICAiZGlzcGxheV9vdmVycmlkZSI6IFsKICAgICJzdGFuZGFsb25lIiwKICAgICJtaW5pbWFsLXVpIgogIF0sCiAgIm9yaWVudGF0aW9uIjogImFueSIsCiAgImJhY2tncm91bmRfY29sb3IiOiAiIzA1MDcwZCIsCiAgInRoZW1lX2NvbG9yIjogIiMwNTA3MGQiLAogICJwcmVmZXJfcmVsYXRlZF9hcHBsaWNhdGlvbnMiOiBmYWxzZSwKICAiY2F0ZWdvcmllcyI6IFsKICAgICJidXNpbmVzcyIsCiAgICAicHJvZHVjdGl2aXR5IgogIF0sCiAgImljb25zIjogWwogICAgewogICAgICAic3JjIjogImljb24tMTkyLnBuZyIsCiAgICAgICJzaXplcyI6ICIxOTJ4MTkyIiwKICAgICAgInR5cGUiOiAiaW1hZ2UvcG5nIiwKICAgICAgInB1cnBvc2UiOiAiYW55IgogICAgfSwKICAgIHsKICAgICAgInNyYyI6ICJpY29uLTUxMi5wbmciLAogICAgICAic2l6ZXMiOiAiNTEyeDUxMiIsCiAgICAgICJ0eXBlIjogImltYWdlL3BuZyIsCiAgICAgICJwdXJwb3NlIjogImFueSIKICAgIH0sCiAgICB7CiAgICAgICJzcmMiOiAiaWNvbi01MTIucG5nIiwKICAgICAgInNpemVzIjogIjUxMng1MTIiLAogICAgICAidHlwZSI6ICJpbWFnZS9wbmciLAogICAgICAicHVycG9zZSI6ICJtYXNrYWJsZSIKICAgIH0KICBdCn0K");
+          setLink("icon", "data:image/png;base64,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", "192x192");
+          setLink("apple-touch-icon", "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAKdUlEQVR4nO2d+28dRxXHzzqOHTt+J1EMhLQISAJq4jxUkx9wUwlBUFArVCTq5AeIQEJEoiUS5b8IEhRQBD9EsYWcpEKgSJVFEBKNApJzUR0/UFNKUVLKwxXGTfMgsfO4/HCux+O9O3v3PefMno8s617H3p3sfO53zs7s3et19j0OghBEc7Vatd0GgShNthsg0EXkEIyIHIIRkUMwInIIRkQOwYjIIRgROQQjzQAyCSYEI8khGBE5aDE1NWO7CSuIHIRAM+j4IXIIRkQOQuzevUt9pwBpOegEbGHQMQMAvI6erbbbEMzUdM2M3QOEjlepoJsc6ISYYRGvo+ejttsgEIVucgjWabbdACEzqtWHvp943po0GxQ5AACmpmcBYPfATtsNSUi9FvrPEyvirS99zTE9PaseD/DxY+7yCwDQP/jDqH8QXxGRA2DZDy5moBYQywwkph8yrAAw1KIY5GyFDT4zYscGABhKExOZyaGP3ELmFJwZSDZyoBniR2EkiQ0kTnhkc5ngwMAT09N/Hhh4Iv2mhHrmLr+Y6fai9nhmw4qY4R5SkFIn69iIgcghGGmCKsgX6a8g5irHC+hxSQ7BiMjBlUThEa+7RQ7BiMhBnf7Bl03/FDM8Yve1vFeWN+hHowlTDwASdLQkBwP6B38U/gtzleOBKTJXOb5sRhJkyd4dUpzfBiPJwYOG4ZHhXylEjlVcPr3FdhOMxO3plGYAgLe++yMpN+EGPi0+c/QftlrSkLnKd8N/Ib0WiMixosXBl9rwwYUTd/EBO0Wy0gIptRz1WuigIpT9yBuvvaxyVE5vAYMWChUhg6VUpIxyVEIDo57SKuK1d3/YdhuKo3K69iadiFroaIq8m2WbCFMWOdJooVMqRbz2LsflqIxko4UOKjL4dcf9cFmOPLRQrEQIeUVmZt/YtfPTCf7QWTnQjDy00KGvyMzsG/gggR8OypFrYARCXBFJDgAbWugQVyQBjshhVwsdl2pV9nLQ0ULHDUW89q4P2W5DQiojtTuoRteis73ptZ9/wvfD9xYefPl715buB1xFd/4HH9uyea16+s6/l577/vWI+9JGmb9H/BNqsLwSLIEWIWzuaz58sHfk1YX0m9LBtl04cRdby1ERfnLgsc52EDn6TO+vf//BzTvx7m0SBdaKcLoSrDKyNQ8zAKBr/Zqjz/Rmu02dgy+1YZvVf4EFPJIj23EkkOEv9J777Y33Fh7ktH1YnSIsIiRVcszMXp2ZvZpVUwLR0yLX85HWFu9bz23Ib/sKRhGSPDmUFjOzV3ft/FRG7VmhgLTw8exT3b8Yf//av5by3hGXQiR5cighMjejsLQAgOuaCk1N8J3nN+a6Ox36hUiqmiO/wCgsLa5eu/e3fy597skOfPr0vo5dn1w389d7xewdaKcIoZu35HcyEs5Pz80/fLgyA/bi8KYi947oKWK9I/Sbt9jcf2V0K36vjBY0jtTzztzS+Ys31dM929uG9qwvuA1IzY/a0agdHItfzdWGTc6ZyuhjYHtl5Ge/+u+hz3ata6m95/iF5zf+cerOIxuHZmWUGX0MAOz2DpVJsAsn7qrFiOKZv/Fg7Dfvq6cf39L6paEuW42xeBx8kJBj6Nji0LFFsHpcRl5d+OD2yvT5t7+ysWVt8psXJEO9QvZ/4z8F7zoQEnIgyg8ritz+36NT51fW3vo3NH/18z2F7V3XgogZQG36HP24dLIVj1TBhcgrv7tx+Iu9/Rtqx+Sbz/Y9yH4lzo96JdBxQkEoORT6KFNkiizdr5785bx62tWxpq871WekNYRgWuhQlAOxUoiM/+Hm2+8uFrAjauVFIHTlQAqOkEdV+Mkr841/LwU0y4tAGNxNsOBC5NKVO5Nv3t27I8f3QcVxwmbvUE8ORZGFyMtns39Bc0kLHVpnKw0pJkVm37732uu3n97XkcnWKJ+PhMNMDkRXJCc/fnxu/qk9HU3pgpWvFojX1rnZ4u7/NPo4LHd2Ai6dbMUHpN60AlloMXFqEwA8+bXrWTUpASyTQ2F30swE/XPUiDSTP1lpDB1Fsh9HrPYO7+TQKaAQCYF7eRGIO3IgQ8cWC44QJ7VAXJMDih1lnCkvAmEwQ5qMvBUpKjBs9o6DyaGThyIOjyM+HJcDyapWLY8WSCnkQFLWqm6XF4GUSA5IOsqULTAU9t+aUDzRFbGuhd3eKVdy6IQXIta1oEB55UACC5ESlheBlF0OqBtlEDEDHJ4Ei4tShJgWcpkgGYiZYRmRQzAicghGbN+8JQILFw/lfBDscGtiuPEvWe0dHmcr6EffgXHbDcmGSFoQgIcciAOKcNEC4Vdz8B1leJkBvJJDwS5C2GmBsJQDYaEIUy0QmSEljsyQCiRhMKzgwMG3Dg2kc/9Z201oDJvk6DswHrG8sKVRxPKic/9ZFmYAi+TQ6TswHqXvC65Vo1edXLRAmMkBcUaZAhRxVQuEnxxILEXy8MNtLRCuciCxqpCsFIk1dcHXDCjV1efpFSl+Rsv61efl0YMjdt8r65wbVuZF8ho+5OYteVCYIqyrinAYTIKl6eBcz2NTTmfRX5PjkRxpask8IiRlWtDXAuEhB0JBkZJogTAYVnxYHGVKZQbwSg4Fi8t8dNhpgfBLDsXCxUOBKUJqVfbWxDBTM4BpcjSE7KosLxjMkCauJUmtyvqIXL7I3QQjkEYRu6uyPhhNmrGRA4l4sY8Pi6uyPhiZAezkAKujTHm0QPjJgTC66pijFghXOZDAGCC1KsvXDOAuRwiyKpsex+/PwX5VVu7P0RAKS246JVlkITEJdulka5TPAKSgSDFa4Kf/AYDd3vFa23ot7h55fWwbPghUpL5H8xss7i/ezGnLEGRGvWpKi31H3sqvJREhIQdiUsT0cs9DkZzkMAWGTw40g4IWiNdCRg5kcmwbrPYjfCzIVpHM5QgfR5QcKjD2kjEDCJ7K7j3y1uTYNvw04cQfRswImlog5JJDMbl6lClmcCksOTr3n6WsBUJXDqShIvVypFmGTSPHrYnh+gIzsAilrwVCbljxgYdPDTQO3IIBzSCuBUI9OXT0FFGKBCaH/jSWInGTw6dFSHIwCgwF9eTQ0VOE1y0YJk5tYhQYCq+lrcd2G2IzObYdH0ScNEOiKBIlOUK0CJnU2nvkLw23TA2WciAmRdLMi4TL0TAtdDlYa4FwGlZ84EGfHNtOcFJkeRDhqgXCWA6EmiJuaIEwHlbq0QeaZJVH4mFl9cmIC2YAgNeyrsd2GzJm8kyYIpnLsUqLw45ogTgoB4KK1PuRoRwOa4E4KwcYIiQTOZzXAnFZDsSnSEo58GS1VnW6qwXitazrtt2GIpg8swMfhJ/ONJwE0wLjzUwaRpmyyIE0VCREjlJpgZRLDiREkUA5SqgFUkY5EFTE54dPjtJqgZRXDgiKEF2O5aqzjFogpZYD0RVBOUoeGApvbenlQK4sK4LsKbcWiMixiitndogWCpFDMML4VpNC3pB4I7VAE0kOwYiDH8YjZIUkh2BE5BCMiByCEZFDMCJyCEZEDsGITIIJRiQ5BCMih2BE5BCMiByCEZFDMCJyCEZEDsGIyCEY+T/8qvoUht6+pQAAAABJRU5ErkJggg==", "180x180");
+        } else {
+          estado.manifesto = "ausente";
+          /* reserva: ícone desenhado na hora, pra pelo menos o atalho ter cara de Nexus */
+          try {
+            setLink("icon", drawIcon(192), "192x192");
+            setLink("apple-touch-icon", drawIcon(180), "180x180");
+          } catch (e) {}
+        }
+        renderDiag();
+      });
+    }).catch(function(){ estado.manifesto = "ausente"; renderDiag(); });
+
+    if (!("serviceWorker" in navigator)){ estado.sw = "ausente"; renderDiag(); return; }
+    existe("sw.js").then(function(temSw){
+      if (!temSw){ estado.sw = "ausente"; renderDiag(); return; }
+      return navigator.serviceWorker.register("sw.js", { scope: "./" }).then(function(reg){
+        if (reg.update) reg.update().catch(function(){});
+        return navigator.serviceWorker.ready.then(function(){ estado.sw = "ativo"; renderDiag(); });
+      });
+    }).catch(function(){ estado.sw = "ausente"; renderDiag(); });
+  })();
+
+  /* Baixar os 5 arquivos do app, prontos pra subir do lado do index */
+  function baixar(nome, blob){
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = nome;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+  }
+  function baixarIcone(nome, size){
+    var data = drawIcon(size), bin = atob(data.split(",")[1]), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    baixar(nome, new Blob([bytes], { type: "image/png" }));
+  }
+  document.querySelectorAll("[data-dl]").forEach(function(b){
+    b.addEventListener("click", function(){
+      var k = b.getAttribute("data-dl");
+      if (k === "manifest") baixar("manifest.webmanifest", new Blob([JSON.stringify(MANIFEST_RAIZ, null, 2) + "\n"], { type: "application/manifest+json" }));
+      else if (k === "sw") baixar("sw.js", new Blob([SW_SOURCE], { type: "text/javascript" }));
+      else if (k === "icon192") baixarIcone("icon-192.png", 192);
+      else if (k === "icon512") baixarIcone("icon-512.png", 512);
+      else if (k === "icon180") baixarIcone("icon-180.png", 180);
+    });
   });
-  window.addEventListener("appinstalled",function(){
-    deferred=null;
-    if(btn) btn.style.display="none";
-    if(modal) modal.classList.remove("open");
+
+  /* Botão instalar */
+  var btn = document.getElementById("installBtn");
+  var btnLogin = document.getElementById("installBtnLogin");
+  var modal = document.getElementById("modalInstalar");
+  var goBtn = document.getElementById("miInstallNow");
+  var deferred = null;
+  if (standalone && btn) btn.style.display = "none"; /* já está rodando como app */
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault(); deferred = e; estado.prompt = true;
+    if (goBtn) goBtn.hidden = false;
+    renderDiag();
+  });
+  window.addEventListener("appinstalled", function(){
+    deferred = null; estado.instalado = true;
+    if (btn) btn.style.display = "none";
+    if (goBtn) goBtn.hidden = true;
+    renderDiag();
   });
   function tryInstall(){
-    if(!deferred) return false;
+    if (!deferred) return false;
     deferred["prompt"](); /* instalação do PWA, não é diálogo da página */
-    deferred.userChoice.then(function(){ deferred=null; if(goBtn) goBtn.hidden=true; });
+    deferred.userChoice.then(function(){ deferred = null; estado.prompt = false; if (goBtn) goBtn.hidden = true; renderDiag(); });
     return true;
   }
-  if(btn) btn.addEventListener("click",function(){
-    if(!tryInstall()&&modal) modal.classList.add("open");
-  });
-  if(goBtn) goBtn.addEventListener("click",function(){ tryInstall(); });
-  var close=document.getElementById("miClose");
-  if(close) close.addEventListener("click",function(){ modal.classList.remove("open"); });
-  if(modal) modal.addEventListener("click",function(e){ if(e.target===modal) modal.classList.remove("open"); });
+  function abrirInstalar(){
+    if (tryInstall()) return;
+    renderDiag();
+    if (modal) modal.classList.add("open");
+  }
+  if (btn) btn.addEventListener("click", abrirInstalar);
+  if (btnLogin) btnLogin.addEventListener("click", abrirInstalar);
+  if (goBtn) goBtn.addEventListener("click", function(){ tryInstall(); });
+  var close = document.getElementById("miClose");
+  if (close) close.addEventListener("click", function(){ modal.classList.remove("open"); });
+  if (modal) modal.addEventListener("click", function(e){ if (e.target === modal) modal.classList.remove("open"); });
+  renderDiag();
 })();
 </script>
 </body>
